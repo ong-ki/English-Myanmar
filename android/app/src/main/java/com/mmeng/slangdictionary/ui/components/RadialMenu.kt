@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -96,12 +97,15 @@ fun RadialMenu(
             }
         }
     }
-    val scrim by animateFloatAsState(if (expanded) 0.5f else 0f, tween(220), label = "scrim")
+    val scrim = animateFloatAsState(if (expanded) 0.5f else 0f, tween(220), label = "scrim")
     val iconRotation by animateFloatAsState(
         targetValue = if (expanded) 135f else 0f, // a plus turned by 135° is a ×
         animationSpec = spring(dampingRatio = 0.6f, stiffness = 300f),
         label = "fabIcon"
     )
+
+    // The animated values are only read while drawing; these change once, when something appears or is gone.
+    val isScrimShown by remember { derivedStateOf { scrim.value > 0f } }
 
     // Closing the menu or leaving the screen cancels this, so every opening gets its full time.
     val currentOnExpandedChange by rememberUpdatedState(onExpandedChange)
@@ -116,11 +120,11 @@ fun RadialMenu(
     BackHandler(enabled = expanded) { onExpandedChange(false) }
 
     Box(modifier.fillMaxSize()) {
-        if (expanded || scrim > 0f) {
+        if (expanded || isScrimShown) {
             Box(
                 Modifier
                     .fillMaxSize()
-                    .drawBehind { drawRect(Color.Black, alpha = scrim) }
+                    .drawBehind { drawRect(Color.Black, alpha = scrim.value) }
                     .then(
                         if (expanded) {
                             Modifier.pointerInput(Unit) { detectTapGestures { onExpandedChange(false) } }
@@ -142,7 +146,8 @@ fun RadialMenu(
         ) {
             items.forEachIndexed { index, item ->
                 val amount = progress[index]
-                if (expanded || amount.value > 0.01f) {
+                val isShown by remember(amount) { derivedStateOf { amount.value > 0.01f } }
+                if (expanded || isShown) {
                     val degrees = 90.0 + 90.0 * index / (items.size - 1).coerceAtLeast(1)
                     val angle = degrees * PI / 180
                     RadialItem(

@@ -227,7 +227,7 @@ fun HomeSearchScreen(
                 }
                 // Until the first search answers, the entries are still the whole dictionary.
                 val results = if (query.isNotBlank() && state.resultsQuery.isBlank()) emptyList() else state.entries
-                items(results, key = { it.id }) { entry ->
+                items(results, key = { it.id }, contentType = { "result" }) { entry ->
                     ResultCard(
                         entry = entry,
                         source = state.matchSources[entry.id],

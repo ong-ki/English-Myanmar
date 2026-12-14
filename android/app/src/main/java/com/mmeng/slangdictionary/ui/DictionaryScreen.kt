@@ -4,13 +4,13 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mmeng.slangdictionary.domain.FeaturedWord
 import com.mmeng.slangdictionary.domain.search.MatchLevel
 import com.mmeng.slangdictionary.ui.theme.ThemeSettings
@@ -18,7 +18,7 @@ import kotlin.random.Random
 
 @Composable
 fun DictionaryApp(viewModel: DictionaryViewModel, themeSettings: ThemeSettings) {
-    val state by viewModel.uiState.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     var activeDetailEntryId by rememberSaveable { mutableStateOf<Int?>(null) }
 
     // Kept here so that coming back from a word returns to the same place in the list.
@@ -102,10 +102,7 @@ fun DictionaryApp(viewModel: DictionaryViewModel, themeSettings: ThemeSettings) 
             missingWordEraser = viewModel.missingWordEraser,
             onMissingWordSaved = viewModel::setMissingWordSaved,
             onPartOfSpeechSelected = viewModel::onPartOfSpeechSelected,
-            onEntryClick = { entry ->
-                viewModel.onEntrySelected(entry.id)
-                activeDetailEntryId = entry.id
-            }
+            onEntryClick = { entry -> activeDetailEntryId = entry.id }
         )
     }
 }

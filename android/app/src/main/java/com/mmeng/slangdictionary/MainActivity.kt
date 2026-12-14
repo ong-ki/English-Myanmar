@@ -91,7 +91,7 @@ class MainActivity : ComponentActivity() {
         super.onStop()
         // Leaving the app stops audio; rotating the screen does not.
         if (!isChangingConfigurations) {
-            viewModel.stopPronunciation()
+            viewModel.onAppHidden()
         }
     }
 }

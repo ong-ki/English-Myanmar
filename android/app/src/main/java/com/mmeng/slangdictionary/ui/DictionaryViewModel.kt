@@ -20,6 +20,7 @@ import com.mmeng.slangdictionary.domain.search.MatchSource
 import com.mmeng.slangdictionary.domain.search.RecentSearchRecorder
 import com.mmeng.slangdictionary.domain.search.SearchResult
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -29,6 +30,8 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -52,7 +55,6 @@ data class DictionaryUiState(
     val recentSearches: List<String> = emptyList(),
     val missingWords: List<String> = emptyList(),
     val savedEntryIds: Set<Int> = emptySet(),
-    val selectedEntry: DictionaryEntry? = null,
     val isSlowSpeech: Boolean = false,
     val isOffline: Boolean = false,
     val audioState: AudioPlaybackState = AudioPlaybackState.Idle,
@@ -67,6 +69,9 @@ data class DictionaryUiState(
 
     val isSearchedWordSaved: Boolean get() = missingWords.any { it.equals(searchedWord, ignoreCase = true) }
 }
+
+/** Letters typed faster than this are searched for together. */
+private const val SEARCH_DEBOUNCE_MS = 60L
 
 /** How long typing must stop before the text counts as a search. */
 private const val SEARCH_PAUSE_MS = 1_000L
@@ -95,21 +100,32 @@ class DictionaryViewModel(
     private val recentSearchRecorder = RecentSearchRecorder()
     private val slowSpeechFlow = MutableStateFlow(false)
 
-    private val selectedIdFlow = MutableStateFlow<Int?>(null)
     private val bookmarkedEntriesFlow = repository.observeBookmarkedEntries()
 
-    /** Searching runs off the main thread so typing stays smooth as the dictionary grows. */
+    // Both lists take long to prepare, so they are kept while the screen is stopped and uiState is not collected.
+
+    private val dictionaryFlow = repository.observeAllEntries()
+        // Bookmarks are tracked separately, so saving a word does not rebuild the search index.
+        .map { entries -> entries.map { it.copy(isBookmarked = false) } }
+        .distinctUntilChanged()
+        .map { DictionarySearch(it) }
+        .flowOn(Dispatchers.Default)
+        .shareIn(viewModelScope, SharingStarted.Lazily, replay = 1)
+
+    private val extendedWordsFlow = repository.extendedWords()
+        .shareIn(viewModelScope, SharingStarted.Lazily, replay = 1)
+
+    /** Searching runs off the main thread, and only for the newest text, so typing stays smooth. */
+    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
     private val searchFlow = combine(
-        queryFlow,
-        repository.observeAllEntries()
-            // Bookmarks are tracked separately, so saving a word does not rebuild the search index.
-            .map { entries -> entries.map { it.copy(isBookmarked = false) } }
-            .distinctUntilChanged()
-            .map { DictionarySearch(it) },
-        repository.extendedWords()
-    ) { query, dictionary, extended ->
-        SearchOutput(query, dictionary.entries, extended, dictionary.search(query, extended))
-    }
+        queryFlow.debounce { if (it.isBlank()) 0L else SEARCH_DEBOUNCE_MS },
+        dictionaryFlow,
+        extendedWordsFlow,
+        ::Triple
+    )
+        .mapLatest { (query, dictionary, extended) ->
+            SearchOutput(query, dictionary.entries, extended, dictionary.search(query, extended))
+        }
         .flowOn(Dispatchers.Default)
 
     val uiState: StateFlow<DictionaryUiState> = combine(
@@ -117,7 +133,6 @@ class DictionaryViewModel(
         partOfSpeechFlow,
         searchFlow,
         bookmarkedEntriesFlow,
-        selectedIdFlow,
         recentSearchDao.observeTerms(),
         slowSpeechFlow,
         connectivityObserver.isOnline,
@@ -131,15 +146,14 @@ class DictionaryViewModel(
         val result = search.result
         @Suppress("UNCHECKED_CAST")
         val bookmarked = values[3] as List<DictionaryEntry>
-        val selectedId = values[4] as Int?
         @Suppress("UNCHECKED_CAST")
-        val recentSearches = values[5] as List<String>
-        val isSlow = values[6] as Boolean
-        val isOnline = values[7] as Boolean
-        val audioState = values[8] as AudioPlaybackState
+        val recentSearches = values[4] as List<String>
+        val isSlow = values[5] as Boolean
+        val isOnline = values[6] as Boolean
+        val audioState = values[7] as AudioPlaybackState
 
         @Suppress("UNCHECKED_CAST")
-        val missingWords = values[9] as List<String>
+        val missingWords = values[8] as List<String>
 
         val filtered = if (pos == "All") {
             result.matches
@@ -163,13 +177,12 @@ class DictionaryViewModel(
             recentSearches = recentSearches,
             missingWords = missingWords,
             savedEntryIds = bookmarked.map { it.id }.toSet(),
-            selectedEntry = selectedId?.let { id -> allEntries.find { it.id == id } } ?: filtered.firstOrNull(),
             isSlowSpeech = isSlow,
             isOffline = !isOnline,
             audioState = audioState,
             extendedWords = search.extendedWords
         )
-    }.stateIn(
+    }.flowOn(Dispatchers.Default).stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = DictionaryUiState()
@@ -197,14 +210,7 @@ class DictionaryViewModel(
     fun submitCurrentQuery() = record(recentSearchRecorder.onSubmit(searchedText()))
 
     /** A word was opened from the results or suggestions of the current search. */
-    fun onEntrySelected(entryId: Int) {
-        selectedIdFlow.value = entryId
-    }
-
-    fun onResultOpened(entry: DictionaryEntry) {
-        record(recentSearchRecorder.onOpen(searchedText(), entry))
-        onEntrySelected(entry.id)
-    }
+    fun onResultOpened(entry: DictionaryEntry) = record(recentSearchRecorder.onOpen(searchedText(), entry))
 
     /** Runs a search from the history or the missing words again. */
     fun repeatSearch(term: String) {
@@ -284,9 +290,12 @@ class DictionaryViewModel(
         audioManager.stop()
     }
 
+    /** The app is no longer visible: gives the player and speech engine back to the phone. */
+    fun onAppHidden() = audioManager.release()
+
     override fun onCleared() {
         super.onCleared()
-        audioManager.release()
+        audioManager.close()
         connectivityObserver.release()
     }
 }

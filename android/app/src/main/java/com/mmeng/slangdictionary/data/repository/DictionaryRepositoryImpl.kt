@@ -8,6 +8,7 @@ import com.mmeng.slangdictionary.data.local.toDomain
 import com.mmeng.slangdictionary.data.local.toEntity
 import com.mmeng.slangdictionary.domain.model.DictionaryEntry
 import com.mmeng.slangdictionary.domain.repository.DictionaryRepository
+import com.mmeng.slangdictionary.domain.search.DictionarySearch
 import com.mmeng.slangdictionary.domain.search.ExtendedWords
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -49,6 +50,7 @@ class DictionaryRepositoryImpl(
         } catch (_: FileNotFoundException) {
             Log.i("DictionaryRepository", "Built without $EXTENDED_WORDS")
         }
+        DictionarySearch.prepare()
     }.flowOn(Dispatchers.IO)
 
     override suspend fun setBookmarked(entry: DictionaryEntry, bookmarked: Boolean) {
