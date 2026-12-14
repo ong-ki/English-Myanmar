@@ -1,0 +1,4 @@
+# Copy this file to local.properties (gitignored) and add your optional Neural TTS API key.
+# Supported providers: "elevenlabs" or "google_neural2"
+NEURAL_TTS_PROVIDER=elevenlabs
+NEURAL_TTS_API_KEY=

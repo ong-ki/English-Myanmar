@@ -1,0 +1,6 @@
+{
+  "name": "MM-Eng Slang Dictionary",
+  "description": "A Burmese-to-English slang and natural conversation dictionary with 20 curated everyday entries, authentic local English slang, real-life bilingual examples, audio pronunciation, and full Android Kotlin/Jetpack Compose MVVM source.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
