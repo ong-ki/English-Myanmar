@@ -39,7 +39,7 @@ class FreeDictionaryClient(
     private val json = Json { ignoreUnknownKeys = true }
     private val cacheDir = File(context.cacheDir, "pronunciation_audio").apply { mkdirs() }
 
-    fun getCachedWordFile(word: String): File? {
+    private fun getCachedWordFile(word: String): File? {
         val safeKey = sanitizeKey(word)
         val usFile = File(cacheDir, "word_${safeKey}_us.mp3")
         if (usFile.exists() && usFile.length() > 0L) return usFile
@@ -50,16 +50,21 @@ class FreeDictionaryClient(
         return null
     }
 
-    suspend fun fetchOrGetCachedWordAudio(word: String): CachedWordAudio? = withContext(Dispatchers.IO) {
-        val safeKey = sanitizeKey(word)
+    /** Returns a previously downloaded recording without touching the network. */
+    suspend fun getCachedWordAudio(word: String): CachedWordAudio? = withContext(Dispatchers.IO) {
         getCachedWordFile(word)?.let { cached ->
             val accent = when {
                 cached.name.endsWith("_us.mp3") -> "US"
                 cached.name.endsWith("_uk.mp3") -> "UK"
                 else -> "Native"
             }
-            return@withContext CachedWordAudio(file = cached, accent = accent, fromCache = true)
+            CachedWordAudio(file = cached, accent = accent, fromCache = true)
         }
+    }
+
+    suspend fun fetchOrGetCachedWordAudio(word: String): CachedWordAudio? = withContext(Dispatchers.IO) {
+        getCachedWordAudio(word)?.let { return@withContext it }
+        val safeKey = sanitizeKey(word)
 
         val encoded = URLEncoder.encode(word.lowercase(), "UTF-8")
         val apiRequest = Request.Builder()

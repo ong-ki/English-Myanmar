@@ -20,6 +20,11 @@ import java.util.concurrent.TimeUnit
 interface VoiceProvider {
     val displayName: String
     fun isConfigured(): Boolean
+
+    /** Returns previously synthesized audio without touching the network, or null if there is none. */
+    suspend fun getCachedFile(text: String, cacheDir: File): File?
+
+    /** Returns cached audio when present, otherwise synthesizes it over the network. */
     suspend fun synthesizeToCacheFile(text: String, cacheDir: File): File?
 }
 
@@ -36,12 +41,20 @@ class ElevenLabsVoiceProvider(
 
     override fun isConfigured(): Boolean = apiKey.isNotBlank()
 
+    private fun cacheFile(text: String, cacheDir: File) =
+        File(cacheDir, "neural_el_${sha1(text)}.mp3")
+
+    override suspend fun getCachedFile(text: String, cacheDir: File): File? =
+        withContext(Dispatchers.IO) {
+            cacheFile(text, cacheDir).takeIf { it.length() > 0L }
+        }
+
     override suspend fun synthesizeToCacheFile(text: String, cacheDir: File): File? =
         withContext(Dispatchers.IO) {
             if (!isConfigured()) return@withContext null
 
-            val outFile = File(cacheDir, "neural_el_${sha1(text)}.mp3")
-            if (outFile.exists() && outFile.length() > 0L) return@withContext outFile
+            getCachedFile(text, cacheDir)?.let { return@withContext it }
+            val outFile = cacheFile(text, cacheDir)
 
             val payload = """{"text":${Json.encodeToString(kotlinx.serialization.serializer<String>(), text)},"model_id":"eleven_turbo_v2_5"}"""
             val request = Request.Builder()
@@ -84,12 +97,20 @@ class GoogleCloudNeural2VoiceProvider(
 
     override fun isConfigured(): Boolean = apiKey.isNotBlank()
 
+    private fun cacheFile(text: String, cacheDir: File) =
+        File(cacheDir, "neural_g2_${sha1(text)}.mp3")
+
+    override suspend fun getCachedFile(text: String, cacheDir: File): File? =
+        withContext(Dispatchers.IO) {
+            cacheFile(text, cacheDir).takeIf { it.length() > 0L }
+        }
+
     override suspend fun synthesizeToCacheFile(text: String, cacheDir: File): File? =
         withContext(Dispatchers.IO) {
             if (!isConfigured()) return@withContext null
 
-            val outFile = File(cacheDir, "neural_g2_${sha1(text)}.mp3")
-            if (outFile.exists() && outFile.length() > 0L) return@withContext outFile
+            getCachedFile(text, cacheDir)?.let { return@withContext it }
+            val outFile = cacheFile(text, cacheDir)
 
             val escaped = Json.encodeToString(kotlinx.serialization.serializer<String>(), text)
             val payload = """

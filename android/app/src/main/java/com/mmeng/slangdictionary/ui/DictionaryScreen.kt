@@ -1,5 +1,6 @@
 package com.mmeng.slangdictionary.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -17,13 +18,19 @@ fun DictionaryApp(viewModel: DictionaryViewModel) {
     }
 
     if (detail != null) {
+        val closeDetail = {
+            viewModel.stopPronunciation()
+            activeDetailEntryId = null
+        }
+        BackHandler(onBack = closeDetail)
+
         WordDetailScreen(
             entry = detail,
             isSaved = detail.id in state.savedEntryIds,
             isSlowSpeech = state.isSlowSpeech,
             isOffline = state.isOffline,
             audioState = state.audioState,
-            onBack = { activeDetailEntryId = null },
+            onBack = closeDetail,
             onToggleBookmark = { viewModel.toggleBookmark(detail.id) },
             onToggleSpeechRate = viewModel::toggleSpeechRate,
             onPlayAudio = { key, text, kind, url ->

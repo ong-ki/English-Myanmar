@@ -11,6 +11,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -19,6 +20,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -40,9 +42,10 @@ enum class AudioClipKind { WORD, SLANG, SENTENCE }
 /**
  * Natural human-sounding pronunciation manager powered by Media3 ExoPlayer:
  * 1. Direct human audioUrl (cached locally)
- * 2. Single English words via Free Dictionary API (US/UK MP3 cached in cacheDir for offline replay)
- * 3. Practical sentences & slang phrases via pluggable Neural VoiceProvider (ElevenLabs / Google Neural2)
- * 4. Lightweight enhanced/network voice fallback strictly when offline and uncached
+ * 2. Audio already saved on the device, human recording first, then neural. Needs no network.
+ * 3. Single English words via Free Dictionary API (US/UK MP3 cached in cacheDir for offline replay)
+ * 4. Practical sentences & slang phrases via pluggable Neural VoiceProvider (ElevenLabs / Google Neural2)
+ * 5. Device text-to-speech when nothing above is available
  */
 class AudioPronunciationManager(
     context: Context,
@@ -102,18 +105,26 @@ class AudioPronunciationManager(
             }
             engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(utteranceId: String?) = Unit
-                override fun onDone(utteranceId: String?) {
-                    _playbackState.value = AudioPlaybackState.Idle
-                }
+                override fun onDone(utteranceId: String?) = finishUtterance(utteranceId)
                 @Deprecated("Deprecated in Java")
-                override fun onError(utteranceId: String?) {
-                    _playbackState.value = AudioPlaybackState.Idle
-                }
-                override fun onError(utteranceId: String?, errorCode: Int) {
-                    _playbackState.value = AudioPlaybackState.Idle
-                }
+                override fun onError(utteranceId: String?) = finishUtterance(utteranceId)
+                override fun onError(utteranceId: String?, errorCode: Int) = finishUtterance(utteranceId)
             })
             fallbackReady = true
+        }
+    }
+
+    /**
+     * Speech callbacks arrive late on a background thread, so only clear the state if the clip that
+     * finished is still the current one. Otherwise it would reset a clip the user just switched to.
+     */
+    private fun finishUtterance(utteranceId: String?) {
+        _playbackState.update { current ->
+            if (current is AudioPlaybackState.Playing && current.key == utteranceId) {
+                AudioPlaybackState.Idle
+            } else {
+                current
+            }
         }
     }
 
@@ -146,22 +157,29 @@ class AudioPronunciationManager(
                     }
                 }
 
-                // 2. Single English word via Free Dictionary API + local cacheDir
+                // 2. Anything already saved on the device, before any network access
                 val singleWord = extractSingleWord(text, allowSlashSplit = kind == AudioClipKind.WORD)
+                val cachedWord = singleWord?.let { dictionaryClient.getCachedWordAudio(it) }
+                if (cachedWord != null) {
+                    playLocalFile(key, cachedWord.file, speechRate, "Cached ${cachedWord.accent} MP3")
+                    return@launch
+                }
+                val cachedNeural = voiceProvider.getCachedFile(text, neuralCacheDir)
+                if (cachedNeural != null) {
+                    playLocalFile(key, cachedNeural, speechRate, "Cached ${voiceProvider.displayName}")
+                    return@launch
+                }
+
+                // 3. Single English word via Free Dictionary API
                 if (singleWord != null) {
                     val wordAudio = dictionaryClient.fetchOrGetCachedWordAudio(singleWord)
                     if (wordAudio != null) {
-                        val label = if (wordAudio.fromCache) {
-                            "Cached ${wordAudio.accent} MP3"
-                        } else {
-                            "${wordAudio.accent} human MP3"
-                        }
-                        playLocalFile(key, wordAudio.file, speechRate, label)
+                        playLocalFile(key, wordAudio.file, speechRate, "${wordAudio.accent} human MP3")
                         return@launch
                     }
                 }
 
-                // 3. Practical sentences & slang phrases via pluggable Neural VoiceProvider
+                // 4. Practical sentences & slang phrases via pluggable Neural VoiceProvider
                 if (voiceProvider.isConfigured() && isNetworkAvailable()) {
                     val neuralFile = voiceProvider.synthesizeToCacheFile(text, neuralCacheDir)
                     if (neuralFile != null) {
@@ -170,8 +188,11 @@ class AudioPronunciationManager(
                     }
                 }
 
-                // 4. Lightweight enhanced offline fallback (only when offline or uncached)
+                // 5. Device voice
                 playOfflineFallback(key, text, speechRate)
+            } catch (e: CancellationException) {
+                // The user stopped or switched clips: not an error, and the state is already theirs.
+                throw e
             } catch (_: Exception) {
                 _playbackState.value = AudioPlaybackState.Error(
                     key = key,

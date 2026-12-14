@@ -1,0 +1,7 @@
+.gradle/
+.kotlin/
+.idea/
+*.iml
+build/
+# Holds the SDK path and the optional NEURAL_TTS_API_KEY; never commit.
+local.properties

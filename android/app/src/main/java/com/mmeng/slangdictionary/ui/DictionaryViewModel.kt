@@ -1,7 +1,6 @@
 package com.mmeng.slangdictionary.ui
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.mmeng.slangdictionary.audio.AudioClipKind
 import com.mmeng.slangdictionary.audio.AudioPlaybackState
@@ -199,20 +198,13 @@ class DictionaryViewModel(
         )
     }
 
+    fun stopPronunciation() {
+        audioManager.stop()
+    }
+
     override fun onCleared() {
         super.onCleared()
         audioManager.release()
         connectivityObserver.release()
-    }
-
-    class Factory(
-        private val repository: DictionaryRepositoryImpl,
-        private val audioManager: AudioPronunciationManager,
-        private val connectivityObserver: ConnectivityObserver
-    ) : ViewModelProvider.Factory {
-        @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return DictionaryViewModel(repository, audioManager, connectivityObserver) as T
-        }
     }
 }
