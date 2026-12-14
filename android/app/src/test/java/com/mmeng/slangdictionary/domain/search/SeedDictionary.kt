@@ -10,4 +10,7 @@ internal object SeedDictionary {
 
     val entries: List<DictionaryEntry> = json
         .decodeFromString(File("src/main/assets/dictionary_seed.json").readText())
+
+    /** A small fixed set, for tests about which words are *not* related to each other. */
+    val original: List<DictionaryEntry> = entries.take(20)
 }

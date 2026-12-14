@@ -1,5 +1,4 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import java.util.Properties
 
 plugins {
     id("com.android.application")
@@ -8,16 +7,6 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.devtools.ksp")
 }
-
-val localProps = Properties().apply {
-    val file = rootProject.file("local.properties")
-    if (file.exists()) {
-        file.inputStream().use { load(it) }
-    }
-}
-
-val neuralTtsApiKey: String = localProps.getProperty("NEURAL_TTS_API_KEY", "")
-val neuralTtsProvider: String = localProps.getProperty("NEURAL_TTS_PROVIDER", "elevenlabs")
 
 android {
     namespace = "com.mmeng.slangdictionary"
@@ -31,9 +20,6 @@ android {
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-
-        buildConfigField("String", "NEURAL_TTS_API_KEY", "\"$neuralTtsApiKey\"")
-        buildConfigField("String", "NEURAL_TTS_PROVIDER", "\"$neuralTtsProvider\"")
     }
 
     buildTypes {
@@ -53,7 +39,6 @@ android {
 
     buildFeatures {
         compose = true
-        buildConfig = true
     }
 }
 
@@ -79,12 +64,12 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
 
-    // Media3 ExoPlayer for natural human MP3 & neural audio playback
+    // Media3 ExoPlayer for bundled and downloaded MP3 playback
     val media3Version = "1.5.1"
     implementation("androidx.media3:media3-exoplayer:$media3Version")
     implementation("androidx.media3:media3-common:$media3Version")
 
-    // OkHttp for Free Dictionary API & Neural TTS requests
+    // OkHttp for Free Dictionary API requests
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
     // Room Local Database

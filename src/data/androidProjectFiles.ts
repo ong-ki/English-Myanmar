@@ -1,7 +1,6 @@
 import settingsGradle from '../../android/settings.gradle.kts?raw';
 import rootBuildGradle from '../../android/build.gradle.kts?raw';
 import appBuildGradle from '../../android/app/build.gradle.kts?raw';
-import localPropertiesExample from '../../android/local.properties.example?raw';
 import androidManifest from '../../android/app/src/main/AndroidManifest.xml?raw';
 import dictionaryModelsKt from '../../android/app/src/main/java/com/mmeng/slangdictionary/domain/model/DictionaryModels.kt?raw';
 import dictionaryRepositoryKt from '../../android/app/src/main/java/com/mmeng/slangdictionary/domain/repository/DictionaryRepository.kt?raw';
@@ -13,7 +12,6 @@ import dictionaryRepositoryImplKt from '../../android/app/src/main/java/com/mmen
 import audioPronunciationManagerKt from '../../android/app/src/main/java/com/mmeng/slangdictionary/audio/AudioPronunciationManager.kt?raw';
 import connectivityObserverKt from '../../android/app/src/main/java/com/mmeng/slangdictionary/audio/ConnectivityObserver.kt?raw';
 import freeDictionaryClientKt from '../../android/app/src/main/java/com/mmeng/slangdictionary/audio/FreeDictionaryClient.kt?raw';
-import voiceProviderKt from '../../android/app/src/main/java/com/mmeng/slangdictionary/audio/VoiceProvider.kt?raw';
 import typographyKt from '../../android/app/src/main/java/com/mmeng/slangdictionary/ui/theme/Typography.kt?raw';
 import themeKt from '../../android/app/src/main/java/com/mmeng/slangdictionary/ui/theme/Theme.kt?raw';
 import dictionaryViewModelKt from '../../android/app/src/main/java/com/mmeng/slangdictionary/ui/DictionaryViewModel.kt?raw';
@@ -94,7 +92,7 @@ export const ANDROID_PROJECT_FILES: AndroidProjectFile[] = [
     name: 'AudioPronunciationManager.kt',
     path: 'app/src/main/java/com/mmeng/slangdictionary/audio/AudioPronunciationManager.kt',
     pkg: 'audio',
-    summary: 'Media3 ExoPlayer audio manager with Free Dictionary caching, Neural VoiceProvider, and offline fallback.',
+    summary: 'Media3 ExoPlayer audio manager playing bundled natural-voice MP3s offline, with Free Dictionary and device voice fallbacks.',
     content: audioPronunciationManagerKt,
   },
   {
@@ -112,14 +110,6 @@ export const ANDROID_PROJECT_FILES: AndroidProjectFile[] = [
     pkg: 'audio',
     summary: 'Free Dictionary API client prioritizing US/UK human MP3s and caching files in cacheDir.',
     content: freeDictionaryClientKt,
-  },
-  {
-    id: 'audio-voice-provider',
-    name: 'VoiceProvider.kt',
-    path: 'app/src/main/java/com/mmeng/slangdictionary/audio/VoiceProvider.kt',
-    pkg: 'audio',
-    summary: 'Pluggable Neural TTS interface with ElevenLabs and Google Cloud Neural2 implementations.',
-    content: voiceProviderKt,
   },
   {
     id: 'ui-viewmodel',
@@ -182,16 +172,8 @@ export const ANDROID_PROJECT_FILES: AndroidProjectFile[] = [
     name: 'app/build.gradle.kts',
     path: 'app/build.gradle.kts',
     pkg: 'config',
-    summary: 'Module Gradle config with Media3 ExoPlayer, OkHttp, Room KSP, Compose Material 3, and local.properties BuildConfig.',
+    summary: 'Module Gradle config with Media3 ExoPlayer, OkHttp, Room KSP, and Compose Material 3.',
     content: appBuildGradle,
-  },
-  {
-    id: 'local-properties',
-    name: 'local.properties.example',
-    path: 'local.properties.example',
-    pkg: 'config',
-    summary: 'Template for storing optional NEURAL_TTS_API_KEY and NEURAL_TTS_PROVIDER locally.',
-    content: localPropertiesExample,
   },
   {
     id: 'root-gradle',

@@ -27,6 +27,7 @@ data class DictionaryEntryEntity(
     val usageNote: String,
     val localSlang: List<SlangItem>,
     val exampleSentences: List<ExampleSentence>,
+    val audioAsset: String? = null,
     val audioUrl: String?,
     val isBookmarked: Boolean = false
 )
@@ -41,6 +42,7 @@ fun DictionaryEntryEntity.toDomain(): DictionaryEntry = DictionaryEntry(
     usageNote = usageNote,
     localSlang = localSlang,
     exampleSentences = exampleSentences,
+    audioAsset = audioAsset,
     audioUrl = audioUrl,
     isBookmarked = isBookmarked
 )
@@ -55,6 +57,7 @@ fun DictionaryEntry.toEntity(): DictionaryEntryEntity = DictionaryEntryEntity(
     usageNote = usageNote,
     localSlang = localSlang,
     exampleSentences = exampleSentences,
+    audioAsset = audioAsset,
     audioUrl = audioUrl,
     isBookmarked = isBookmarked
 )

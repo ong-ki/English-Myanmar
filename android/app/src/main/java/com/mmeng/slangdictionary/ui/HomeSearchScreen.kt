@@ -1,462 +1,490 @@
 package com.mmeng.slangdictionary.ui
 
-import androidx.compose.foundation.BorderStroke
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.WifiOff
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SuggestionChip
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
+import com.mmeng.slangdictionary.domain.FeaturedWord
 import com.mmeng.slangdictionary.domain.model.DictionaryEntry
+import com.mmeng.slangdictionary.domain.search.MatchLevel
+import com.mmeng.slangdictionary.domain.search.MatchSource
+import com.mmeng.slangdictionary.ui.components.GlassChip
+import com.mmeng.slangdictionary.ui.components.GlassSearchBar
+import com.mmeng.slangdictionary.ui.components.Pill
+import com.mmeng.slangdictionary.ui.components.RadialMenu
+import com.mmeng.slangdictionary.ui.components.RadialMenuItem
+import com.mmeng.slangdictionary.ui.components.SearchBarHeight
+import com.mmeng.slangdictionary.ui.components.ambientBackground
+import com.mmeng.slangdictionary.ui.components.fadingEdges
+import com.mmeng.slangdictionary.ui.components.glassBackdrop
+import com.mmeng.slangdictionary.ui.components.glassCard
+import com.mmeng.slangdictionary.ui.components.glassCardButton
+import com.mmeng.slangdictionary.ui.components.rememberGlassBackdrop
 import com.mmeng.slangdictionary.ui.theme.BurmeseBodyStyle
 import com.mmeng.slangdictionary.ui.theme.BurmeseTitleStyle
+import com.mmeng.slangdictionary.ui.theme.ThemeMode
+import com.mmeng.slangdictionary.ui.theme.accentText
+import kotlinx.coroutines.delay
 
-private val STARTER_QUERIES = listOf("မိုက်တယ်", "အဆင်ပြေတယ်", "flex", "chill")
+private val TopGap = 10.dp
+private const val TYPING_PAUSE_MS = 500L
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+private const val GLOW_IDLE = 0.27f
+private const val GLOW_RESULTS = 0.06f
+
+/** How far down the idle search bar sits: in the upper middle, with room for the featured words. */
+private const val IDLE_BAR_POSITION = 0.26f
+
+/** Keeps the featured words clear of the glow around the search bar. */
+private val FeaturedGap = 24.dp
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeSearchScreen(
     state: DictionaryUiState,
+    query: String,
+    listState: LazyListState,
+    featuredWords: List<FeaturedWord>,
+    featuredIndex: Int,
+    onFeaturedIndexChange: (Int) -> Unit,
+    themeMode: ThemeMode,
+    onThemeModeChange: (ThemeMode) -> Unit,
+    onToggleSpeechRate: () -> Unit,
     onQueryChange: (String) -> Unit,
     onSearchSubmit: () -> Unit,
     onSuggestionClick: (DictionaryEntry) -> Unit,
+    onResultClick: (DictionaryEntry) -> Unit,
     onRecentSearchClick: (String) -> Unit,
-    onClearRecentSearches: () -> Unit,
+    recentSearchEraser: ListEraser<String>,
+    bookmarkEraser: ListEraser<Int>,
+    missingWordEraser: ListEraser<String>,
     onPartOfSpeechSelected: (String) -> Unit,
-    onClearFilters: () -> Unit,
+    onMissingWordSaved: (word: String, saved: Boolean) -> Unit,
     onEntryClick: (DictionaryEntry) -> Unit
 ) {
-    val filters = listOf("All", "Adjective", "Verb", "Expression", "Adverb")
+    var menuExpanded by rememberSaveable { mutableStateOf(false) }
+    var openSheet by rememberSaveable { mutableStateOf<HomeSheet?>(null) }
+    val backdrop = rememberGlassBackdrop()
+    val focusManager = LocalFocusManager.current
+    val isTyping = WindowInsets.isImeVisible
+    // While typing, matches for the unfinished word come first; the missing word card waits until the
+    // keyboard closes, or for a pause when there is nothing else to show.
+    var hasPaused by remember(query) { mutableStateOf(false) }
+    LaunchedEffect(query) {
+        delay(TYPING_PAUSE_MS)
+        hasPaused = true
+    }
+    val showMissing = query.isNotBlank() && state.resultsQuery == query && state.allEntries.isNotEmpty() &&
+        state.matchLevel < MatchLevel.FOUND && (!isTyping || (hasPaused && state.entries.isEmpty()))
+    val colors = MaterialTheme.colorScheme
+    val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = "MM-Eng Slang Dictionary",
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                }
-            )
-        }
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
+    // With nothing searched or filtered, Home is only the search bar and the featured words.
+    val isIdle = query.isBlank() && state.selectedPartOfSpeech == "All"
+    // 0 = idle, with the bar near the middle; 1 = results, with the bar at the top.
+    val resultsProgress by animateFloatAsState(
+        targetValue = if (isIdle) 0f else 1f,
+        animationSpec = spring(stiffness = Spring.StiffnessMedium, visibilityThreshold = 0.001f),
+        label = "results"
+    )
+    BackHandler(enabled = !isIdle) {
+        focusManager.clearFocus()
+        onQueryChange("")
+        onPartOfSpeechSelected("All")
+    }
+
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val barTop = statusBar + TopGap
+        val idleBarTop = maxOf(barTop, maxHeight * IDLE_BAR_POSITION)
+
+        // Everything the glass floats above.
+        Box(
+            Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 16.dp),
-            contentPadding = PaddingValues(top = 8.dp, bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .glassBackdrop(backdrop)
+                .ambientBackground {
+                    // The glow stays behind the search bar as it moves.
+                    GLOW_IDLE + (GLOW_RESULTS - GLOW_IDLE) * resultsProgress
+                }
         ) {
-            // Subtle offline mode banner
-            if (state.isOffline) {
-                item {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.WifiOff,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.secondary,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Text(
-                                text = "Offline mode · Local dictionary, bookmarks & cached audio work offline",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
+            if (!isIdle) LazyColumn(
+                state = listState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .imePadding()
+                    .graphicsLayer { alpha = resultsProgress }
+                    .fadingEdges(top = barTop + SearchBarHeight, bottom = navigationBar + 24.dp),
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = barTop + SearchBarHeight + 18.dp,
+                    bottom = navigationBar + 96.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (state.selectedPartOfSpeech != "All") {
+                    item(key = "filter") {
+                        ActiveFilterChip(state, onClear = { onPartOfSpeechSelected("All") })
                     }
                 }
-            }
-
-            // Instant Burmese Unicode Search Bar + Live Suggestions
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = state.query,
-                        onValueChange = onQueryChange,
-                        modifier = Modifier.fillMaxWidth(),
-                        textStyle = BurmeseBodyStyle,
-                        placeholder = { Text("Search Burmese, English, or slang") },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
-                        trailingIcon = {
-                            if (state.query.isNotBlank()) {
-                                IconButton(onClick = { onQueryChange("") }) {
-                                    Icon(Icons.Default.Close, contentDescription = "Clear search")
-                                }
-                            }
-                        },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = { onSearchSubmit() }),
-                        shape = RoundedCornerShape(16.dp)
-                    )
-
-                    state.convertedQuery?.let { converted ->
+                state.convertedQuery?.let { converted ->
+                    item(key = "zawgyi") {
                         Text(
                             text = "Zawgyi detected · Searching for $converted",
                             style = BurmeseBodyStyle,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
-                    if (state.query.isNotBlank() && state.liveSuggestions.isNotEmpty()) {
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(16.dp),
-                            color = MaterialTheme.colorScheme.surface,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-                        ) {
-                            Column {
-                                Text(
-                                    text = "Live Suggestions",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
-                                )
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
-                                state.liveSuggestions.forEachIndexed { idx, suggestion ->
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clickable { onSuggestionClick(suggestion) }
-                                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = suggestion.burmeseWord,
-                                                style = BurmeseBodyStyle,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = MaterialTheme.colorScheme.onSurface
-                                            )
-                                            Text(
-                                                text = suggestion.englishWord,
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
-                                        Text(
-                                            text = suggestion.localSlang.firstOrNull()?.term.orEmpty(),
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
-                                    if (idx < state.liveSuggestions.lastIndex) {
-                                        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Empty search state: Recent Searches or Try Searching starter chips
-            if (state.query.isBlank()) {
-                item {
-                    if (state.recentSearches.isNotEmpty()) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "Recent Searches",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                TextButton(onClick = onClearRecentSearches) {
-                                    Text("Clear")
-                                }
-                            }
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                state.recentSearches.forEach { term ->
-                                    SuggestionChip(
-                                        onClick = { onRecentSearchClick(term) },
-                                        icon = {
-                                            Icon(
-                                                imageVector = Icons.Default.History,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(16.dp)
-                                            )
-                                        },
-                                        label = { Text(text = term, style = BurmeseBodyStyle) }
-                                    )
-                                }
-                            }
-                        }
-                    } else {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(
-                                text = "Try Searching",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                STARTER_QUERIES.forEach { term ->
-                                    SuggestionChip(
-                                        onClick = { onRecentSearchClick(term) },
-                                        label = { Text(text = term, style = BurmeseBodyStyle) }
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Bookmarks (Favorites) section persisted via Room DB
-            if (state.query.isBlank() && state.bookmarkedEntries.isNotEmpty()) {
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(
-                            text = "Bookmarks (${state.bookmarkedEntries.size})",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            items(state.bookmarkedEntries, key = { "fav_${it.id}" }) { entry ->
-                                Surface(
-                                    modifier = Modifier.clickable { onEntryClick(entry) },
-                                    shape = RoundedCornerShape(14.dp),
-                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
-                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.Bookmark,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.secondary,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                        Column {
-                                            Text(
-                                                text = entry.burmeseWord,
-                                                style = BurmeseBodyStyle,
-                                                fontWeight = FontWeight.SemiBold
-                                            )
-                                            Text(
-                                                text = entry.englishWord,
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Part-of-Speech filter row
-            item {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(filters) { filter ->
-                        FilterChip(
-                            selected = state.selectedPartOfSpeech == filter,
-                            onClick = { onPartOfSpeechSelected(filter) },
-                            label = { Text(filter) }
+                            color = colors.onSurfaceVariant
                         )
                     }
                 }
-            }
-
-            // No-Match Edge Case with Similar Word Suggestions
-            if (state.entries.isEmpty()) {
-                item {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(18.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
+                if (showMissing) {
+                    item(key = "missing") {
+                        MissingWordCard(
+                            word = state.searchedWord,
+                            isSaved = state.isSearchedWordSaved,
+                            // Words already at the top of the results are not listed twice.
+                            similar = state.similarSuggestions - state.entries.take(5).toSet(),
+                            hasRelated = state.entries.isNotEmpty(),
+                            onSavedChange = { onMissingWordSaved(state.searchedWord, it) },
+                            onWordClick = onSuggestionClick
+                        )
+                    }
+                    if (state.entries.isNotEmpty()) {
+                        item(key = "related") {
                             Text(
-                                text = "No exact match for \"${(state.convertedQuery ?: state.query).trim().ifEmpty { state.selectedPartOfSpeech }}\"",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold
+                                text = "Related words",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = colors.onSurfaceVariant,
+                                modifier = Modifier.padding(start = 4.dp, top = 6.dp)
                             )
-                            Text(
-                                text = if (state.matchesInAllCount > 0) {
-                                    "${state.matchesInAllCount} match(es) exist outside the ${state.selectedPartOfSpeech} filter."
-                                } else if (state.similarSuggestions.isNotEmpty()) {
-                                    "Check the spelling or pick one of the similar words below."
-                                } else {
-                                    "This word isn't in the dictionary yet. Try another word or its English meaning."
-                                },
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                if (state.matchesInAllCount > 0) {
-                                    Button(onClick = { onPartOfSpeechSelected("All") }) {
-                                        Text("Show ${state.matchesInAllCount} in All")
-                                    }
-                                }
-                                FilledTonalButton(onClick = onClearFilters) {
-                                    Text("Clear search & filters")
-                                }
-                            }
-
-                            if (state.similarSuggestions.isNotEmpty()) {
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
-                                Text(
-                                    text = "Did you mean…",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                state.similarSuggestions.forEach { similar ->
-                                    Surface(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clickable { onSuggestionClick(similar) },
-                                        shape = RoundedCornerShape(12.dp),
-                                        color = MaterialTheme.colorScheme.surfaceVariant
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Column(modifier = Modifier.weight(1f)) {
-                                                Text(
-                                                    text = similar.burmeseWord,
-                                                    style = BurmeseBodyStyle,
-                                                    fontWeight = FontWeight.SemiBold
-                                                )
-                                                Text(
-                                                    text = similar.englishWord,
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                )
-                                            }
-                                            Text(
-                                                text = similar.localSlang.firstOrNull()?.term.orEmpty(),
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = MaterialTheme.colorScheme.primary
-                                            )
-                                        }
-                                    }
-                                }
-                            }
                         }
                     }
+                } else if (isTyping && query.isNotBlank() && state.liveSuggestions.isNotEmpty()) {
+                    item(key = "suggestions") { LiveSuggestions(state, onSuggestionClick) }
                 }
-            } else {
-                // Dictionary Results List
-                items(state.entries, key = { it.id }) { entry ->
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onEntryClick(entry) },
-                        shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(16.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.Top
+                if (state.entries.isEmpty() && state.matchesInAllCount > 0) {
+                    item(key = "filtered-out") {
+                        FilteredOutCard(state, onShowAll = { onPartOfSpeechSelected("All") })
+                    }
+                }
+                // Until the first search answers, the entries are still the whole dictionary.
+                val results = if (query.isNotBlank() && state.resultsQuery.isBlank()) emptyList() else state.entries
+                items(results, key = { it.id }) { entry ->
+                    ResultCard(
+                        entry = entry,
+                        source = state.matchSources[entry.id],
+                        isSaved = entry.id in state.savedEntryIds,
+                        onClick = { onResultClick(entry) }
+                    )
+                }
+                // "pass" finds "Pass away", which may not be the word that was wanted.
+                if (query.isNotBlank() && state.matchLevel == MatchLevel.FOUND) {
+                    item(key = "save-anyway") {
+                        TextButton(
+                            onClick = { onMissingWordSaved(state.searchedWord, !state.isSearchedWordSaved) },
+                            colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText)
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = entry.burmeseWord,
-                                    style = BurmeseTitleStyle,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = "${entry.englishWord} · ${entry.partOfSpeech}",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Spacer(modifier = Modifier.height(6.dp))
-                                Text(
-                                    text = entry.localSlang.joinToString(" · ") { it.term },
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                            if (entry.id in state.savedEntryIds) {
-                                Icon(
-                                    imageVector = Icons.Default.Bookmark,
-                                    contentDescription = "Bookmarked",
-                                    tint = MaterialTheme.colorScheme.secondary,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
+                            Text(
+                                if (state.isSearchedWordSaved) "Saved as missing · Undo"
+                                else "Not what you wanted? Save \"${state.searchedWord}\" as missing"
+                            )
                         }
                     }
                 }
             }
         }
+
+        AnimatedVisibility(
+            visible = isIdle && featuredWords.isNotEmpty(),
+            enter = fadeIn(tween(260)),
+            exit = fadeOut(tween(90))
+        ) {
+            if (featuredWords.isNotEmpty()) {
+                FeaturedWords(
+                    words = featuredWords,
+                    index = featuredIndex,
+                    onIndexChange = onFeaturedIndexChange,
+                    isCycling = isIdle && !menuExpanded && openSheet == null,
+                    onClick = { onEntryClick(it.entry) },
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = idleBarTop + SearchBarHeight + FeaturedGap)
+                )
+            }
+        }
+
+        GlassSearchBar(
+            query = query,
+            onQueryChange = onQueryChange,
+            onSearch = {
+                focusManager.clearFocus()
+                onSearchSubmit()
+            },
+            backdrop = backdrop,
+            modifier = Modifier
+                .offset { IntOffset(0, lerp(idleBarTop, barTop, resultsProgress).roundToPx()) }
+                .padding(horizontal = 16.dp),
+            // Results scroll right up to the bar, so there the glow stays close to it.
+            bloom = { (1f - resultsProgress).coerceIn(0f, 1f) }
+        )
+
+        if (!isTyping) {
+            fun open(sheet: HomeSheet): () -> Unit = {
+                menuExpanded = false
+                focusManager.clearFocus()
+                openSheet = sheet
+            }
+            RadialMenu(
+                items = listOf(
+                    RadialMenuItem("Saved", Icons.Default.Bookmark, onClick = open(HomeSheet.SAVED)),
+                    RadialMenuItem(
+                        label = "Filter",
+                        icon = Icons.Default.FilterList,
+                        isActive = state.selectedPartOfSpeech != "All",
+                        onClick = open(HomeSheet.FILTER)
+                    ),
+                    RadialMenuItem("Recent", Icons.Default.History, onClick = open(HomeSheet.RECENT)),
+                    RadialMenuItem("Settings", Icons.Default.Settings, onClick = open(HomeSheet.SETTINGS))
+                ),
+                expanded = menuExpanded,
+                onExpandedChange = { menuExpanded = it },
+                backdrop = backdrop
+            )
+        }
+    }
+
+    openSheet?.let { sheet ->
+        HomeSheetContent(
+            sheet = sheet,
+            state = state,
+            themeMode = themeMode,
+            onThemeModeChange = onThemeModeChange,
+            onToggleSpeechRate = onToggleSpeechRate,
+            onEntryClick = onEntryClick,
+            onRecentSearchClick = onRecentSearchClick,
+            recentSearchEraser = recentSearchEraser,
+            bookmarkEraser = bookmarkEraser,
+            missingWordEraser = missingWordEraser,
+            onMissingWordRemoved = { onMissingWordSaved(it, false) },
+            onPartOfSpeechSelected = onPartOfSpeechSelected,
+            onDismiss = { openSheet = null }
+        )
+    }
+}
+
+@Composable
+private fun ActiveFilterChip(state: DictionaryUiState, onClear: () -> Unit) {
+    GlassChip(
+        text = "${state.selectedPartOfSpeech} · ${state.entries.size}",
+        selected = true,
+        onClick = onClear
+    ) {
+        Icon(
+            imageVector = Icons.Default.Close,
+            contentDescription = "Remove filter",
+            tint = MaterialTheme.colorScheme.onPrimary,
+            modifier = Modifier.padding(end = 8.dp).size(16.dp)
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LiveSuggestions(state: DictionaryUiState, onSuggestionClick: (DictionaryEntry) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().glassCard()) {
+        state.liveSuggestions.forEachIndexed { index, suggestion ->
+            if (index > 0) {
+                HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = colors.onSurface.copy(alpha = 0.07f))
+            }
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clickable { onSuggestionClick(suggestion) }
+                    .padding(horizontal = 16.dp, vertical = 9.dp)
+            ) {
+                // The Burmese moves to a second line when the English is long.
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = suggestion.englishWord,
+                        style = BurmeseBodyStyle,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.onSurface,
+                        modifier = Modifier.alignByBaseline()
+                    )
+                    Text(
+                        text = suggestion.burmeseWord,
+                        style = BurmeseBodyStyle,
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier.alignByBaseline()
+                    )
+                }
+                state.matchSources[suggestion.id]?.let { MatchReason(it) }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ResultCard(entry: DictionaryEntry, source: MatchSource?, isSaved: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .glassCardButton(onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 13.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(text = entry.englishWord, style = BurmeseTitleStyle, color = colors.onSurface)
+            Text(
+                text = "${entry.burmeseWord} · ${entry.partOfSpeech}",
+                style = BurmeseBodyStyle,
+                color = colors.onSurfaceVariant
+            )
+            if (entry.localSlang.isNotEmpty()) {
+                FlowRow(
+                    modifier = Modifier.padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    entry.localSlang.forEach { Pill(it.term) }
+                }
+            }
+            source?.let { MatchReason(it, Modifier.padding(top = 6.dp)) }
+        }
+        if (isSaved) {
+            Icon(
+                imageVector = Icons.Default.Bookmark,
+                contentDescription = "Bookmarked",
+                tint = colors.primary,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+    }
+}
+
+/** For example: Matches in usage: "…a **flexible** plan…" */
+@Composable
+private fun MatchReason(source: MatchSource, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val snippet = remember(source) { source.snippet() }
+    val text = buildAnnotatedString {
+        append("Matches in ${source.field}: \"")
+        val start = length
+        append(snippet.text)
+        append("\"")
+        snippet.highlight?.let { range ->
+            addStyle(
+                SpanStyle(
+                    color = colors.onSecondaryContainer,
+                    background = colors.secondaryContainer,
+                    fontWeight = FontWeight.Bold
+                ),
+                start + range.first,
+                start + range.last + 1
+            )
+        }
+    }
+    Text(
+        text = text,
+        style = BurmeseBodyStyle.copy(fontSize = MaterialTheme.typography.labelMedium.fontSize),
+        color = colors.onSurfaceVariant,
+        modifier = modifier
+    )
+}
+
+/** The word type filter is hiding every result. */
+@Composable
+private fun FilteredOutCard(state: DictionaryUiState, onShowAll: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth().glassCard().padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            text = "The ${state.selectedPartOfSpeech} filter is hiding ${state.matchesInAllCount} result(s).",
+            style = MaterialTheme.typography.bodyMedium
+        )
+        Button(onClick = onShowAll) { Text("Show all word types") }
+    }
+}
+
+/** A compact tappable word, used in lists outside the main results. */
+@Composable
+internal fun WordRow(entry: DictionaryEntry, onClick: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .glassCardButton(RoundedCornerShape(14.dp), onClick)
+            .padding(horizontal = 16.dp, vertical = 9.dp)
+    ) {
+        Text(
+            text = entry.englishWord,
+            style = BurmeseBodyStyle,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Text(
+            text = entry.burmeseWord,
+            style = BurmeseBodyStyle,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }

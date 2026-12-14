@@ -4,6 +4,7 @@ import com.mmeng.slangdictionary.domain.model.DictionaryEntry
 import com.mmeng.slangdictionary.domain.search.BurmeseText
 import com.mmeng.slangdictionary.domain.search.IndexedEntry
 import com.mmeng.slangdictionary.domain.search.latinKey
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
@@ -13,9 +14,26 @@ import kotlin.math.min
  */
 internal object SearchSimilarity {
 
-    private const val MIN_SIMILARITY = 0.75
+    const val MIN_SIMILARITY = 0.75
+    private const val SWAPPED = 0.95
 
-    fun findSimilarEntries(index: List<IndexedEntry>, query: String, limit: Int = 4): List<DictionaryEntry> {
+    /** How alike two English words are; 1.0 is the same word. */
+    fun ofLatin(a: String, b: String): Double = if (areSwapped(a, b)) SWAPPED else similarity(a, b) { 1 }
+
+    /** Two neighboring letters in the wrong order, as in "recieve", are one mistake and not two. */
+    private fun areSwapped(a: String, b: String): Boolean {
+        if (a.length != b.length) return false
+        val at = a.indices.firstOrNull { a[it] != b[it] } ?: return false
+        return at + 1 < a.length && a[at] == b[at + 1] && a[at + 1] == b[at] && a.substring(at + 2) == b.substring(at + 2)
+    }
+
+    /** The closest entries of [index] and [others], which are already compared with [query]. */
+    fun findSimilarEntries(
+        index: List<IndexedEntry>,
+        query: String,
+        limit: Int = 4,
+        others: List<Pair<DictionaryEntry, Double>> = emptyList()
+    ): List<DictionaryEntry> {
         val similarity: (IndexedEntry) -> Double = if (BurmeseText.containsBurmese(query)) {
             val key = BurmeseText.key(query)
             if (key.isEmpty() || BurmeseText.isOnlyAnEnding(key)) return emptyList()
@@ -31,6 +49,7 @@ internal object SearchSimilarity {
         return index
             .map { it.entry to similarity(it) }
             .filter { it.second >= MIN_SIMILARITY }
+            .plus(others)
             .sortedWith(compareByDescending<Pair<DictionaryEntry, Double>> { it.second }.thenBy { it.first.id })
             .take(limit)
             .map { it.first }
@@ -42,9 +61,13 @@ internal object SearchSimilarity {
     private fun bestPair(queries: List<String>, candidates: List<String>, weight: (Char) -> Int): Double =
         queries.maxOf { q -> candidates.maxOfOrNull { similarity(q, it, weight) } ?: 0.0 }
 
-    /** 1.0 for equal strings, falling towards 0.0 as the weighted edit distance grows. */
+    /** 1.0 for equal strings, falling as the weighted edit distance grows; may be 0.0 for anything below [MIN_SIMILARITY]. */
     private fun similarity(a: String, b: String, weight: (Char) -> Int): Double {
-        val longest = max(a.sumOf(weight), b.sumOf(weight))
+        val weightA = a.sumOf(weight)
+        val weightB = b.sumOf(weight)
+        val longest = max(weightA, weightB)
+        // The distance is at least the difference in length, which already rules out most words.
+        if (abs(weightA - weightB) > (1 - MIN_SIMILARITY) * longest) return 0.0
         return if (longest == 0) 0.0 else 1.0 - editDistance(a, b, weight).toDouble() / longest
     }
 
