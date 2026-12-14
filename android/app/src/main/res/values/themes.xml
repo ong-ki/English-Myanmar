@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shown by Android until the first frame; SplashScreen.kt then continues with the same picture. -->
+    <style name="Theme.MmEng.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/obsidian</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_emblem</item>
+        <item name="android:statusBarColor">@color/obsidian</item>
+        <item name="android:navigationBarColor">@color/obsidian</item>
+        <item name="postSplashScreenTheme">@style/Theme.MmEng</item>
+    </style>
+
+    <style name="Theme.MmEng" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/obsidian</item>
+    </style>
+</resources>

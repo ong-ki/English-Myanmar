@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An open book with မ and A on its pages, ringed by the colors of the search bar. Kept inside the middle 66 dp, which no launcher crops. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:name="glow_ring"
+        android:pathData="M38,29.3H42C49,29.3 52.4,31.66 54,33.6C55.6,31.66 59,29.3 66,29.3H70A12.2,12.2 0 0 1 82.2,41.5V62.5A12.2,12.2 0 0 1 70,74.7H66C59,74.7 55.6,77.4 54,79.6C52.4,77.4 49,74.7 42,74.7H38A12.2,12.2 0 0 1 25.8,62.5V41.5A12.2,12.2 0 0 1 38,29.3Z"
+        android:strokeWidth="1.1"
+        android:strokeLineJoin="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="84"
+                android:endY="83"
+                android:startX="24"
+                android:startY="29"
+                android:type="linear">
+                <item android:color="#38BDF8" android:offset="0" />
+                <item android:color="#818CF8" android:offset="0.5" />
+                <item android:color="#E879F9" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:name="book"
+        android:pathData="M38,32H42C49,32 52.4,34.53 54,36.6C55.6,34.53 59,32 66,32H70A9.5,9.5 0 0 1 79.5,41.5V62.5A9.5,9.5 0 0 1 70,72H66C59,72 55.6,74.53 54,76.6C52.4,74.53 49,72 42,72H38A9.5,9.5 0 0 1 28.5,62.5V41.5A9.5,9.5 0 0 1 38,32Z"
+        android:strokeWidth="1.8"
+        android:strokeColor="@color/crisp_white"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:name="spine"
+        android:pathData="M54,37.5V76"
+        android:strokeWidth="1.4"
+        android:strokeColor="@color/crisp_white"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:name="burmese_ma"
+        android:pathData="M45.17,45.43A7.9,7.9 0 1 1 37.03,45.43M33.43,54.11Q41.1,48.9 48.77,54.11"
+        android:strokeWidth="2.9"
+        android:strokeColor="@color/crisp_white"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:name="latin_a"
+        android:pathData="M59.6,60.1L66.9,44.2L74.2,60.1M61.94,55.01H71.86"
+        android:strokeWidth="2.9"
+        android:strokeColor="@color/crisp_white"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The book of ic_launcher_foreground.xml without its ring, at the size of a splash screen icon. Also the one-color icon of Android 13 themes. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:name="book"
+        android:pathData="M38,32H42C49,32 52.4,34.53 54,36.6C55.6,34.53 59,32 66,32H70A9.5,9.5 0 0 1 79.5,41.5V62.5A9.5,9.5 0 0 1 70,72H66C59,72 55.6,74.53 54,76.6C52.4,74.53 49,72 42,72H38A9.5,9.5 0 0 1 28.5,62.5V41.5A9.5,9.5 0 0 1 38,32Z"
+        android:strokeWidth="1.8"
+        android:strokeColor="@color/crisp_white"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:name="spine"
+        android:pathData="M54,37.5V76"
+        android:strokeWidth="1.4"
+        android:strokeColor="@color/crisp_white"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:name="burmese_ma"
+        android:pathData="M45.17,45.43A7.9,7.9 0 1 1 37.03,45.43M33.43,54.11Q41.1,48.9 48.77,54.11"
+        android:strokeWidth="2.9"
+        android:strokeColor="@color/crisp_white"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:name="latin_a"
+        android:pathData="M59.6,60.1L66.9,44.2L74.2,60.1M61.94,55.01H71.86"
+        android:strokeWidth="2.9"
+        android:strokeColor="@color/crisp_white"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

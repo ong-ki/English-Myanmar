@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The launcher icon and splash screen. Obsidian is also the background of the dark theme. -->
+    <color name="obsidian">#141414</color>
+    <color name="crisp_white">#F5F5F5</color>
+</resources>
