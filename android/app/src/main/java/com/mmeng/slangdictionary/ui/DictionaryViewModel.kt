@@ -7,26 +7,29 @@ import com.mmeng.slangdictionary.audio.AudioPlaybackState
 import com.mmeng.slangdictionary.audio.AudioPronunciationManager
 import com.mmeng.slangdictionary.audio.ConnectivityObserver
 import com.mmeng.slangdictionary.data.repository.DictionaryRepositoryImpl
-import com.mmeng.slangdictionary.domain.SearchSimilarity
 import com.mmeng.slangdictionary.domain.model.DictionaryEntry
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import com.mmeng.slangdictionary.domain.search.DictionarySearch
+import com.mmeng.slangdictionary.domain.search.SearchResult
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class DictionaryUiState(
     val query: String = "",
+    /** Unicode form of [query] when it was typed in Zawgyi. */
+    val convertedQuery: String? = null,
     val selectedPartOfSpeech: String = "All",
     val allEntries: List<DictionaryEntry> = emptyList(),
     val entries: List<DictionaryEntry> = emptyList(),
     val liveSuggestions: List<DictionaryEntry> = emptyList(),
     val similarSuggestions: List<DictionaryEntry> = emptyList(),
-    val isFuzzySuggestion: Boolean = false,
     val matchesInAllCount: Int = 0,
     val bookmarkedEntries: List<DictionaryEntry> = emptyList(),
     val recentSearches: List<String> = emptyList(),
@@ -37,7 +40,6 @@ data class DictionaryUiState(
     val audioState: AudioPlaybackState = AudioPlaybackState.Idle
 )
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class DictionaryViewModel(
     private val repository: DictionaryRepositoryImpl,
     private val audioManager: AudioPronunciationManager,
@@ -56,15 +58,19 @@ class DictionaryViewModel(
         }
     }
 
-    private val allEntriesFlow = repository.observeAllEntries()
     private val bookmarkedEntriesFlow = repository.observeBookmarkedEntries()
-    private val searchResultsFlow = queryFlow.flatMapLatest { q -> repository.searchEntries(q) }
+
+    /** Searching runs off the main thread so typing stays smooth as the dictionary grows. */
+    private val searchFlow = combine(
+        queryFlow,
+        repository.observeAllEntries().map { DictionarySearch(it) }
+    ) { query, dictionary -> dictionary.entries to dictionary.search(query) }
+        .flowOn(Dispatchers.Default)
 
     val uiState: StateFlow<DictionaryUiState> = combine(
         queryFlow,
         partOfSpeechFlow,
-        allEntriesFlow,
-        searchResultsFlow,
+        searchFlow,
         bookmarkedEntriesFlow,
         selectedIdFlow,
         recentSearchesFlow,
@@ -75,53 +81,36 @@ class DictionaryViewModel(
         val query = values[0] as String
         val pos = values[1] as String
         @Suppress("UNCHECKED_CAST")
-        val allEntries = values[2] as List<DictionaryEntry>
+        val search = values[2] as Pair<List<DictionaryEntry>, SearchResult>
+        val (allEntries, result) = search
         @Suppress("UNCHECKED_CAST")
-        val searchMatches = values[3] as List<DictionaryEntry>
+        val bookmarked = values[3] as List<DictionaryEntry>
+        val selectedId = values[4] as Int?
         @Suppress("UNCHECKED_CAST")
-        val bookmarked = values[4] as List<DictionaryEntry>
-        val selectedId = values[5] as Int?
-        @Suppress("UNCHECKED_CAST")
-        val recentSearches = values[6] as List<String>
-        val isSlow = values[7] as Boolean
-        val isOnline = values[8] as Boolean
-        val audioState = values[9] as AudioPlaybackState
+        val recentSearches = values[5] as List<String>
+        val isSlow = values[6] as Boolean
+        val isOnline = values[7] as Boolean
+        val audioState = values[8] as AudioPlaybackState
 
         val filtered = if (pos == "All") {
-            searchMatches
+            result.matches
         } else {
-            searchMatches.filter { it.partOfSpeech.equals(pos, ignoreCase = true) }
+            result.matches.filter { it.partOfSpeech.equals(pos, ignoreCase = true) }
         }
-
-        val matchesInAllCount = if (pos != "All" && query.isNotBlank()) {
-            searchMatches.size
-        } else {
-            0
-        }
-
-        val similarResult = if (filtered.isEmpty() && query.isNotBlank()) {
-            SearchSimilarity.findSimilarEntries(allEntries, query, limit = 4)
-        } else {
-            null
-        }
-
-        val suggestions = if (query.isBlank()) emptyList() else searchMatches.take(5)
-        val savedIds = bookmarked.map { it.id }.toSet()
-        val selected = allEntries.find { it.id == selectedId } ?: filtered.firstOrNull()
 
         DictionaryUiState(
             query = query,
+            convertedQuery = result.convertedQuery.takeIf { query.isNotBlank() },
             selectedPartOfSpeech = pos,
             allEntries = allEntries,
             entries = filtered,
-            liveSuggestions = suggestions,
-            similarSuggestions = similarResult?.entries.orEmpty(),
-            isFuzzySuggestion = similarResult?.isFuzzyMatch ?: false,
-            matchesInAllCount = matchesInAllCount,
+            liveSuggestions = if (query.isBlank()) emptyList() else result.matches.take(5),
+            similarSuggestions = result.similar,
+            matchesInAllCount = if (pos != "All" && query.isNotBlank()) result.matches.size else 0,
             bookmarkedEntries = bookmarked,
             recentSearches = recentSearches,
-            selectedEntry = selected,
-            savedEntryIds = savedIds,
+            selectedEntry = allEntries.find { it.id == selectedId } ?: filtered.firstOrNull(),
+            savedEntryIds = bookmarked.map { it.id }.toSet(),
             isSlowSpeech = isSlow,
             isOffline = !isOnline,
             audioState = audioState
@@ -137,7 +126,7 @@ class DictionaryViewModel(
     }
 
     fun submitCurrentQuery() {
-        val trimmed = queryFlow.value.trim()
+        val trimmed = (uiState.value.convertedQuery ?: queryFlow.value).trim()
         if (trimmed.isNotEmpty()) {
             recordRecentSearch(trimmed)
         }

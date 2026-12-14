@@ -26,12 +26,6 @@ class DictionaryRepositoryImpl(
         return dao.observeBookmarked().map { entities -> entities.map { it.toDomain() } }
     }
 
-    override fun searchEntries(query: String): Flow<List<DictionaryEntry>> {
-        val trimmed = query.trim()
-        if (trimmed.isEmpty()) return observeAllEntries()
-        return dao.search(trimmed).map { entities -> entities.map { it.toDomain() } }
-    }
-
     override suspend fun getEntryById(id: Int): DictionaryEntry? {
         return dao.getById(id)?.toDomain()
     }

@@ -140,6 +140,14 @@ fun HomeSearchScreen(
                         shape = RoundedCornerShape(16.dp)
                     )
 
+                    state.convertedQuery?.let { converted ->
+                        Text(
+                            text = "Zawgyi detected · Searching for $converted",
+                            style = BurmeseBodyStyle,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
                     if (state.query.isNotBlank() && state.liveSuggestions.isNotEmpty()) {
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
@@ -329,15 +337,17 @@ fun HomeSearchScreen(
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Text(
-                                text = "No exact match for \"${state.query.trim().ifEmpty { state.selectedPartOfSpeech }}\"",
+                                text = "No exact match for \"${(state.convertedQuery ?: state.query).trim().ifEmpty { state.selectedPartOfSpeech }}\"",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
                                 text = if (state.matchesInAllCount > 0) {
                                     "${state.matchesInAllCount} match(es) exist outside the ${state.selectedPartOfSpeech} filter."
-                                } else {
+                                } else if (state.similarSuggestions.isNotEmpty()) {
                                     "Check the spelling or pick one of the similar words below."
+                                } else {
+                                    "This word isn't in the dictionary yet. Try another word or its English meaning."
                                 },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -359,7 +369,7 @@ fun HomeSearchScreen(
                             if (state.similarSuggestions.isNotEmpty()) {
                                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
                                 Text(
-                                    text = if (state.isFuzzySuggestion) "Did you mean…" else "Popular words to explore",
+                                    text = "Did you mean…",
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
