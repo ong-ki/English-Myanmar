@@ -22,11 +22,27 @@ FILLER = set("a an the i im you your he she it its we they me my him his her us 
 RUDE = re.compile(r"\b(fuck\w*|shit\w*|bitch\w*|cunt\w*|dick|cock|whore\w*|slut\w*|rape\w*|rapist\w*|porn\w*|penis|vagina|"
                   r"nigg\w*|fag\w*|bastard\w*|suicide|sex\w*|naked|nude|masturbat\w*|damn\w*|asshole\w*|nazi\w*|hitler|"
                   r"kill\w*|murder\w*|jews?|muslims?|retard\w*)\b", re.I)
+# After one of these, "pitch for" or "carry on" is a noun with a word after it, not the phrasal verb.
+DETERMINERS = set("a an the this that these those my your his her its our their".split())
+PARTICLES = set("in on off up down out for over away back through with about into around along after".split())
+CONTRACTIONS = {"s": "is", "re": "are", "m": "am", "ll": "will", "ve": "have", "d": "would"}
 PLACEHOLDER = r"(?:someone|something|one's|one|etc)"
 
 
-def tokens(text: str) -> list[str]:
-    return re.findall(r"[a-z0-9]+(?:'[a-z]+)?", text.lower().replace("’", "'"))
+def tokens(text: str, hyphens: bool = False) -> list[str]:
+    """The words of a text. With hyphens, "carry-on" stays one word, so it is not the phrase "carry on"."""
+    joined = r"(?:-[a-z0-9]+)*" if hyphens else ""
+    return re.findall(rf"[a-z0-9]+{joined}(?:'[a-z]+)?", text.lower().replace("’", "'"))
+
+
+def alike(first: str, second: str) -> bool:
+    """Whether two sentences are nearly the same, also when one says "isn't" and the other "is not"."""
+    def plain(text: str) -> set[str]:
+        text = re.sub(r"\bwon't\b", "will not", re.sub(r"\bcan't\b", "can not", text.lower().replace("’", "'")))
+        text = re.sub(r"'(s|re|m|ll|ve|d)\b", lambda match: " " + CONTRACTIONS[match.group(1)], text.replace("n't", " not"))
+        return set(re.findall(r"[a-z0-9]+", text))
+    a, b = plain(first), plain(second)
+    return len(a & b) / len(a | b) > 0.5
 
 
 def phrase_key(headword: str) -> str | None:
@@ -35,7 +51,7 @@ def phrase_key(headword: str) -> str | None:
     text = re.sub(rf"^\s*(?:{PLACEHOLDER}\s+)+|(?:\s+{PLACEHOLDER})+\s*$", "", text.strip())
     if "/" in text or "," in text or "…" in text or re.search(rf"\b{PLACEHOLDER}\b", text):
         return None
-    return " ".join(tokens(text)) or None
+    return " ".join(tokens(text, hyphens=True)) or None
 
 
 def other_forms(word: str) -> list[str]:
@@ -65,7 +81,18 @@ class Sentences:
             names = len(re.findall(r"(?<=[a-z,] )[A-Z][a-z]+", text)) + text.startswith(("Tom", "Mary", "Sami", "Ziri", "Yanni", "Layla"))
             rarity = sorted(common[word] for word in set(words))
             base = -abs(len(words) - 7) * 0.4 - names * 4 + (6 if burmese else 0)
-            found = {" ".join(words[i:i + n]) for n in range(1, LONGEST_PHRASE + 1) for i in range(len(words) - n + 1)}
+            joined = tokens(text, hyphens=True)
+            standalone = set(joined)
+            found = {" ".join(words[i:i + n]) for n in range(1, LONGEST_PHRASE + 1) for i in range(len(words) - n + 1)
+                     # A part of "carry-on" is not the word "carry", and "the pitch for" is not "pitch for".
+                     if (n > 1 or words[i] in standalone)
+                     and not (n > 1 and i > 0 and words[i - 1] in DETERMINERS and words[i + 1] in PARTICLES)}
+            for word in joined:
+                if "-" in word:
+                    found.add(word)
+                    # "double-dutch" is the phrase "double Dutch", but "carry-on" is a word of its own.
+                    if word in wanted:
+                        found.discard(word.replace("-", " "))
             for term in found & wanted:
                 # The word itself may be rare; the hardest of the others is what counts.
                 hardest = rarity[1] if " " not in term and len(rarity) > 1 and common[term] <= rarity[0] else rarity[0]
@@ -92,17 +119,20 @@ class Sentences:
                 result.setdefault(english, burmese[mine])
         return result
 
-    def pick(self, terms: list[str], count: int) -> list[tuple[str, str]]:
+    def pick(self, terms: list[str], count: int, translate=None) -> list[tuple[str, str]]:
+        """The clearest sentences for the terms, the first term first. With translate, which gives the trusted
+        Burmese of a sentence or "", sentences that have one come before those that have none."""
+        candidates = [(text, burmese) for term in terms for _, text, burmese in self._best.get(term, [])]
+        if translate:
+            candidates = [(text, burmese or translate(text)) for text, burmese in candidates]
+            candidates = [item for item in candidates if item[1]] + [item for item in candidates if not item[1]]
         chosen: list[tuple[str, str]] = []
-        for term in terms:
-            for _, text, burmese in self._best.get(term, []):
-                if len(chosen) == count:
-                    return chosen
-                words = set(tokens(text))
-                alike = any(len(words & set(tokens(other))) / len(words | set(tokens(other))) > 0.5 for other, _ in chosen)
-                if not alike and self._uses[text] < USES_PER_SENTENCE:
-                    self._uses[text] += 1
-                    chosen.append((text, burmese))
+        for text, burmese in candidates:
+            if len(chosen) == count:
+                break
+            if self._uses[text] < USES_PER_SENTENCE and not any(alike(text, other) for other, _ in chosen):
+                self._uses[text] += 1
+                chosen.append((text, burmese))
         return chosen
 
 
@@ -123,7 +153,7 @@ def add_extras(rows: list[list[str]], seed: Path, folder: Path, wordnet: Path) -
             for word in set(words):
                 phrases[word].append((headword, short))
         else:
-            keys[headword] = " ".join(tokens(re.sub(r"\(.*?\)", "", headword)))
+            keys[headword] = " ".join(tokens(re.sub(r"\(.*?\)", "", headword), hyphens=True))
 
     slang = defaultdict(list)
     for entry in json.loads(seed.read_text(encoding="utf-8")):
@@ -145,12 +175,12 @@ def add_extras(rows: list[list[str]], seed: Path, folder: Path, wordnet: Path) -
         own = [item for item in phrases.get(word, []) if item[0] not in {s[0] for s in items}]
         own.sort(key=lambda item: (not item[0].lower().startswith(word), len(item[0])))
         for phrase, short in own[:PHRASES_PER_WORD - len(items)]:
-            example = sentences.pick([keys[phrase]], 1) if keys[phrase] and " " in keys[phrase] else []
+            translate = lambda english, phrase=phrase, short=short: translations.get(phrase, "Expression", short, english)
+            example = sentences.pick([keys[phrase]], 1, translate) if keys[phrase] and " " in keys[phrase] else []
             english, burmese = example[0] if example else ("", "")
-            burmese = burmese or translations.get(phrase, "Expression", short, english)
             items.append((phrase, "Phrase", "", short, english, burmese, ""))
         row.append(pack(items))
         terms = [key] + (other_forms(key) if " " not in key else []) if key else []
-        examples = [(english, burmese or translations.get(headword, kind, row[3], english))
-                    for english, burmese in sentences.pick(terms, SENTENCES_PER_WORD)]
+        translate = lambda english: translations.get(headword, kind, row[3], english)
+        examples = sentences.pick(terms, SENTENCES_PER_WORD, translate)
         row.append(pack(sorted(examples, key=lambda example: not example[1])))

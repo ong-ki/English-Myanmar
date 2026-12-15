@@ -13,9 +13,12 @@ wordnet folder holds the WordNet files data.noun, data.verb, data.adj and data.a
 Needs Java, to convert the old Zawgyi text to Unicode. Each output line is:
 headword, word type, short Burmese meaning, all meanings ("|" between lines), other spellings (";"),
 slang and phrases, example sentences.
+Corrected meanings are in meaning_fixes.tsv (by hand) and claude_meanings.tsv (reviewed by Claude), and sentence
+translations that need no check in manual_translations.tsv (by hand) and claude_translations.tsv (by Claude).
 Saved words are remembered by line number, so only append to the result once people use it.
 """
 
+import os
 import re
 import subprocess
 import sys
@@ -24,7 +27,9 @@ from pathlib import Path
 from ornagai_extras import add_extras
 
 TOOLS = Path(__file__).resolve().parent
-OUTPUT = TOOLS.parent / "app/src/main/assets/extended_words.tsv"
+SEED = TOOLS.parent / "app/src/main/assets/dictionary_seed.json"
+# EXTENDED_WORDS_OUT writes the result elsewhere, for a trial run.
+OUTPUT = Path(os.environ.get("EXTENDED_WORDS_OUT", TOOLS.parent / "app/src/main/assets/extended_words.tsv"))
 
 BURMESE = re.compile("[က-႟]")
 LETTER = re.compile("[\u1000-\u102a]")
@@ -37,6 +42,12 @@ FORMS = {
     "adj[com]": ("Adjective", "Comparative"), "adj[er]": ("Adjective", "Comparative"),
     "adj[sup]": ("Adjective", "Superlative"), "adj[est]": ("Adjective", "Superlative"),
 }
+
+
+# Labels of a part of speech in the meaning fixes, and the word type each belongs to.
+SENSES = {name: kind for kind, name in FORMS.values()} | {
+    name: name for name in ("Noun", "Verb", "Adjective", "Adverb", "Pronoun", "Preposition", "Conjunction",
+                            "Determiner", "Expression", "Prefix", "Suffix", "Article")} | {"Abbreviation": "Noun"}
 
 
 def word_type(label: str) -> tuple[str, str]:
@@ -154,12 +165,32 @@ def main() -> None:
         if headword.lower() not in words:
             words[headword.lower()] = {"headword": headword, "others": [], "senses": [(kind, kind, meanings.split("|"))]}
 
+    # Meanings in place of the source's: headword, then the meanings, "|" between them. A label such as "Verb"
+    # starts a part of speech. Checked by hand in meaning_fixes.tsv, reviewed by Claude in claude_meanings.tsv.
+    fixes = {}
+    for name in ("claude_meanings.tsv", "meaning_fixes.tsv"):
+        if (TOOLS / name).exists():
+            fixes |= dict(line.split("\t") for line in (TOOLS / name).read_text(encoding="utf-8").splitlines())
+    for headword, meanings in fixes.items():
+        word = words[headword.lower()]
+        senses = []
+        for item in meanings.split("|"):
+            if item in SENSES:
+                senses.append((SENSES[item], item, []))
+            else:
+                if not senses:
+                    senses.append((word["senses"][0][0], word["senses"][0][1], []))
+                senses[-1][2].append(item)
+        word["senses"] = [sense for sense in senses if sense[2]]
+        word["reviewed"] = True
+
     output = []
     for key in sorted(words):
         word = words[key]
         senses = word["senses"]
         # A word of its own comes before a form of another word: "left" is more than "leave".
-        senses.sort(key=lambda sense: sense[1] in {name for _, name in FORMS.values()})
+        if not word.get("reviewed"):
+            senses.sort(key=lambda sense: sense[1] in {name for _, name in FORMS.values()})
         lines = []
         for _, name, meanings in senses:
             if len(senses) > 1:
@@ -168,7 +199,7 @@ def main() -> None:
         fields = [word["headword"], senses[0][0], short_meaning(senses[0][2]), "|".join(lines), ";".join(word["others"])]
         assert not any("\t" in field or "\n" in field for field in fields)
         output.append(fields)
-    add_extras(output, OUTPUT.with_name("dictionary_seed.json"), Path(tatoeba), Path(wordnet))
+    add_extras(output, SEED, Path(tatoeba), Path(wordnet))
     OUTPUT.write_text("".join("\t".join(fields) + "\n" for fields in output), encoding="utf-8")
     print(f"{len(output)} words, {OUTPUT.stat().st_size / 1_000_000:.1f} MB")
 

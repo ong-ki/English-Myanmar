@@ -85,11 +85,17 @@ class Synonyms:
 class Translations:
     def __init__(self, path: Path, wordnet: Path):
         self._synonyms = Synonyms(wordnet)
+        self._checked: dict[str, bool] = {}
         self._rows = {}
         if path.exists():
             for line in path.open(encoding="utf-8"):
                 english, burmese, back = line.rstrip("\n").split("\t")
                 self._rows[english] = (burmese, back)
+        # Translated by Claude, or checked by hand, which wins; used even where the checks below would refuse them.
+        self._manual = {}
+        for name in ("claude_translations.tsv", "manual_translations.tsv"):
+            if path.with_name(name).exists():
+                self._manual |= dict(line.rstrip("\n").split("\t") for line in path.with_name(name).open(encoding="utf-8"))
         used = Counter(pair for burmese, _ in self._rows.values() for pair in pairs(burmese))
         # Endings and other everyday pairs prove nothing about a word.
         limit = max(4, len(self._rows) // 150)
@@ -97,8 +103,10 @@ class Translations:
 
     def get(self, headword: str, kind: str, meanings: str, english: str) -> str:
         """The Burmese for a sentence that explains the headword, or "" if it cannot be trusted."""
+        if english in self._manual:
+            return self._manual[english]
         burmese, back = self._rows.get(english, ("", ""))
-        if not burmese or not self._sound(english, burmese, back):
+        if not burmese or not self._sound_once(english, burmese, back):
             return ""
         meaning = pairs(re.sub(r"\(.*?\)", " ", meanings)) - self._everyday
         if not meaning & pairs(burmese):
@@ -110,6 +118,11 @@ class Translations:
             if not all(any(self._synonyms.alike(word, other) for other in returned) for word in key):
                 return ""
         return tidy(english, burmese)
+
+    def _sound_once(self, english: str, burmese: str, back: str) -> bool:
+        if english not in self._checked:
+            self._checked[english] = self._sound(english, burmese, back)
+        return self._checked[english]
 
     def _sound(self, english: str, burmese: str, back: str) -> bool:
         if any(word not in english for word in re.findall(r"[A-Za-z]+", burmese)):
