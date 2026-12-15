@@ -40,11 +40,65 @@ private val CMUDICT_LICENCE = """
     |OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 """.trimMargin()
 
+private val NLLB_LICENCE = """
+    |NLLB-200 (No Language Left Behind) — Meta AI
+    |Licensed under Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0).
+    |https://creativecommons.org/licenses/by-nc/4.0/
+    |
+    |Used offline during dictionary preparation (nllb-200-1.3B and nllb-200-distilled-600M) to generate
+    |and back-translation-check Burmese translations of example sentences.
+""".trimMargin()
+
+private val TATOEBA_LICENCE = """
+    |Tatoeba Corpus (https://tatoeba.org)
+    |Licensed under Creative Commons Attribution 2.0 France (CC BY 2.0 FR).
+    |https://creativecommons.org/licenses/by/2.0/fr/
+    |
+    |Example sentences in the extended dictionary are drawn from the Tatoeba sentence collection.
+""".trimMargin()
+
+private val WORDNET_LICENCE = """
+    |WordNet 3.1 — Princeton University
+    |Copyright (C) 2006–2012 Princeton University. All rights reserved.
+    |
+    |Used during dictionary preparation to validate word senses and example sentence translations.
+    |https://wordnet.princeton.edu/license-and-commercial-use
+""".trimMargin()
+
+private val MYANMAR_TOOLS_LICENCE = """
+    |Google Myanmar Tools (com.google.myanmartools:myanmar-tools)
+    |Copyright (C) 2017 Google LLC.
+    |Licensed under the Apache License, Version 2.0.
+    |https://www.apache.org/licenses/LICENSE-2.0
+    |
+    |Used for Zawgyi detection and Zawgyi-to-Unicode conversion in search and dictionary preparation.
+""".trimMargin()
+
 // After the texts it lists: top-level values are set in the order they are written.
 internal val LICENCES = listOf(
     Licence(
         work = "CMU Pronouncing Dictionary",
-        use = "The English pronunciations are derived from it.",
+        use = "The English IPA pronunciations are derived from it.",
         text = CMUDICT_LICENCE
+    ),
+    Licence(
+        work = "Meta NLLB-200",
+        use = "Machine translation model used to translate and verify Burmese example sentences (CC BY-NC 4.0).",
+        text = NLLB_LICENCE
+    ),
+    Licence(
+        work = "Tatoeba",
+        use = "Source of English and Burmese example sentences (CC BY 2.0 FR).",
+        text = TATOEBA_LICENCE
+    ),
+    Licence(
+        work = "Princeton WordNet",
+        use = "Used to cross-check word senses during translation verification.",
+        text = WORDNET_LICENCE
+    ),
+    Licence(
+        work = "Google Myanmar Tools",
+        use = "Zawgyi detection and Zawgyi-to-Unicode conversion (Apache 2.0).",
+        text = MYANMAR_TOOLS_LICENCE
     )
 )

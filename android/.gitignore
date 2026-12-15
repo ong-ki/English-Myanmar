@@ -5,6 +5,12 @@
 build/
 # Holds the local SDK path; never commit.
 local.properties
+# Release signing secrets and keystores; never commit.
+keystore.properties
+signing.properties
+*.jks
+*.keystore
+*.p12
 # About 650 MB; made by tools/record_extended.py.
 app/src/main/assets/audio_pack/
 # The Ornagai word list is for personal use only; made by tools/import_ornagai.py.

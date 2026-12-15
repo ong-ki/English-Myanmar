@@ -1,4 +1,21 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
+
+val signingProps = Properties().apply {
+    val file = System.getenv("MYANLEX_SIGNING_PROPS")?.let(::file)
+        ?: rootProject.file("keystore.properties")
+    if (file.isFile) file.inputStream().use(::load)
+}
+fun signingValue(env: String, prop: String): String? =
+    System.getenv(env)?.takeIf(String::isNotBlank)
+        ?: signingProps.getProperty(prop)?.takeIf(String::isNotBlank)
+
+val releaseStoreFile = signingValue("MYANLEX_STORE_FILE", "storeFile")?.let(::file)
+val releaseStorePassword = signingValue("MYANLEX_STORE_PASSWORD", "storePassword")
+val releaseKeyAlias = signingValue("MYANLEX_KEY_ALIAS", "keyAlias")
+val releaseKeyPassword = signingValue("MYANLEX_KEY_PASSWORD", "keyPassword")
+val hasReleaseSigning = releaseStoreFile?.isFile == true &&
+    releaseStorePassword != null && releaseKeyAlias != null && releaseKeyPassword != null
 
 plugins {
     id("com.android.application")
@@ -22,9 +39,23 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = releaseStoreFile
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
