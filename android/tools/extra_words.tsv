@@ -1,0 +1,58 @@
+these	Determiner	ဒါတွေ|ဤအရာများ
+software	Noun	ဆော့ဖ်ဝဲ|ကွန်ပျူတာ ပရိုဂရမ်
+info	Noun	အချက်အလက်|သတင်းအချက်အလက်
+privacy	Noun	ကိုယ်ရေးကိုယ်တာလွတ်လပ်ခွင့်|ပုဂ္ဂိုလ်ရေးလုံခြုံမှု
+shipping	Noun	ကုန်ပစ္စည်းပို့ဆောင်ခြင်း|ပို့ဆောင်ခ
+teen	Noun	ဆယ်ကျော်သက်
+server	Noun	ဆာဗာ|စားပွဲထိုး
+blog	Noun	ဘလော့ဂ်|အင်တာနက်ပေါ်တွင် ရေးသားသော မှတ်တမ်း
+login	Noun	အကောင့်ဝင်ခြင်း|လော့ဂ်အင်
+social	Adjective	လူမှုရေးဆိုင်ရာ|လူမှုဆက်ဆံရေးဆိုင်ရာ
+browse	Verb	လျှောက်ကြည့်သည်|အင်တာနက်တွင် ရှာဖွေကြည့်ရှုသည်
+browser	Noun	ဘရောက်ဇာ|အင်တာနက်ကြည့်ရန် ပရိုဂရမ်
+society	Noun	လူ့အဖွဲ့အစည်း|အသင်းအဖွဲ့
+tech	Noun	နည်းပညာ
+wireless	Adjective	ကြိုးမဲ့
+availability	Noun	ရရှိနိုင်မှု
+mature	Adjective	ရင့်ကျက်သော|အရွယ်ရောက်သော
+rental	Noun	ငှားရမ်းခြင်း|ငှားရမ်းခ
+overview	Noun	ခြုံငုံသုံးသပ်ချက်
+interface	Noun	ဆက်သွယ်ရာမျက်နှာပြင်|အင်တာဖေ့စ်
+educational	Adjective	ပညာရေးဆိုင်ရာ|ဗဟုသုတရစေသော
+fitness	Noun	ကြံ့ခိုင်မှု|ကာယကြံ့ခိုင်ရေး
+transportation	Noun	သယ်ယူပို့ဆောင်ရေး
+virtual	Adjective	ကွန်ပျူတာဖြင့် ဖန်တီးထားသော|အွန်လိုင်းမှ ပြုလုပ်သော
+keyword	Noun	သော့ချက်စကားလုံး
+desktop	Noun	စားပွဲတင်ကွန်ပျူတာ|ကွန်ပျူတာမျက်နှာပြင်
+critical	Adjective	အလွန်အရေးကြီးသော|ဝေဖန်တတ်သော|စိုးရိမ်ရသော
+coverage	Noun	သတင်းဖော်ပြမှု|လွှမ်းခြုံမှု
+documentation	Noun	စာရွက်စာတမ်း အထောက်အထား
+ringtone	Noun	ဖုန်းမြည်သံ
+optional	Adjective	စိတ်ကြိုက်ရွေးချယ်နိုင်သော|မဖြစ်မနေမလိုသော
+username	Noun	အသုံးပြုသူအမည်
+password	Noun	စကားဝှက်
+upgrade	Verb	အဆင့်မြှင့်သည်
+download	Verb	ဒေါင်းလုဒ်လုပ်သည်|အင်တာနက်မှ ကူးယူသည်
+upload	Verb	အင်တာနက်ပေါ်သို့ တင်သည်
+website	Noun	ဝက်ဘ်ဆိုက်
+selfie	Noun	ဆယ်လ်ဖီ|ကိုယ့်ဘာသာ ရိုက်သော ဓာတ်ပုံ
+wifi	Noun	ဝိုင်ဖိုင်|ကြိုးမဲ့အင်တာနက်
+smartphone	Noun	စမတ်ဖုန်း
+app	Noun	အက်ပ်|အပလီကေးရှင်း
+online	Adjective	အွန်လိုင်း|အင်တာနက်ပေါ်ရှိ
+offline	Adjective	အော့ဖ်လိုင်း|အင်တာနက်မချိတ်ထားသော
+Chinese	Adjective	တရုတ်|တရုတ်လူမျိုး|တရုတ်ဘာသာစကား
+Japanese	Adjective	ဂျပန်|ဂျပန်လူမျိုး|ဂျပန်ဘာသာစကား
+Indian	Adjective	အိန္ဒိယ|အိန္ဒိယလူမျိုး
+British	Adjective	ဗြိတိသျှ|ဗြိတိန်နိုင်ငံနှင့်ဆိုင်သော
+China	Noun	တရုတ်နိုင်ငံ
+Japan	Noun	ဂျပန်နိုင်ငံ
+India	Noun	အိန္ဒိယနိုင်ငံ
+America	Noun	အမေရိက
+Australia	Noun	ဩစတြေးလျနိုင်ငံ
+Africa	Noun	အာဖရိကတိုက်
+Asia	Noun	အာရှတိုက်
+Canada	Noun	ကနေဒါနိုင်ငံ
+France	Noun	ပြင်သစ်နိုင်ငံ
+Germany	Noun	ဂျာမနီနိုင်ငံ
+London	Noun	လန်ဒန်မြို့

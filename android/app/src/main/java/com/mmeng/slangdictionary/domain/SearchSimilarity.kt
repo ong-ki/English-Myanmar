@@ -1,117 +1,91 @@
 package com.mmeng.slangdictionary.domain
 
 import com.mmeng.slangdictionary.domain.model.DictionaryEntry
-import java.text.Normalizer
+import com.mmeng.slangdictionary.domain.search.BurmeseText
+import com.mmeng.slangdictionary.domain.search.IndexedEntry
+import com.mmeng.slangdictionary.domain.search.latinKey
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
-data class SimilarEntriesResult(
-    val entries: List<DictionaryEntry>,
-    val isFuzzyMatch: Boolean
-)
-
 /**
- * Pure Kotlin similarity matcher suggesting closest Burmese, romanization, English, or slang entries
- * when a search returns no direct matches.
+ * Finds likely misspellings when a search has no matches. Burmese words are compared by stem, so a
+ * shared ending such as တယ် never makes two words look alike.
  */
-object SearchSimilarity {
+internal object SearchSimilarity {
 
+    const val MIN_SIMILARITY = 0.75
+    private const val SWAPPED = 0.95
+
+    /** How alike two English words are; 1.0 is the same word. */
+    fun ofLatin(a: String, b: String): Double = if (areSwapped(a, b)) SWAPPED else similarity(a, b) { 1 }
+
+    /** Two neighboring letters in the wrong order, as in "recieve", are one mistake and not two. */
+    private fun areSwapped(a: String, b: String): Boolean {
+        if (a.length != b.length) return false
+        val at = a.indices.firstOrNull { a[it] != b[it] } ?: return false
+        return at + 1 < a.length && a[at] == b[at + 1] && a[at + 1] == b[at] && a.substring(at + 2) == b.substring(at + 2)
+    }
+
+    /** The closest entries of [index] and [others], which are already compared with [query]. */
     fun findSimilarEntries(
-        entries: List<DictionaryEntry>,
+        index: List<IndexedEntry>,
         query: String,
-        limit: Int = 4
-    ): SimilarEntriesResult {
-        val normalized = normalize(query)
-        if (normalized.isEmpty() || entries.isEmpty()) {
-            return SimilarEntriesResult(entries.take(limit), isFuzzyMatch = false)
+        limit: Int = 4,
+        others: List<Pair<DictionaryEntry, Double>> = emptyList()
+    ): List<DictionaryEntry> {
+        val similarity: (IndexedEntry) -> Double = if (BurmeseText.containsBurmese(query)) {
+            val key = BurmeseText.key(query)
+            if (key.isEmpty() || BurmeseText.isOnlyAnEnding(key)) return emptyList()
+            val stems = BurmeseText.stemsOf(key)
+            ({ item -> bestPair(stems, item.headwordStems, ::burmeseWeight) })
+        } else {
+            val key = latinKey(query)
+            if (key.isEmpty()) return emptyList()
+            val keys = listOf(key, key.replace(" ", "")).distinct()
+            ({ item -> bestPair(keys, item.english + item.slang + item.romanization) { 1 } })
         }
 
-        val scored = entries.map { entry ->
-            val candidates = buildList {
-                add(normalize(entry.burmeseWord))
-                add(normalize(entry.romanization))
-                entry.englishWord.split('/', ',').forEach { add(normalize(it)) }
-                entry.localSlang.forEach { add(normalize(it.term)) }
-            }.filter { it.isNotEmpty() }
-
-            var best = 0.0
-            for (candidate in candidates) {
-                best = max(best, similarity(normalized, candidate))
-                candidate.split(Regex("\\s+")).forEach { token ->
-                    if (token.length >= 2) {
-                        best = max(best, similarity(normalized, token))
-                    }
-                }
-            }
-            entry to best
-        }
-
-        val close = scored
-            .filter { it.second >= 0.42 }
+        return index
+            .map { it.entry to similarity(it) }
+            .filter { it.second >= MIN_SIMILARITY }
+            .plus(others)
             .sortedWith(compareByDescending<Pair<DictionaryEntry, Double>> { it.second }.thenBy { it.first.id })
             .take(limit)
             .map { it.first }
-
-        return if (close.isNotEmpty()) {
-            SimilarEntriesResult(close, isFuzzyMatch = true)
-        } else {
-            SimilarEntriesResult(entries.take(limit), isFuzzyMatch = false)
-        }
     }
 
-    private fun normalize(input: String): String {
-        return Normalizer.normalize(input.trim(), Normalizer.Form.NFC).lowercase()
+    /** Vowel and tone signs are easy to mistype; a different consonant usually means a different word. */
+    private fun burmeseWeight(ch: Char): Int = if (BurmeseText.isLetter(ch)) 2 else 1
+
+    private fun bestPair(queries: List<String>, candidates: List<String>, weight: (Char) -> Int): Double =
+        queries.maxOf { q -> candidates.maxOfOrNull { similarity(q, it, weight) } ?: 0.0 }
+
+    /** 1.0 for equal strings, falling as the weighted edit distance grows; may be 0.0 for anything below [MIN_SIMILARITY]. */
+    private fun similarity(a: String, b: String, weight: (Char) -> Int): Double {
+        val weightA = a.sumOf(weight)
+        val weightB = b.sumOf(weight)
+        val longest = max(weightA, weightB)
+        // The distance is at least the difference in length, which already rules out most words.
+        if (abs(weightA - weightB) > (1 - MIN_SIMILARITY) * longest) return 0.0
+        return if (longest == 0) 0.0 else 1.0 - editDistance(a, b, weight).toDouble() / longest
     }
 
-    private fun similarity(query: String, candidate: String): Double {
-        if (query == candidate) return 1.0
-        if (candidate.contains(query) || query.contains(candidate)) {
-            val ratio = min(query.length, candidate.length).toDouble() / max(query.length, candidate.length)
-            return 0.78 + 0.15 * ratio
-        }
-        val maxLen = max(query.length, candidate.length).toDouble()
-        val editSim = 1.0 - (levenshtein(query, candidate).toDouble() / maxLen)
-        val diceSim = bigramDice(query, candidate)
-        return max(editSim, diceSim * 0.95)
-    }
-
-    private fun levenshtein(a: String, b: String): Int {
-        if (a == b) return 0
-        if (a.isEmpty()) return b.length
-        if (b.isEmpty()) return a.length
-
-        var prev = IntArray(b.length + 1) { it }
-        var curr = IntArray(b.length + 1)
-
+    private fun editDistance(a: String, b: String, weight: (Char) -> Int): Int {
+        var prev = IntArray(b.length + 1)
+        for (j in 1..b.length) prev[j] = prev[j - 1] + weight(b[j - 1])
         for (i in 1..a.length) {
-            curr[0] = i
+            val curr = IntArray(b.length + 1)
+            curr[0] = prev[0] + weight(a[i - 1])
             for (j in 1..b.length) {
-                val cost = if (a[i - 1] == b[j - 1]) 0 else 1
-                curr[j] = min(min(prev[j] + 1, curr[j - 1] + 1), prev[j - 1] + cost)
+                val replace = if (a[i - 1] == b[j - 1]) 0 else max(weight(a[i - 1]), weight(b[j - 1]))
+                curr[j] = min(
+                    min(prev[j] + weight(a[i - 1]), curr[j - 1] + weight(b[j - 1])),
+                    prev[j - 1] + replace
+                )
             }
-            val tmp = prev
             prev = curr
-            curr = tmp
         }
         return prev[b.length]
-    }
-
-    private fun bigramDice(a: String, b: String): Double {
-        if (a.length < 2 || b.length < 2) return 0.0
-        val counts = mutableMapOf<String, Int>()
-        for (i in 0 until a.length - 1) {
-            val bg = a.substring(i, i + 2)
-            counts[bg] = (counts[bg] ?: 0) + 1
-        }
-        var matches = 0
-        for (i in 0 until b.length - 1) {
-            val bg = b.substring(i, i + 2)
-            val remaining = counts[bg] ?: 0
-            if (remaining > 0) {
-                matches++
-                counts[bg] = remaining - 1
-            }
-        }
-        return (2.0 * matches) / ((a.length - 1) + (b.length - 1))
     }
 }

@@ -1,5 +1,4 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import java.util.Properties
 
 plugins {
     id("com.android.application")
@@ -8,16 +7,6 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.devtools.ksp")
 }
-
-val localProps = Properties().apply {
-    val file = rootProject.file("local.properties")
-    if (file.exists()) {
-        file.inputStream().use { load(it) }
-    }
-}
-
-val neuralTtsApiKey: String = localProps.getProperty("NEURAL_TTS_API_KEY", "")
-val neuralTtsProvider: String = localProps.getProperty("NEURAL_TTS_PROVIDER", "elevenlabs")
 
 android {
     namespace = "com.mmeng.slangdictionary"
@@ -31,9 +20,6 @@ android {
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-
-        buildConfigField("String", "NEURAL_TTS_API_KEY", "\"$neuralTtsApiKey\"")
-        buildConfigField("String", "NEURAL_TTS_PROVIDER", "\"$neuralTtsProvider\"")
     }
 
     buildTypes {
@@ -53,7 +39,6 @@ android {
 
     buildFeatures {
         compose = true
-        buildConfig = true
     }
 }
 
@@ -67,7 +52,9 @@ dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
     implementation(composeBom)
     implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.core:core-splashscreen:1.0.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("androidx.activity:activity-compose:1.9.3")
 
@@ -78,12 +65,12 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
 
-    // Media3 ExoPlayer for natural human MP3 & neural audio playback
+    // Media3 ExoPlayer for bundled and downloaded MP3 playback
     val media3Version = "1.5.1"
     implementation("androidx.media3:media3-exoplayer:$media3Version")
     implementation("androidx.media3:media3-common:$media3Version")
 
-    // OkHttp for Free Dictionary API & Neural TTS requests
+    // OkHttp for Free Dictionary API requests
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
     // Room Local Database
@@ -95,8 +82,13 @@ dependencies {
     // Kotlinx Serialization for JSON seed & API responses
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
 
+    // Zawgyi detection and Zawgyi-to-Unicode conversion (Google, Apache 2.0)
+    implementation("com.google.myanmartools:myanmar-tools:1.2.0")
+
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
+
+    testImplementation("junit:junit:4.13.2")
 }
