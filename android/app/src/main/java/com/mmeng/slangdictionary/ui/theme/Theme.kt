@@ -12,7 +12,7 @@ import androidx.compose.ui.graphics.luminance
 
 // Neutral grays, as in the Claude app; only errors have a color. Every role is set, because Material fills in its own for the rest.
 
-/** Black on white. */
+/** Black on a light gray page with white frosted glass. */
 private val MonoLightColorScheme = lightColorScheme(
     primary = Color(0xFF000000),
     onPrimary = Color(0xFFFFFFFF),
@@ -27,7 +27,7 @@ private val MonoLightColorScheme = lightColorScheme(
     onTertiary = Color(0xFFFFFFFF),
     tertiaryContainer = Color(0xFFE5E5E5),
     onTertiaryContainer = Color(0xFF111111),
-    background = Color(0xFFFFFFFF),
+    background = Color(0xFFF2F2F3), // the light gray page that the white glass floats on
     onBackground = Color(0xFF111111),
     surface = Color(0xFFFFFFFF),
     onSurface = Color(0xFF111111),

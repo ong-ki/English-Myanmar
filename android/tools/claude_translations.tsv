@@ -14413,3 +14413,543 @@ Ziri's ivy had some browning leaves.	Ziri ရဲ့ တိုက်ကပ်န�
 Ziri's team was completely outmatched.	Ziri ရဲ့ အသင်းက ပြိုင်ဘက်ကို လုံးဝ မယှဉ်နိုင်ခဲ့ဘူး။
 Zucchini is so good for us.	ဇူကီနီသီးက ကျွန်တော်တို့အတွက် အရမ်းကောင်းတယ်။
 Zucchini keeps respiratory problems at bay.	ဇူကီနီသီးက အသက်ရှူလမ်းကြောင်းဆိုင်ရာ ပြဿနာတွေ မဖြစ်အောင် တားဆီးကာကွယ်ပေးတယ်။
+The model reads text in small pieces called tokens.	မော်ဒယ်က စာသားကို တိုကင်လို့ခေါ်တဲ့ အပိုင်းအစလေးတွေအဖြစ် ခွဲပြီး ဖတ်တယ်။
+The tokenizer splits each word into smaller pieces.	Tokenizer က စကားလုံးတစ်လုံးချင်းစီကို ပိုသေးတဲ့ အပိုင်းလေးတွေအဖြစ် ခွဲပေးတယ်။
+Tokenization turns a sentence into a list of tokens.	Tokenization က ဝါကျတစ်ကြောင်းကို တိုကင်စာရင်းတစ်ခုအဖြစ် ပြောင်းပေးတယ်။
+The whole report fits inside the model's context window.	အစီရင်ခံစာတစ်ခုလုံးက မော်ဒယ်ရဲ့ context window ထဲ အပြည့်ဆံ့တယ်။
+A longer context length lets the model read bigger files.	Context length ပိုရှည်ရင် မော်ဒယ်က ပိုကြီးတဲ့ ဖိုင်တွေကို ဖတ်နိုင်တယ်။
+The chatbot made up a fake source, which is a hallucination.	ချက်ဘော့က မရှိတဲ့ ကိုးကားချက်တစ်ခုကို လုပ်ကြံပြောလိုက်တယ်၊ ဒါကို hallucination လို့ ခေါ်တယ်။
+AI models sometimes hallucinate facts that sound true.	AI မော်ဒယ်တွေက တစ်ခါတလေ အမှန်လိုလို ထင်ရတဲ့ အချက်တွေကို လုပ်ကြံပြောတတ်တယ်။
+Inference is when a trained model answers a new question.	Inference ဆိုတာ လေ့ကျင့်ပြီးသား မော်ဒယ်က မေးခွန်းအသစ်ကို ဖြေပေးတဲ့ အဆင့်ပါ။
+Asking for a chain of thought helps with math problems.	အဆင့်ဆင့် တွေးပြခိုင်းတာက သင်္ချာပုစ္ဆာတွေအတွက် အထောက်အကူ ဖြစ်တယ်။
+An agentic assistant can plan and finish tasks on its own.	Agentic လက်ထောက်က အလုပ်တွေကို ကိုယ်တိုင် စီစဉ်ပြီး အဆုံးထိ လုပ်နိုင်တယ်။
+The AI agent booked the meeting and sent the invites.	AI agent က အစည်းအဝေးကို ချိန်းပေးပြီး ဖိတ်စာတွေပါ ပို့ပေးလိုက်တယ်။
+Fine-tuning taught the model to write in our style.	Fine-tuning လုပ်လိုက်တော့ မော်ဒယ်က ကျွန်တော်တို့ ရေးဟန်အတိုင်း ရေးတတ်သွားတယ်။
+We fine-tune the model on customer support chats.	ဖောက်သည်ဝန်ဆောင်မှု chat တွေနဲ့ မော်ဒယ်ကို fine-tune လုပ်တယ်။
+Low latency makes the voice assistant feel natural.	Latency နည်းလေ အသံလက်ထောက်က ပိုသဘာဝကျလေပဲ။
+A large language model learns patterns from huge amounts of text.	ကြီးမားတဲ့ ဘာသာစကား မော်ဒယ်က စာသား အမြောက်အမြားကနေ ပုံစံတွေကို သင်ယူတယ်။
+This app uses an LLM to answer questions.	ဒီအက်ပ်က မေးခွန်းတွေ ဖြေဖို့ LLM ကို သုံးတယ်။
+The language model predicts the next word.	ဘာသာစကား မော်ဒယ်က နောက်လာမယ့် စကားလုံးကို ခန့်မှန်းတယ်။
+Many apps are built on the same foundation model.	အက်ပ်အများအပြားကို foundation model တစ်ခုတည်းအပေါ်မှာ တည်ဆောက်ထားကြတယ်။
+Frontier models are the most capable AI systems available.	Frontier model တွေဆိုတာ လက်ရှိ ရနိုင်တဲ့ အစွမ်းအထက်ဆုံး AI စနစ်တွေပါ။
+The base model was trained before any safety tuning.	Base model ကို ဘေးကင်းရေး ချိန်ညှိမှု မလုပ်ခင်ကတည်းက လေ့ကျင့်ထားတာပါ။
+I asked the chatbot to explain the bill in simple words.	ငွေတောင်းခံလွှာကို နားလည်လွယ်အောင် ရှင်းပြပေးဖို့ ချက်ဘော့ကို မေးလိုက်တယ်။
+Generative AI can create text, images and music.	Generative AI က စာသား၊ ပုံ၊ ဂီတတွေကို ဖန်တီးနိုင်တယ်။
+Machine learning helps the app recommend songs you like.	Machine learning က မင်းကြိုက်မယ့် သီချင်းတွေကို အက်ပ်က အကြံပြုနိုင်အောင် ကူညီတယ်။
+Deep learning uses neural networks with many layers.	Deep learning က အလွှာများစွာပါတဲ့ neural network တွေကို သုံးတယ်။
+The neural network learned to recognize cats in photos.	Neural network က ဓာတ်ပုံထဲက ကြောင်တွေကို မှတ်မိအောင် သင်ယူသွားတယ်။
+Most modern chatbots are based on the transformer.	ခေတ်သစ် ချက်ဘော့ အများစုကို transformer အပေါ် အခြေခံပြီး တည်ဆောက်ထားတယ်။
+The attention mechanism helps the model focus on important words.	Attention mechanism က မော်ဒယ်ကို အရေးကြီးတဲ့ စကားလုံးတွေအပေါ် အာရုံစိုက်နိုင်အောင် ကူညီတယ်။
+Each sentence is turned into an embedding, a list of numbers.	ဝါကျတစ်ကြောင်းချင်းစီကို ဂဏန်းစာရင်း ဖြစ်တဲ့ embedding အဖြစ် ပြောင်းလိုက်တယ်။
+We store the embeddings in a vector database.	Embedding တွေကို vector database ထဲမှာ သိမ်းထားတယ်။
+Retrieval-augmented generation lets the model look up facts first.	Retrieval-augmented generation က မော်ဒယ်ကို မဖြေခင် အချက်အလက်တွေ အရင် ရှာကြည့်ခွင့် ပေးတယ်။
+Semantic search finds results by meaning, not exact words.	Semantic search က စကားလုံး အတိအကျနဲ့ မဟုတ်ဘဲ အဓိပ္ပာယ်နဲ့ ရလဒ်တွေကို ရှာပေးတယ်။
+The quality of the training data matters a lot.	Training data ရဲ့ အရည်အသွေးက အရမ်း အရေးကြီးတယ်။
+Pretraining on books and websites took several months.	စာအုပ်တွေ၊ ဝဘ်ဆိုက်တွေနဲ့ pretraining လုပ်တာ လပေါင်းများစွာ ကြာခဲ့တယ်။
+We started from a pre-trained model to save time.	အချိန်ကုန် သက်သာအောင် ကြိုလေ့ကျင့်ပြီးသား မော်ဒယ်ကနေ စခဲ့တယ်။
+A model with open weights can be downloaded and run locally.	Open weights မော်ဒယ်ကို ဒေါင်းလုဒ်ဆွဲပြီး ကိုယ့်စက်ပေါ်မှာ ကိုယ်တိုင် run လို့ရတယ်။
+The new model scored higher on the coding benchmark.	မော်ဒယ်အသစ်က coding benchmark မှာ ရမှတ် ပိုမြင့်တယ်။
+We ran an eval to see if the update made answers better.	အပ်ဒိတ်ကြောင့် အဖြေတွေ ပိုကောင်းလာသလား သိဖို့ eval တစ်ခု run ကြည့်တယ်။
+The model is now at the top of the leaderboard.	အဲဒီ မော်ဒယ်က အခု အဆင့်ဇယားရဲ့ ထိပ်ဆုံးမှာ ရောက်နေပြီ။
+Overfitting means the model memorized the examples instead of learning.	Overfitting ဆိုတာ မော်ဒယ်က သင်ယူတာ မဟုတ်ဘဲ ဥပမာတွေကို အလွတ်ကျက်ထားတာ ဖြစ်တယ်။
+She works on AI safety at a research lab.	သူမက သုတေသန ဓာတ်ခွဲခန်းတစ်ခုမှာ AI ဘေးကင်းရေး ဆိုင်ရာ အလုပ် လုပ်တယ်။
+The app has guardrails to block harmful requests.	အက်ပ်မှာ အန္တရာယ်ရှိတဲ့ တောင်းဆိုမှုတွေကို ပိတ်ဆို့ဖို့ ကာကွယ်ရေး စည်းမျဉ်းတွေ ပါတယ်။
+The team fixed a jailbreak that tricked the chatbot.	ချက်ဘော့ကို လှည့်စားနိုင်တဲ့ jailbreak တစ်ခုကို အဖွဲ့က ပြင်လိုက်ပြီ။
+Hidden text on a website can cause a prompt injection.	ဝဘ်ဆိုက်ပေါ်က ဝှက်ထားတဲ့ စာသားကြောင့် prompt injection ဖြစ်နိုင်တယ်။
+Red teaming means testing a system by trying to break it.	Red teaming ဆိုတာ စနစ်တစ်ခုကို ဖောက်ထွင်းဖို့ ကြိုးစားရင်း စမ်းသပ်တာ ဖြစ်တယ်။
+The system prompt tells the assistant how to behave.	System prompt က AI လက်ထောက်ကို ဘယ်လို ပြုမူရမလဲ ဆိုတာ ညွှန်ကြားတယ်။
+Good prompt engineering can save a lot of time.	Prompt engineering ကောင်းရင် အချိန် အများကြီး သက်သာစေနိုင်တယ်။
+The company hired a prompt engineer to improve its chatbot.	ကုမ္ပဏီက သူ့ချက်ဘော့ ပိုကောင်းလာအောင် prompt engineer တစ်ယောက် ခန့်လိုက်တယ်။
+A few-shot prompt includes a couple of examples.	Few-shot prompt မှာ ဥပမာ နှစ်ခုလောက် ထည့်ပေးထားတယ်။
+The model solved the task zero-shot, with no examples.	မော်ဒယ်က ဥပမာ တစ်ခုမှ မပေးဘဲ အဲဒီ အလုပ်ကို zero-shot နဲ့ ဖြေရှင်းနိုင်ခဲ့တယ်။
+In-context learning lets the model pick up a pattern from the prompt.	In-context learning ကြောင့် မော်ဒယ်က prompt ထဲက ပုံစံကို ချက်ချင်း နားလည်သွားတယ်။
+Sampling adds some randomness to the model's replies.	Sampling က မော်ဒယ်ရဲ့ အဖြေတွေမှာ ကျပန်းဆန်မှု အနည်းငယ် ထည့်ပေးတယ်။
+We hit the rate limit, so the requests are failing.	Rate limit ပြည့်သွားလို့ request တွေ မအောင်မြင်တော့ဘူး။
+Never share your API key in a public post.	မင်းရဲ့ API key ကို အများမြင်တဲ့ ပို့စ်မှာ ဘယ်တော့မှ မမျှဝေပါနဲ့။
+The model card explains what the model can and cannot do.	Model card က မော်ဒယ်က ဘာလုပ်နိုင်ပြီး ဘာမလုပ်နိုင်ဘူး ဆိုတာ ရှင်းပြတယ်။
+A multimodal model understands both text and images.	Multimodal မော်ဒယ်က စာသားရော ပုံရော နားလည်တယ်။
+She made the poster with a text-to-image tool.	သူမက ပိုစတာကို စာသားကနေ ပုံထုတ်ပေးတဲ့ tool နဲ့ လုပ်ခဲ့တယ်။
+Text-to-speech reads the article out loud.	Text-to-speech က ဆောင်းပါးကို အသံထွက် ဖတ်ပြတယ်။
+Speech-to-text turns my voice notes into messages.	Speech-to-text က ကျွန်တော့် အသံမှတ်စုတွေကို စာသား မက်ဆေ့ချ်အဖြစ် ပြောင်းပေးတယ်။
+Image generation is getting faster every year.	AI နဲ့ ပုံထုတ်တာက နှစ်စဉ် ပိုမြန်လာတယ်။
+A diffusion model turns random noise into a picture.	Diffusion model က ကျပန်း noise ကနေ ပုံတစ်ပုံအဖြစ် တဖြည်းဖြည်း ပြောင်းထုတ်တယ်။
+That video of the singer is a deepfake.	အဲဒီ အဆိုတော်ရဲ့ ဗီဒီယိုက deepfake ပါ။
+We trained the model on synthetic data made by another AI.	တခြား AI တစ်ခုက ဖန်တီးထားတဲ့ ဒေတာအတုနဲ့ မော်ဒယ်ကို လေ့ကျင့်ခဲ့တယ်။
+Data labeling is slow but important work.	Data labeling က နှေးပေမဲ့ အရေးကြီးတဲ့ အလုပ်ပါ။
+The model improved with human feedback on its answers.	သူ့အဖြေတွေအပေါ် လူတွေရဲ့ တုံ့ပြန်ချက်ကြောင့် မော်ဒယ် ပိုကောင်းလာတယ်။
+Reinforcement learning rewards the model for good answers.	Reinforcement learning က အဖြေကောင်းပေးရင် မော်ဒယ်ကို ဆုချတယ်။
+The reward model scores each answer.	Reward model က အဖြေတစ်ခုချင်းစီကို အမှတ်ပေးတယ်။
+Distillation creates a small model that copies a big one.	Distillation က မော်ဒယ်ကြီးကို အတုယူတဲ့ မော်ဒယ်သေးလေး တစ်ခု ဖန်တီးပေးတယ်။
+Quantization makes the model small enough for a phone.	Quantization လုပ်လိုက်တော့ မော်ဒယ်က ဖုန်းထဲ ထည့်လို့ရလောက်အောင် သေးသွားတယ်။
+Training needs a powerful GPU.	လေ့ကျင့်ဖို့ အစွမ်းထက်တဲ့ GPU လိုတယ်။
+On-device AI works even without internet.	On-device AI က အင်တာနက် မရှိရင်တောင် အလုပ်လုပ်တယ်။
+The autocomplete finished my sentence for me.	Autocomplete က ကျွန်တော့် ဝါကျကို အလိုအလျောက် ဆက်ဖြည့်ပေးလိုက်တယ်။
+Code completion suggests the next line as you type.	Code completion က ရိုက်နေတုန်း နောက်ထပ် ကုဒ်တစ်ကြောင်းကို အကြံပြုပေးတယ်။
+The coding copilot wrote most of the test file.	Coding copilot က test ဖိုင်ရဲ့ အများစုကို ရေးပေးခဲ့တယ်။
+My AI assistant summarized the meeting notes.	ကျွန်တော့် AI လက်ထောက်က အစည်းအဝေး မှတ်စုတွေကို အကျဉ်းချုပ်ပေးခဲ့တယ်။
+I asked the voice assistant to set an alarm.	နှိုးစက် ပေးထားဖို့ အသံလက်ထောက်ကို ခိုင်းလိုက်တယ်။
+The bank uses conversational AI to answer customers.	ဘဏ်က ဖောက်သည်တွေကို ဖြေကြားဖို့ စကားပြော AI ကို သုံးတယ်။
+Natural language processing helps computers understand human language.	Natural language processing က ကွန်ပျူတာတွေကို လူ့ဘာသာစကား နားလည်အောင် ကူညီတယ်။
+She studied NLP at university.	သူမက တက္ကသိုလ်မှာ NLP ကို လေ့လာခဲ့တယ်။
+Computer vision lets the car see the road.	Computer vision ကြောင့် ကားက လမ်းကို မြင်နိုင်တယ်။
+Sentiment analysis shows whether reviews are positive or negative.	Sentiment analysis က သုံးသပ်ချက်တွေ အကောင်းဘက်လား အဆိုးဘက်လား ဆိုတာ ပြပေးတယ်။
+The spam classifier caught the fake email.	Spam classifier က အီးမေးလ်အတုကို ဖမ်းမိသွားတယ်။
+The recommendation system suggests videos you might like.	Recommendation system က မင်းကြိုက်နိုင်မယ့် ဗီဒီယိုတွေကို အကြံပြုပေးတယ်။
+Algorithmic bias can make a system unfair to some groups.	Algorithmic bias ကြောင့် စနစ်တစ်ခုက အချို့အုပ်စုတွေအပေါ် မတရား ဖြစ်သွားနိုင်တယ်။
+Explainability helps doctors trust the AI's advice.	AI ရဲ့ အကြံပြုချက်ကို ဆရာဝန်တွေ ယုံကြည်နိုင်အောင် explainability က ကူညီတယ်။
+Interpretability research studies what happens inside a model.	Interpretability သုတေသနက မော်ဒယ်ရဲ့ အတွင်းပိုင်းမှာ ဘာဖြစ်နေလဲ ဆိုတာ လေ့လာတယ်။
+To most users, the model is still a black box.	သုံးစွဲသူ အများစုအတွက် မော်ဒယ်က အတွင်းကို မမြင်ရတဲ့ black box တစ်ခုလိုပဲ ရှိနေသေးတယ်။
+The skill appeared as emergent behavior in larger models.	အဲဒီ စွမ်းရည်က မော်ဒယ်ကြီးတွေမှာ မမျှော်လင့်ဘဲ ပေါ်လာတဲ့ အပြုအမူအဖြစ် ပေါ်လာတာပါ။
+Scaling laws predict how models improve with more data.	Scaling law တွေက ဒေတာ ပိုများလာရင် မော်ဒယ်တွေ ဘယ်လောက် ပိုကောင်းလာမလဲ ဆိုတာ ခန့်မှန်းပေးတယ်။
+Experts disagree about when AGI will arrive.	AGI ဘယ်တော့ ရောက်လာမလဲ ဆိုတာ ကျွမ်းကျင်သူတွေ သဘောထား ကွဲကြတယ်။
+Artificial general intelligence would match humans at most tasks.	ယေဘုယျ ဉာဏ်ရည်တုက အလုပ်အများစုမှာ လူနဲ့ တန်းတူ လုပ်နိုင်လိမ့်မယ်။
+Some people worry about superintelligence in the future.	အနာဂတ်မှာ လူထက် အဆမတန် ဉာဏ်ကောင်းတဲ့ AI ပေါ်လာမှာကို တချို့လူတွေ စိုးရိမ်ကြတယ်။
+Can a chatbot pass the Turing test?	ချက်ဘော့တစ်ခုက Turing test ကို အောင်နိုင်မလား။
+The model does not know recent news because of its knowledge cutoff.	Knowledge cutoff ကြောင့် မော်ဒယ်က နောက်ဆုံးရ သတင်းတွေကို မသိဘူး။
+Tool use lets the AI search the web or run code.	Tool use ကြောင့် AI က ဝဘ်မှာ ရှာဖွေတာ၊ ကုဒ် run တာတွေ လုပ်နိုင်တယ်။
+With function calling, the model can check the weather.	Function calling သုံးရင် မော်ဒယ်က ရာသီဥတုကို စစ်ကြည့်နိုင်တယ်။
+Ask for structured output if you need a table.	ဇယား လိုချင်ရင် ပုံစံချထားတဲ့ output ကို တောင်းပါ။
+The orchestration layer sends each task to the right agent.	Orchestration အလွှာက အလုပ်တစ်ခုချင်းစီကို သင့်တော်တဲ့ agent ဆီ ပို့ပေးတယ်။
+A multi-agent system splits the work between several AIs.	Multi-agent စနစ်က အလုပ်ကို AI အများအပြားကြား ခွဲဝေပေးတယ်။
+Task decomposition breaks a big goal into small steps.	Task decomposition က ပန်းတိုင်ကြီးတစ်ခုကို အဆင့်ငယ်လေးတွေအဖြစ် ခွဲပေးတယ်။
+Self-correction lets the model fix its own mistakes.	Self-correction ကြောင့် မော်ဒယ်က သူ့အမှားကို သူကိုယ်တိုင် ပြင်နိုင်တယ်။
+We compare the answers with the ground truth.	အဖြေတွေကို အဖြေမှန်နဲ့ တိုက်စစ်ကြည့်တယ်။
+The filter flagged a normal email, a false positive.	Filter က ပုံမှန် အီးမေးလ်ကို မှားပြီး သတ်မှတ်လိုက်တယ်၊ ဒါ false positive ပဲ။
+The test missed the virus, which was a false negative.	စစ်ဆေးမှုက ဗိုင်းရပ်စ်ကို လွတ်သွားတယ်၊ ဒါ false negative ပဲ။
+We tested the model's robustness with tricky questions.	ခက်တဲ့ မေးခွန်းတွေနဲ့ မော်ဒယ်ရဲ့ ခိုင်ခံ့မှုကို စမ်းသပ်ခဲ့တယ်။
+Good generalization means it works on new data too.	Generalization ကောင်းရင် ဒေတာအသစ်တွေမှာပါ ကောင်းကောင်း အလုပ်လုပ်တယ်။
+Model drift made the predictions worse over time.	Model drift ကြောင့် ခန့်မှန်းချက်တွေ အချိန်ကြာလာတာနဲ့အမျှ ပိုညံ့လာတယ်။
+MLOps keeps machine learning systems running smoothly.	MLOps က machine learning စနစ်တွေကို ချောချောမွေ့မွေ့ လည်ပတ်နေအောင် ထိန်းပေးတယ်။
+The data pipeline cleans the text before training.	Data pipeline က မလေ့ကျင့်ခင် စာသားတွေကို သန့်စင်ပေးတယ်။
+We changed one hyperparameter and the results improved.	Hyperparameter တစ်ခု ပြောင်းလိုက်တော့ ရလဒ်တွေ ပိုကောင်းလာတယ်။
+A learning rate that is too high makes training unstable.	Learning rate အရမ်းမြင့်ရင် လေ့ကျင့်မှု မတည်ငြိမ် ဖြစ်တတ်တယ်။
+The loss function measures how wrong the model is.	Loss function က မော်ဒယ် ဘယ်လောက် မှားနေလဲ ဆိုတာ တိုင်းတာတယ်။
+Gradient descent slowly lowers the error.	Gradient descent က အမှားကို တဖြည်းဖြည်း လျှော့ချပေးတယ်။
+Backpropagation is how neural networks learn from mistakes.	Backpropagation ဆိုတာ neural network တွေ အမှားကနေ သင်ယူတဲ့ နည်းလမ်းပါ။
+Vector search finds documents with a similar meaning.	Vector search က အဓိပ္ပာယ် ဆင်တူတဲ့ စာရွက်စာတမ်းတွေကို ရှာပေးတယ်။
+The knowledge graph links people, places and events.	Knowledge graph က လူတွေ၊ နေရာတွေ၊ ဖြစ်ရပ်တွေကို ချိတ်ဆက်ပေးတယ်။
+Chunking splits long documents into smaller parts.	Chunking က ရှည်လျားတဲ့ စာရွက်စာတမ်းတွေကို အပိုင်းငယ်လေးတွေ ခွဲပေးတယ်။
+The app's summarization feature saves me a lot of reading.	အက်ပ်ရဲ့ အကျဉ်းချုပ်ပေးတဲ့ လုပ်ဆောင်ချက်ကြောင့် ဖတ်ရမှာတွေ အများကြီး သက်သာတယ်။
+Speech recognition works well even in a noisy room.	Speech recognition က ဆူညံတဲ့ အခန်းထဲမှာတောင် ကောင်းကောင်း အလုပ်လုပ်တယ်။
+Voice cloning can copy a voice from a short recording.	Voice cloning က အသံဖမ်းထားတာ ခဏလေးကနေ လူတစ်ယောက်ရဲ့ အသံကို ကူးယူနိုင်တယ်။
+This picture looks AI-generated.	ဒီပုံက AI နဲ့ ထုတ်ထားတဲ့ ပုံလို့ ထင်ရတယ်။
+My feed is full of AI slop these days.	အခုတလော ကျွန်တော့် feed မှာ AI နဲ့ ထုတ်ထားတဲ့ အရည်အသွေးမဲ့ content တွေ ပြည့်နေတယ်။
+Vibe coding means building an app by chatting with an AI.	Vibe coding ဆိုတာ AI နဲ့ စကားပြောရင်း အက်ပ်တစ်ခု တည်ဆောက်တာ ဖြစ်တယ်။
+He is a vibe coder who never writes code by hand.	သူက ကုဒ်ကို ကိုယ်တိုင် တစ်ခါမှ မရေးတဲ့ vibe coder ပါ။
+A reasoning model thinks for a while before it answers.	Reasoning model က မဖြေခင် ခဏလောက် စဉ်းစားတယ်။
+The thinking model took longer but got the right answer.	Thinking model က ပိုကြာပေမဲ့ အဖြေမှန် ရခဲ့တယ်။
+More test-time compute lets the model think harder.	Test-time compute ပိုပေးရင် မော်ဒယ်က ပိုသေချာ စဉ်းစားနိုင်တယ်။
+Turn on extended thinking for difficult problems.	ခက်ခဲတဲ့ ပြဿနာတွေအတွက် extended thinking ကို ဖွင့်ပါ။
+The model works out the steps on a scratchpad first.	မော်ဒယ်က အဆင့်တွေကို ကြမ်းရေးစာရွက်ပေါ်မှာ အရင် တွက်ကြည့်တယ်။
+Each prediction comes with a confidence score.	ခန့်မှန်းချက်တိုင်းမှာ ယုံကြည်မှု ရမှတ် ပါလာတယ်။
+Good calibration means the model knows when it is unsure.	Calibration ကောင်းရင် မော်ဒယ်က သူမသေချာတဲ့ အချိန်ကို သိတယ်။
+Training only on AI text can lead to model collapse.	AI ရေးတဲ့ စာတွေနဲ့ချည်း လေ့ကျင့်ရင် model collapse ဖြစ်လာနိုင်တယ်။
+Data poisoning hides bad examples in the training data.	Data poisoning က လေ့ကျင့်ရေး ဒေတာထဲမှာ မကောင်းတဲ့ ဥပမာတွေကို ဝှက်ထည့်တယ်။
+A tiny change to the image fooled the model in an adversarial attack.	Adversarial attack မှာ ပုံကို နည်းနည်းလေး ပြောင်းလိုက်ရုံနဲ့ မော်ဒယ်ကို လှည့်စားနိုင်ခဲ့တယ်။
+Watermarking helps identify AI-generated images.	Watermarking က AI ထုတ်ပုံတွေကို ခွဲခြား သိနိုင်အောင် ကူညီတယ်။
+Content moderation removes harmful posts.	Content moderation က အန္တရာယ်ရှိတဲ့ ပို့စ်တွေကို ဖယ်ရှားပေးတယ်။
+Sycophancy is when an AI just tells you what you want to hear.	Sycophancy ဆိုတာ AI က မင်းကြားချင်တာကိုပဲ ပြောပြတာ ဖြစ်တယ်။
+The chatbot was too sycophantic and agreed with everything.	ချက်ဘော့က အရမ်း ဖားတယ်၊ အကုန်လုံးကို သဘောတူနေတယ်။
+Some people talk to an AI companion every day.	တချို့လူတွေက AI အဖော်နဲ့ နေ့တိုင်း စကားပြောကြတယ်။
+The new phone has an AI-powered camera.	ဖုန်းအသစ်မှာ AI စွမ်းအားသုံး ကင်မရာ ပါတယ်။
+Schools are starting to teach AI literacy.	ကျောင်းတွေက AI ဆိုင်ရာ အခြေခံ အသိပညာကို စတင် သင်ကြားလာကြပြီ။
+The course covers AI ethics and privacy.	သင်တန်းမှာ AI ကျင့်ဝတ်နဲ့ ကိုယ်ရေးလုံခြုံမှု အကြောင်း ပါဝင်တယ်။
+The company published its rules for responsible AI.	ကုမ္ပဏီက တာဝန်ယူမှုရှိတဲ့ AI အတွက် သူ့စည်းမျဉ်းတွေကို ထုတ်ပြန်လိုက်တယ်။
+Explainable AI shows why it made a decision.	Explainable AI က ဘာကြောင့် ဒီဆုံးဖြတ်ချက် ချသလဲ ဆိုတာ ပြပေးတယ်။
+A proprietary model cannot be downloaded by the public.	ကုမ္ပဏီပိုင် မော်ဒယ်ကို အများပြည်သူ ဒေါင်းလုဒ်ဆွဲလို့ မရဘူး။
+The new data center uses a lot of electricity.	ဒေတာစင်တာ အသစ်က လျှပ်စစ်ဓာတ်အား အများကြီး သုံးတယ်။
+The message was cut off because it reached the token limit.	Token limit ပြည့်သွားလို့ မက်ဆေ့ချ်က ပြတ်သွားတယ်။
+Truncation removed the end of the long document.	Truncation ကြောင့် စာရွက်စာတမ်း ရှည်ကြီးရဲ့ နောက်ဆုံးပိုင်း ပျောက်သွားတယ်။
+A streaming response shows the answer word by word.	Streaming response က အဖြေကို တစ်လုံးချင်း ပြပေးတယ်။
+We need more throughput to handle all the users.	သုံးစွဲသူ အားလုံးကို ကိုင်တွယ်နိုင်ဖို့ throughput ပိုလိုတယ်။
+The new chip generates more tokens per second.	ချစ်ပ်အသစ်က တစ်စက္ကန့်ကို တိုကင် ပိုများများ ထုတ်ပေးနိုင်တယ်။
+Prompt caching makes repeated requests cheaper.	Prompt caching က ထပ်ခါထပ်ခါ ပို့တဲ့ request တွေကို ပိုသက်သာစေတယ်။
+Batch processing handles thousands of requests overnight.	Batch processing က တစ်ညတည်းနဲ့ request ထောင်ပေါင်းများစွာကို ကိုင်တွယ်ပေးတယ်။
+Test your prompt in the playground before using it in the app.	အက်ပ်ထဲမှာ မသုံးခင် playground မှာ prompt ကို အရင် စမ်းကြည့်ပါ။
+Each API call costs a small amount of money.	API call တစ်ခါ ခေါ်တိုင်း ပိုက်ဆံ နည်းနည်း ကုန်တယ်။
+The Model Context Protocol connects AI apps to other tools.	Model Context Protocol က AI အက်ပ်တွေကို တခြား tool တွေနဲ့ ချိတ်ဆက်ပေးတယ်။
+The support bot answers from the company knowledge base.	အကူအညီပေး ဘော့က ကုမ္ပဏီရဲ့ knowledge base ကနေ ဖြေပေးတယ်။
+Similar images sit close together in latent space.	ဆင်တူတဲ့ ပုံတွေက latent space ထဲမှာ အနီးကပ် ရှိနေကြတယ်။
+The network has three hidden layers.	အဲဒီ network မှာ hidden layer သုံးခု ရှိတယ်။
+A small language model can run on a laptop.	ဘာသာစကား မော်ဒယ်အသေးကို လက်ပ်တော့ပေါ်မှာ run လို့ရတယ်။
+I use a local model so my data stays private.	ကိုယ့်ဒေတာ လုံခြုံနေအောင် ကိုယ့်စက်ပေါ်က မော်ဒယ်ကိုပဲ သုံးတယ်။
+We reuse the same prompt template for every report.	အစီရင်ခံစာတိုင်းအတွက် prompt template တစ်ခုတည်းကိုပဲ ပြန်သုံးတယ်။
+Instruction tuning teaches a model to follow requests.	Instruction tuning က မော်ဒယ်ကို တောင်းဆိုချက်တွေအတိုင်း လုပ်တတ်အောင် သင်ပေးတယ်။
+This model is much better at instruction following.	ဒီမော်ဒယ်က ခိုင်းတဲ့အတိုင်း လုပ်တာ အများကြီး ပိုကောင်းတယ်။
+The chatbot remembers the conversation history.	ချက်ဘော့က စကားပြောခဲ့သမျှ မှတ်တမ်းကို မှတ်မိတယ်။
+A multi-turn chat has many back-and-forth messages.	Multi-turn chat မှာ အပြန်အလှန် မက်ဆေ့ချ်တွေ အများကြီး ပါတယ်။
+The autonomous agent worked on the task for hours.	Autonomous agent က အဲဒီ အလုပ်ကို နာရီပေါင်းများစွာ ကိုယ့်ဘာသာ လုပ်နေခဲ့တယ်။
+We keep a human in the loop to approve each payment.	ငွေပေးချေမှုတိုင်းကို အတည်ပြုဖို့ လူတစ်ယောက်ကို စစ်ဆေးမှုထဲ ထည့်ထားတယ်။
+Never train on the test set.	Test set နဲ့ ဘယ်တော့မှ မလေ့ကျင့်ပါနဲ့။
+The training set has a million examples.	Training set မှာ ဥပမာ တစ်သန်း ပါတယ်။
+We used the validation set to choose the best settings.	အကောင်းဆုံး ဆက်တင်တွေ ရွေးဖို့ validation set ကို သုံးခဲ့တယ်။
+Labeled data tells the model the right answers.	Labeled data က မော်ဒယ်ကို အဖြေမှန်တွေ ပြောပြပေးတယ်။
+Supervised learning uses examples with known answers.	Supervised learning က အဖြေ သိပြီးသား ဥပမာတွေကို သုံးတယ်။
+Unsupervised learning finds patterns without labels.	Unsupervised learning က တံဆိပ် မပါဘဲ ပုံစံတွေကို ရှာတွေ့တယ်။
+Self-supervised learning creates its own training signals.	Self-supervised learning က လေ့ကျင့်ဖို့ အချက်ပြတွေကို ဒေတာကနေ ကိုယ်တိုင် ဖန်တီးတယ်။
+Transfer learning reuses what a model already knows.	Transfer learning က မော်ဒယ် သိပြီးသားကို ပြန်အသုံးချတယ်။
+We listed every failure mode we found in testing.	စမ်းသပ်ရင်း တွေ့ခဲ့တဲ့ ချို့ယွင်းပုံတိုင်းကို စာရင်းလုပ်ထားတယ်။
+The ablation study showed which part mattered most.	Ablation study က ဘယ်အစိတ်အပိုင်းက အရေးအကြီးဆုံးလဲ ဆိုတာ ပြခဲ့တယ်။
+The new method beats the baseline by ten points.	နည်းလမ်းသစ်က baseline ထက် အမှတ် ဆယ်မှတ် ပိုရတယ်။
+This model is the state of the art for translation.	ဘာသာပြန်ဖို့ဆိုရင် ဒီမော်ဒယ်က လက်ရှိ အကောင်းဆုံးပါ။
+They claim a SOTA result on the benchmark.	သူတို့က benchmark မှာ SOTA ရလဒ် ရတယ်လို့ ပြောကြတယ်။
+The researchers shared a preprint before the conference.	သုတေသီတွေက ညီလာခံ မတိုင်ခင် preprint ကို မျှဝေခဲ့တယ်။
+The demo used cherry-picked examples.	Demo မှာ ကောင်းတာတွေကိုပဲ ရွေးထုတ်ထားတဲ့ ဥပမာတွေ သုံးထားတယ်။
+Context engineering means giving the model the right information.	Context engineering ဆိုတာ မော်ဒယ်ကို မှန်ကန်တဲ့ အချက်အလက်တွေ ပေးတာ ဖြစ်တယ်။
+The memory feature lets the assistant recall your preferences.	Memory feature ကြောင့် AI လက်ထောက်က မင်းနှစ်သက်တာတွေကို မှတ်မိတယ်။
+I used deep research to compare three laptops.	လက်ပ်တော့ သုံးလုံးကို နှိုင်းယှဉ်ဖို့ deep research ကို သုံးခဲ့တယ်။
+AI search gives a summary instead of a list of links.	AI search က လင့်ခ်စာရင်းအစား အကျဉ်းချုပ်တစ်ခု ပေးတယ်။
+With computer use, the AI can click buttons on the screen.	Computer use နဲ့ဆိုရင် AI က စခရင်ပေါ်က ခလုတ်တွေကို နှိပ်နိုင်တယ်။
+We switched to an open-source model to cut costs.	ကုန်ကျစရိတ် လျှော့ဖို့ open-source မော်ဒယ်ကို ပြောင်းသုံးလိုက်တယ်။
+The model weights are several gigabytes in size.	Model weights တွေက ဂစ်ဂါဘိုက် အတော်များများ ရှိတယ်။
+The training ran on a large GPU cluster.	လေ့ကျင့်မှုကို GPU အစုကြီးတစ်ခုပေါ်မှာ run ခဲ့တယ်။
+The laptop has a neural processing unit for AI tasks.	အဲဒီ လက်ပ်တော့မှာ AI အလုပ်တွေအတွက် NPU ချစ်ပ် ပါတယ်။
+Demand for AI chips keeps growing.	AI ချစ်ပ်တွေအပေါ် ဝယ်လိုအား တိုးလာနေတယ်။
+The audiobook was read by a synthetic voice.	အသံစာအုပ်ကို စက်အသံနဲ့ ဖတ်ထားတာပါ။
+The app can transcribe a one-hour meeting in minutes.	အက်ပ်က တစ်နာရီကြာ အစည်းအဝေးကို မိနစ်ပိုင်းအတွင်း စာအဖြစ် ပြောင်းရေးပေးနိုင်တယ်။
+I used AI to upscale the old family photo.	မိသားစု ဓာတ်ပုံဟောင်းကို AI နဲ့ ပိုကြည်အောင် ချဲ့လိုက်တယ်။
+Inpainting removed the stranger from the background.	Inpainting နဲ့ နောက်ခံထဲက သူစိမ်းကို ဖျက်ပစ်လိုက်တယ်။
+Prompt chaining passes one answer into the next prompt.	Prompt chaining က အဖြေတစ်ခုကို နောက် prompt ထဲ ဆက်ထည့်ပေးတယ်။
+The model learned the format from a one-shot example.	မော်ဒယ်က ဥပမာ တစ်ခုတည်းကနေ ပုံစံကို သင်ယူသွားတယ်။
+You can read the reasoning trace to see how it decided.	ဘယ်လို ဆုံးဖြတ်ခဲ့လဲ သိဖို့ reasoning trace ကို ဖတ်ကြည့်လို့ရတယ်။
+Sometimes the model will overthink a simple question.	တစ်ခါတလေ မော်ဒယ်က ရိုးရှင်းတဲ့ မေးခွန်းကို လိုတာထက် ပိုစဉ်းစားတတ်တယ်။
+The AI detector wrongly flagged my essay.	AI detector က ကျွန်တော့် စာစီစာကုံးကို AI ရေးတာလို့ မှားပြီး သတ်မှတ်လိုက်တယ်။
+The article was AI-assisted but checked by an editor.	ဆောင်းပါးကို AI အကူအညီနဲ့ ရေးထားပေမဲ့ အယ်ဒီတာက စစ်ဆေးထားတယ်။
+The teacher wanted a human-written essay.	ဆရာက လူကိုယ်တိုင် ရေးထားတဲ့ စာစီစာကုံးကို လိုချင်တယ်။
+I opened a pull request with the bug fix.	Bug fix ပါတဲ့ pull request တစ်ခု ဖွင့်လိုက်တယ်။
+Can you review my PR before lunch?	နေ့လယ်စာ မစားခင် ကျွန်တော့် PR ကို review လုပ်ပေးနိုင်မလား။
+We both edited the same line, so there is a merge conflict.	ကျွန်တော်တို့ နှစ်ယောက်စလုံး တစ်ကြောင်းတည်းကို ပြင်ထားလို့ merge conflict ဖြစ်နေတယ်။
+Please rebase your branch on the latest main.	ကျေးဇူးပြုပြီး မင်းရဲ့ branch ကို နောက်ဆုံး main ပေါ် rebase လုပ်ပေးပါ။
+Write a short commit message that explains the change.	ပြောင်းလဲမှုကို ရှင်းပြတဲ့ commit message တိုတိုလေး ရေးပါ။
+Never push untested code to the main branch.	မစမ်းသပ်ရသေးတဲ့ ကုဒ်ကို main branch ပေါ် ဘယ်တော့မှ push မလုပ်ပါနဲ့။
+The feature branch is ready to merge.	Feature branch က merge လုပ်ဖို့ အဆင်သင့် ဖြစ်ပြီ။
+The template includes all the boilerplate you need.	Template ထဲမှာ မင်းလိုအပ်တဲ့ ပုံသေကုဒ်တွေ အကုန် ပါပြီးသား။
+An empty list is an edge case we forgot to test.	စာရင်း အလွတ်ဆိုတာ ကျွန်တော်တို့ စမ်းဖို့ မေ့သွားတဲ့ edge case တစ်ခုပါ။
+The tests pass and the review looks good, so ship it.	Test တွေ အောင်တယ်၊ review လည်း ကောင်းတယ်၊ ဒါဆို ထုတ်လိုက်ကြစို့။
+This function is deprecated and will be removed soon.	ဒီ function က deprecated ဖြစ်နေပြီ၊ မကြာခင် ဖယ်ရှားလိမ့်မယ်။
+The code lives in a public repository on GitHub.	ကုဒ်တွေက GitHub ပေါ်က public repository တစ်ခုထဲမှာ ရှိတယ်။
+Clone the repo and run the setup script.	Repo ကို clone လုပ်ပြီး setup script ကို run ပါ။
+We use git to track every change to the code.	ကုဒ်ပြောင်းလဲမှု တိုင်းကို မှတ်တမ်းတင်ဖို့ git ကို သုံးတယ်။
+Version control lets you go back to an older version.	Version control ရှိရင် ဗားရှင်းဟောင်းကို ပြန်သွားလို့ရတယ်။
+The diff shows exactly which lines changed.	Diff က ဘယ်စာကြောင်းတွေ ပြောင်းသွားလဲ ဆိုတာ အတိအကျ ပြတယ်။
+The code review caught a serious bug.	Code review လုပ်ရင်း bug ကြီးတစ်ခုကို တွေ့သွားတယ်။
+Add a second reviewer to the pull request.	Pull request မှာ စစ်ဆေးသူ နောက်ထပ် တစ်ယောက် ထည့်ပါ။
+The reviewer just wrote LGTM and approved it.	Reviewer က LGTM လို့ပဲ ရေးပြီး approve လုပ်လိုက်တယ်။
+Cherry-pick the fix into the release branch.	Fix ကို release branch ထဲ cherry-pick လုပ်ပါ။
+Stash your work, switch branches, then come back.	လက်ရှိ အလုပ်ကို stash လုပ်၊ branch ပြောင်း၊ ပြီးမှ ပြန်လာ။
+We had to revert the update because it broke checkout.	အပ်ဒိတ်ကြောင့် checkout ပျက်သွားလို့ ပြန် revert လုပ်လိုက်ရတယ်။
+The rollback took only two minutes.	Rollback လုပ်တာ နှစ်မိနစ်ပဲ ကြာတယ်။
+We released a hotfix for the crash this morning.	ဒီမနက် crash အတွက် hotfix တစ်ခု ထုတ်ပေးလိုက်တယ်။
+Read the release notes to see what is new.	ဘာအသစ်တွေ ပါလဲ သိဖို့ release notes ကို ဖတ်ကြည့်ပါ။
+Every change is listed in the changelog.	ပြောင်းလဲမှု တိုင်းကို changelog ထဲမှာ ရေးထားတယ်။
+With semantic versioning, a major number change can break things.	Semantic versioning မှာ ရှေ့ဆုံးနံပါတ် ပြောင်းရင် အရင်ကုဒ်တွေ ပျက်နိုင်တယ်။
+Report the bug in the issue tracker.	Bug ကို issue tracker ထဲမှာ တင်ပေးပါ။
+A good bug report explains how to repeat the problem.	Bug report ကောင်းတစ်ခုက ပြဿနာကို ဘယ်လို ပြန်ဖြစ်အောင် လုပ်ရမလဲ ရှင်းပြတယ်။
+Users sent a feature request for dark mode.	သုံးစွဲသူတွေက dark mode အတွက် တောင်းဆိုချက် ပို့လာကြတယ်။
+She has contributed to open source for years.	သူမက open source ပရောဂျက်တွေမှာ နှစ်ပေါင်းများစွာ ပါဝင် ကူညီခဲ့တယ်။
+The maintainer merged my fix last night.	Maintainer က မနေ့ညက ကျွန်တော့် fix ကို merge လုပ်ပေးလိုက်တယ်။
+Read the README before you install the tool.	Tool ကို မထည့်ခင် README ကို အရင် ဖတ်ပါ။
+Send the fix upstream so everyone benefits.	လူတိုင်း အကျိုးရှိအောင် fix ကို မူရင်း ပရောဂျက်ဆီ ပို့ပေးပါ။
+The CI runs all the tests on every push.	Push လုပ်တိုင်း CI က test အားလုံးကို run ပေးတယ်။
+Continuous integration catches problems early.	Continuous integration က ပြဿနာတွေကို စောစောစီးစီး ဖမ်းမိစေတယ်။
+Wait for a green build before merging.	Merge မလုပ်ခင် green build ရအောင် စောင့်ပါ။
+Whoever caused the broken build should fix it first.	Build ပျက်အောင် လုပ်မိတဲ့သူက အရင် ပြင်ရမယ်။
+That flaky test passes sometimes and fails other times.	အဲဒီ flaky test က တစ်ခါတလေ အောင်ပြီး တစ်ခါတလေ ကျတယ်။
+Write a unit test for the new function.	Function အသစ်အတွက် unit test တစ်ခု ရေးပါ။
+The integration test checks that the parts work together.	Integration test က အစိတ်အပိုင်းတွေ အတူတကွ အလုပ်လုပ်လား စစ်တယ်။
+The end-to-end test clicks through the whole sign-up flow.	End-to-end test က sign-up လုပ်တဲ့ အဆင့်အားလုံးကို နှိပ်ပြီး စမ်းတယ်။
+Our test coverage is above eighty percent.	ကျွန်တော်တို့ test coverage က ရှစ်ဆယ် ရာခိုင်နှုန်းကျော်တယ်။
+The update caused a regression in the search page.	အပ်ဒိတ်ကြောင့် search စာမျက်နှာမှာ regression ဖြစ်သွားတယ်။
+The linter warns about unused variables.	Linter က မသုံးတဲ့ variable တွေကို သတိပေးတယ်။
+The formatter fixes the spacing automatically.	Formatter က spacing တွေကို အလိုအလျောက် ပြင်ပေးတယ်။
+Let's refactor this messy function into smaller parts.	ဒီ ရှုပ်ပွနေတဲ့ function ကို အပိုင်းငယ်လေးတွေအဖြစ် refactor လုပ်ကြရအောင်။
+The refactoring made the code much easier to read.	Refactoring လုပ်လိုက်တော့ ကုဒ်က ဖတ်ရတာ အများကြီး ပိုလွယ်သွားတယ်။
+Quick fixes create technical debt we must pay later.	အမြန်ပြင်တာတွေက နောက်မှ ဆပ်ရမယ့် technical debt ကို ဖြစ်စေတယ်။
+We spend one day a week paying down tech debt.	တစ်ပတ်မှာ တစ်ရက်ကို tech debt ဆပ်ဖို့ သုံးတယ်။
+Nobody wants to touch the legacy code.	ကုဒ်ဟောင်းတွေကို ဘယ်သူမှ မထိချင်ကြဘူး။
+The old app is full of spaghetti code.	App ဟောင်းက ရှုပ်ထွေးနေတဲ့ spaghetti code တွေနဲ့ ပြည့်နေတယ်။
+A very long function is a code smell.	အရမ်းရှည်တဲ့ function ဆိုတာ code smell တစ်ခုပါ။
+Delete the dead code that nothing calls.	ဘာကမှ ခေါ်မသုံးတဲ့ dead code ကို ဖျက်ပစ်လိုက်ပါ။
+Don't hardcode the password in the app.	Password ကို app ထဲ hardcode မလုပ်ပါနဲ့။
+The hardcoded date broke the app in the new year.	ကုဒ်ထဲ ပုံသေ ထည့်ထားတဲ့ ရက်စွဲကြောင့် နှစ်သစ်ကူးတော့ app ပျက်သွားတယ်။
+Replace the magic number with a named constant.	Magic number ကို နာမည်ပေးထားတဲ့ constant နဲ့ အစားထိုးပါ။
+This library has too many dependencies.	ဒီ library မှာ dependency တွေ အရမ်းများတယ်။
+Install the library with the package manager.	Library ကို package manager နဲ့ ထည့်ပါ။
+Commit the lockfile so everyone gets the same versions.	လူတိုင်း ဗားရှင်းတူတူ ရအောင် lockfile ကို commit လုပ်ပါ။
+Version three has a breaking change in the login API.	ဗားရှင်း သုံးမှာ login API နဲ့ ပတ်သက်တဲ့ breaking change တစ်ခု ပါတယ်။
+The new version is backward compatible with old files.	ဗားရှင်းအသစ်က ဖိုင်ဟောင်းတွေနဲ့ ဆက်ပြီး အလုပ်လုပ်နိုင်တယ်။
+We deploy new code every Friday afternoon.	ကျွန်တော်တို့ သောကြာနေ့ ညနေတိုင်း ကုဒ်အသစ်ကို deploy လုပ်တယ်။
+The deployment finished without any errors.	Deployment က error တစ်ခုမှ မရှိဘဲ ပြီးသွားတယ်။
+The bug only happens in prod, not on my laptop.	အဲဒီ bug က ကျွန်တော့် laptop မှာ မဟုတ်ဘဲ prod မှာပဲ ဖြစ်တယ်။
+Try the new feature on staging first.	Feature အသစ်ကို staging မှာ အရင် စမ်းကြည့်ပါ။
+Set up your dev environment with the script.	Script နဲ့ မင်းရဲ့ dev environment ကို setup လုပ်ပါ။
+The site works on localhost but not on the server.	ဝဘ်ဆိုက်က localhost မှာ အလုပ်လုပ်ပေမဲ့ server ပေါ်မှာ မလုပ်ဘူး။
+Put the API key in an environment variable.	API key ကို environment variable ထဲမှာ ထည့်ထားပါ။
+Change the port in the config file.	Port ကို config file ထဲမှာ ပြောင်းပါ။
+We hid the new design behind a feature flag.	ဒီဇိုင်းအသစ်ကို feature flag နောက်မှာ ဖွက်ထားတယ်။
+The rollout reached half of all users today.	ဒီနေ့ rollout က သုံးစွဲသူ တစ်ဝက်ဆီ ရောက်သွားပြီ။
+A canary release sends the update to a few users first.	Canary release က အပ်ဒိတ်ကို သုံးစွဲသူ အနည်းငယ်ဆီ အရင် ပို့တယ်။
+The upgrade caused ten minutes of downtime.	အဆင့်မြှင့်တင်မှုကြောင့် ဆယ်မိနစ် ရပ်ဆိုင်းသွားတယ်။
+The service had ninety-nine point nine percent uptime.	ဝန်ဆောင်မှုရဲ့ uptime က ကိုးဆယ့်ကိုး ဒသမ ကိုး ရာခိုင်နှုန်း ရှိတယ်။
+The outage took down the website for an hour.	ပြတ်တောက်မှုကြောင့် ဝဘ်ဆိုက် တစ်နာရီလောက် ပိတ်သွားတယ်။
+The postmortem explains what went wrong and how to prevent it.	Postmortem က ဘာမှားသွားလဲ၊ နောက် ဘယ်လို ကာကွယ်မလဲ ဆိုတာ ရှင်းပြတယ်။
+I am on-call this weekend, so my phone stays on.	ဒီ weekend ကျွန်တော် on-call တာဝန်ကျလို့ ဖုန်းကို ဖွင့်ထားရတယ်။
+Check the log file for the error message.	Error message ကို log file ထဲမှာ ရှာကြည့်ပါ။
+Paste the full stack trace into the issue.	Stack trace တစ်ခုလုံးကို issue ထဲ ကူးထည့်ပေးပါ။
+The crash report shows the phone model and Android version.	Crash report မှာ ဖုန်းမော်ဒယ်နဲ့ Android ဗားရှင်းကို ပြထားတယ်။
+Use the debugger to step through the code line by line.	ကုဒ်ကို တစ်ကြောင်းချင်း ကြည့်ဖို့ debugger ကို သုံးပါ။
+Set a breakpoint where the value changes.	တန်ဖိုး ပြောင်းသွားတဲ့ နေရာမှာ breakpoint တစ်ခု ထားပါ။
+The bug fix is in the latest version.	Bug fix က နောက်ဆုံး ဗားရှင်းမှာ ပါပြီ။
+Until the fix is ready, here is a workaround.	Fix မပြီးခင် သုံးလို့ရတဲ့ ယာယီ ဖြေရှင်းနည်း တစ်ခု ရှိတယ်။
+We finally found the root cause of the crash.	နောက်ဆုံးမှာ crash ရဲ့ အရင်းခံ အကြောင်းရင်းကို တွေ့သွားပြီ။
+Can you share a repro so I can see the bug myself?	Bug ကို ကိုယ်တိုင် မြင်ရအောင် repro တစ်ခု မျှဝေပေးနိုင်မလား။
+Rubber duck debugging means explaining your code out loud.	Rubber duck debugging ဆိုတာ ကိုယ့်ကုဒ်ကို အသံထွက်ပြီး ရှင်းပြတာ ဖြစ်တယ်။
+He just said it works on my machine and closed the ticket.	သူက ငါ့စက်မှာတော့ ရတယ်လို့ပဲ ပြောပြီး ticket ကို ပိတ်လိုက်တယ်။
+I spent the whole day yak shaving instead of building the feature.	Feature ကို မဆောက်ဘဲ ဘေးချော်အလုပ်တွေနဲ့ တစ်နေ့လုံး ကုန်သွားတယ်။
+The meeting turned into bikeshedding about button colors.	အစည်းအဝေးက ခလုတ်အရောင်အကြောင်း အချိန်ကုန်ခံ ငြင်းခုံရာ ဖြစ်သွားတယ်။
+That setting is a footgun, so be careful with it.	အဲဒီ setting က ကိုယ့်ကိုယ်ကို ထိခိုက်စေနိုင်လို့ သတိထားသုံးပါ။
+Dogfooding means our own team uses the app every day.	Dogfooding ဆိုတာ ကျွန်တော်တို့ အဖွဲ့ကိုယ်တိုင် app ကို နေ့တိုင်း သုံးတာ ဖြစ်တယ်။
+We launched a simple MVP to test the idea.	စိတ်ကူးကို စမ်းကြည့်ဖို့ ရိုးရှင်းတဲ့ MVP တစ်ခု ထုတ်လိုက်တယ်။
+A minimum viable product has only the most important features.	Minimum viable product မှာ အရေးအကြီးဆုံး လုပ်ဆောင်ချက်တွေပဲ ပါတယ်။
+The prototype is rough but it shows the idea.	Prototype က ကြမ်းပေမဲ့ စိတ်ကူးကို ပြနိုင်တယ်။
+This proof of concept shows the plan can work.	ဒီ proof of concept က အစီအစဉ် အလုပ်ဖြစ်နိုင်ကြောင်း ပြတယ်။
+Offline mode is on the roadmap for next year.	Offline mode က နောက်နှစ်အတွက် roadmap ထဲမှာ ပါတယ်။
+At standup, everyone shares what they are working on.	Standup မှာ လူတိုင်း ကိုယ်လုပ်နေတဲ့ အလုပ်ကို ပြောပြကြတယ်။
+Each user story describes what a user needs.	User story တစ်ခုချင်းက သုံးစွဲသူ ဘာလိုအပ်လဲ ဆိုတာ ဖော်ပြတယ်။
+Scope creep made the project three months late.	လုပ်ငန်းဘောင် တိုးလာတာကြောင့် ပရောဂျက် သုံးလ နောက်ကျသွားတယ်။
+The missing design is a blocker for the team.	ဒီဇိုင်း မရသေးတာက အဖွဲ့အတွက် အတားအဆီး ဖြစ်နေတယ်။
+What's the ETA on the new release?	Release အသစ်ရဲ့ ETA က ဘယ်တော့လဲ။
+This app started as a weekend side project.	ဒီ app က weekend ဘေးပရောဂျက်အဖြစ် စခဲ့တာပါ။
+We built the first version at a hackathon.	ပထမ ဗားရှင်းကို hackathon မှာ တည်ဆောက်ခဲ့တယ်။
+She is a full-stack developer who works on both sides.	သူမက နှစ်ဖက်လုံး လုပ်တတ်တဲ့ full-stack developer ပါ။
+The frontend is built with React.	Frontend ကို React နဲ့ ရေးထားတယ်။
+The backend stores the user data.	Backend က သုံးစွဲသူ ဒေတာတွေကို သိမ်းထားတယ်။
+The weather app gets its data from a public API.	ရာသီဥတု app က public API တစ်ခုကနေ ဒေတာ ယူတယ်။
+This endpoint returns a list of users.	ဒီ endpoint က သုံးစွဲသူ စာရင်းကို ပြန်ပေးတယ်။
+The REST API returns data as JSON.	REST API က ဒေတာကို JSON အဖြစ် ပြန်ပေးတယ်။
+A webhook tells our server when a payment succeeds.	ငွေပေးချေမှု အောင်မြင်ရင် webhook က ကျွန်တော်တို့ server ကို အကြောင်းကြားတယ်။
+The server sends the data back as JSON.	Server က ဒေတာကို JSON အဖြစ် ပြန်ပို့တယ်။
+Run the migration to update the database.	ဒေတာဘေ့စ်ကို အပ်ဒိတ်လုပ်ဖို့ migration ကို run ပါ။
+Caching made the page load twice as fast.	Caching ကြောင့် စာမျက်နှာ နှစ်ဆ ပိုမြန်မြန် ပွင့်လာတယ်။
+The load balancer spreads traffic across servers.	Load balancer က traffic ကို server တွေကြား ခွဲဝေပေးတယ်။
+The serverless function runs only when someone calls it.	Serverless function က တစ်ယောက်ယောက် ခေါ်မှသာ run တယ်။
+Docker makes the app run the same everywhere.	Docker ကြောင့် app က ဘယ်နေရာမှာမဆို အတူတူ run တယ်။
+Kubernetes restarts the app if it crashes.	App ပျက်သွားရင် Kubernetes က ပြန်စပေးတယ်။
+The company split its app into microservices.	ကုမ္ပဏီက သူ့ app ကို microservices တွေအဖြစ် ခွဲလိုက်တယ်။
+Scalability matters when millions of people use the app.	သုံးစွဲသူ သန်းချီ သုံးလာရင် scalability က အရေးကြီးတယ်။
+The database is the bottleneck, not the code.	ပြဿနာက ကုဒ် မဟုတ်ဘူး၊ ဒေတာဘေ့စ်က ပိတ်ဆို့နေတာ။
+A small optimization cut the loading time in half.	ပြုပြင်မှု သေးသေးလေး တစ်ခုက loading time ကို တစ်ဝက် လျှော့ချပေးလိုက်တယ်။
+A memory leak made the app slower over time.	Memory leak ကြောင့် app က အချိန်ကြာလေ နှေးလာလေ ဖြစ်တယ်။
+The random crash was caused by a race condition.	ကျပန်း crash က race condition ကြောင့် ဖြစ်တာ။
+The crash came from a null pointer.	Crash က null pointer ကြောင့် ဖြစ်တာ။
+The loop skipped the last item because of an off-by-one error.	Off-by-one error ကြောင့် loop က နောက်ဆုံး item ကို ကျော်သွားတယ်။
+An infinite loop froze the whole app.	အဆုံးမဲ့ loop တစ်ခုကြောင့် app တစ်ခုလုံး ရပ်သွားတယ်။
+A missing bracket caused a syntax error.	ကွင်းစ တစ်ခု ကျန်ခဲ့လို့ syntax error ဖြစ်တာ။
+The runtime error only appears when the list is empty.	စာရင်း အလွတ်ဖြစ်တဲ့အခါမှပဲ runtime error ပေါ်လာတယ်။
+Good error handling shows users a helpful message.	Error handling ကောင်းရင် သုံးစွဲသူကို အသုံးဝင်တဲ့ message ပြပေးတယ်။
+A leap year is a corner case for date code.	ရက်ထပ်နှစ်ဆိုတာ ရက်စွဲကုဒ်အတွက် corner case တစ်ခုပါ။
+We tested the happy path but not the errors.	Happy path ကိုပဲ စမ်းခဲ့ပြီး error တွေကို မစမ်းခဲ့ဘူး။
+Turn on two-factor authentication to protect your account.	မင်းအကောင့်ကို ကာကွယ်ဖို့ နှစ်ဆင့် အတည်ပြုခြင်းကို ဖွင့်ထားပါ။
+Use 2FA for your email account.	အီးမေးလ် အကောင့်အတွက် 2FA ကို သုံးပါ။
+A password manager remembers all your passwords.	Password manager က မင်းရဲ့ စကားဝှက် အားလုံးကို မှတ်ထားပေးတယ်။
+Encryption keeps your messages private.	Encryption က မင်းရဲ့ မက်ဆေ့ချ်တွေကို လုံခြုံအောင် ထိန်းပေးတယ်။
+End-to-end encryption means only you and the receiver can read the message.	End-to-end encryption ဆိုတာ မင်းနဲ့ လက်ခံသူပဲ မက်ဆေ့ချ်ကို ဖတ်နိုင်တယ်လို့ ဆိုလိုတာ။
+Install the security patch right away.	Security patch ကို ချက်ချင်း ထည့်ပါ။
+The data breach exposed millions of emails.	ဒေတာ ပေါက်ကြားမှုကြောင့် အီးမေးလ် သန်းပေါင်းများစွာ ပေါက်ကြားသွားတယ်။
+That email asking for your password is phishing.	စကားဝှက် တောင်းတဲ့ အဲဒီ အီးမေးလ်က phishing ပဲ။
+My inbox is full of spam.	ကျွန်တော့် inbox က spam တွေနဲ့ ပြည့်နေတယ်။
+The game is in open beta, so anyone can try it.	ဂိမ်းက open beta မှာ ရှိနေလို့ ဘယ်သူမဆို စမ်းကစားလို့ရတယ်။
+Beta testers found many bugs before launch.	Beta tester တွေက launch မလုပ်ခင် bug တွေ အများကြီး ရှာတွေ့ခဲ့တယ်။
+Early access users get new features first.	Early access သုံးစွဲသူတွေက feature အသစ်တွေကို အရင်ဆုံး ရတယ်။
+The release candidate is almost ready.	Release candidate က အဆင်သင့် ဖြစ်ခါနီးပြီ။
+Install the nightly build to test the newest changes.	နောက်ဆုံး ပြောင်းလဲမှုတွေကို စမ်းဖို့ nightly build ကို ထည့်ပါ။
+The new user interface is cleaner and simpler.	User interface အသစ်က ပိုသန့်ရှင်းပြီး ပိုရိုးရှင်းတယ်။
+The UI looks great in dark mode.	Dark mode မှာ UI က အရမ်း လှတယ်။
+Good UX makes the app easy to use.	UX ကောင်းရင် app ကို သုံးရတာ လွယ်ကူတယ်။
+I always use dark mode at night.	ညဘက်ဆို dark mode ကို အမြဲ သုံးတယ်။
+Responsive design makes the site work on phones too.	Responsive design ကြောင့် ဝဘ်ဆိုက်က ဖုန်းမှာလည်း အဆင်ပြေတယ်။
+The designer wants the page to be pixel-perfect.	ဒီဇိုင်နာက စာမျက်နှာကို pixel တိုင်း အတိအကျ ဖြစ်စေချင်တယ်။
+The wireframe shows where each button will go.	Wireframe က ခလုတ်တစ်ခုချင်း ဘယ်နေရာမှာ ရှိမလဲ ပြတယ်။
+The mockup looks just like the final app.	Mockup က နောက်ဆုံး app နဲ့ အတူတူပဲ။
+The design system keeps every screen consistent.	Design system က စခရင်တိုင်းကို တစ်ပုံစံတည်း ဖြစ်အောင် ထိန်းပေးတယ်။
+Analytics show which page people visit most.	Analytics က လူတွေ ဘယ်စာမျက်နှာကို အများဆုံး ကြည့်လဲ ပြတယ်။
+If you find a bug, please open an issue.	Bug တွေ့ရင် issue တစ်ခု ဖွင့်ပေးပါ။
+New contributors should look for a good first issue.	ပါဝင်ကူညီသူ အသစ်တွေက good first issue တွေကို အရင် ရှာသင့်တယ်။
+Pair programming helped us solve the problem faster.	နှစ်ယောက်တွဲ ကုဒ်ရေးတာက ပြဿနာကို ပိုမြန်မြန် ဖြေရှင်းနိုင်စေတယ်။
+There is a code freeze before the big release.	Release ကြီး မတိုင်ခင် code freeze လုပ်ထားတယ်။
+On GitLab, a pull request is called a merge request.	GitLab မှာ pull request ကို merge request လို့ ခေါ်တယ်။
+A force push can delete other people's commits.	Force push လုပ်ရင် တခြားသူတွေရဲ့ commit တွေ ပျက်သွားနိုင်တယ်။
+Git says I'm in a detached HEAD state.	Git က ကျွန်တော် detached HEAD အခြေအနေမှာ ရှိနေတယ်လို့ ပြောတယ်။
+Add the build folder to the gitignore.	Build folder ကို gitignore ထဲ ထည့်ပါ။
+All our apps live in one monorepo.	ကျွန်တော်တို့ app အားလုံးက monorepo တစ်ခုတည်းထဲမှာ ရှိတယ်။
+The MIT license is a popular open-source license.	MIT license က လူသုံးများတဲ့ open-source license တစ်ခုပါ။
+The codebase has grown to a million lines.	ကုဒ်ဘေ့စ်က စာကြောင်း တစ်သန်းအထိ ကြီးလာပြီ။
+The source code is available on GitHub.	Source code ကို GitHub ပေါ်မှာ ရနိုင်တယ်။
+Check the docs before asking a question.	မမေးခင် docs ကို အရင် ဖတ်ကြည့်ပါ။
+I found the answer on Stack Overflow.	အဖြေကို Stack Overflow မှာ တွေ့ခဲ့တယ်။
+Don't just copy-paste code you don't understand.	နားမလည်တဲ့ ကုဒ်ကို ကူးယူ ကပ်ရုံ မလုပ်ပါနဲ့။
+You can do everything from the command line.	အားလုံးကို command line ကနေ လုပ်လို့ရတယ်။
+The tool has a simple CLI.	ဒီ tool မှာ ရိုးရှင်းတဲ့ CLI ပါတယ်။
+Learn the keyboard shortcuts to work faster.	ပိုမြန်မြန် အလုပ်လုပ်နိုင်ဖို့ keyboard shortcut တွေကို လေ့လာပါ။
+A cron job backs up the database every night.	Cron job တစ်ခုက ညတိုင်း ဒေတာဘေ့စ်ကို backup လုပ်ပေးတယ်။
+We use a self-hosted version of the tool.	ကျွန်တော်တို့ ကိုယ်ပိုင် server ပေါ်မှာ တင်ထားတဲ့ ဗားရှင်းကို သုံးတယ်။
+Most companies now pay for SaaS tools monthly.	အခုဆို ကုမ္ပဏီ အများစုက SaaS tool တွေအတွက် လစဉ် ပေးချေကြတယ်။
+He left his job to join a startup.	သူက အလုပ်ထွက်ပြီး startup တစ်ခုမှာ ဝင်လုပ်လိုက်တယ်။
+Our tech stack is Kotlin, Python and Postgres.	ကျွန်တော်တို့ tech stack က Kotlin, Python နဲ့ Postgres ပါ။
+Download the SDK to build Android apps.	Android app တွေ ရေးဖို့ SDK ကို ဒေါင်းလုဒ်ဆွဲပါ။
+I lowkey want to stay home tonight.	ဒီည အိမ်မှာပဲ နေချင်တာ တိတ်တိတ်လေးတော့ ရှိတယ်။
+I highkey love this song.	ဒီသီချင်းကို ပွင့်ပွင့်လင်းလင်းပဲ ပြောမယ်၊ အရမ်းကြိုက်တယ်။
+Don't gatekeep the name of that cafe, tell us.	အဲဒီ ကော်ဖီဆိုင် နာမည်ကို ချန်မထားနဲ့လေ၊ ပြောပြပါဦး။
+Hiding good tips from beginners is gatekeeping.	အစပြုသူတွေကို အကြံကောင်းတွေ မပြောဘဲ ဝှက်ထားတာ gatekeeping ပဲ။
+Let's do a quick vibe check before the meeting.	အစည်းအဝေး မစခင် အားလုံးရဲ့ စိတ်အခြေအနေ ခဏ စစ်ကြည့်ရအောင်။
+You've been online all day, go touch grass.	တစ်နေ့လုံး အွန်လိုင်းမှာပဲ ရှိနေတာ၊ အပြင်ထွက်ပြီး လေညင်းခံပါဦး။
+She walked in like the main character.	သူမက ဇာတ်လိုက်မင်းသမီးလို ဝင်လာတယ်။
+He has main character energy today.	ဒီနေ့ သူ့မှာ ဇာတ်လိုက် ဟန် အပြည့်ပဲ။
+That song is living in my head rent-free.	အဲဒီ သီချင်းက ခေါင်းထဲက မထွက်ဘဲ စွဲနေတယ်။
+He only made that video for clout.	သူက နာမည်ကြီးချင်လို့ပဲ အဲဒီ ဗီဒီယိုကို လုပ်တာ။
+She is a clout chaser who follows every trend.	သူမက trend တိုင်းကို လိုက်လုပ်တဲ့ နာမည်ကြီးချင်သူပါ။
+This cafe has a really nice vibe.	ဒီ ကော်ဖီဆိုင်က အငွေ့အသက် အရမ်းကောင်းတယ်။
+Good vibes only this weekend.	ဒီ weekend ကတော့ ပျော်စရာ ခံစားချက်တွေပဲ။
+We were just vibing to music all evening.	ညနေတစ်ခုလုံး သီချင်းနားထောင်ရင်း အေးအေးဆေးဆေး ခံစားနေခဲ့ကြတယ်။
+That outfit? It's giving movie star.	အဲဒီ ဝတ်စုံလား၊ ရုပ်ရှင်မင်းသမီးလိုပဲ။
+That link looks a little sus.	အဲဒီ လင့်ခ်က နည်းနည်း သံသယ ဖြစ်စရာ ကောင်းတယ်။
+This noodle soup is bussin.	ဒီ ခေါက်ဆွဲပြုတ်က အရမ်း စားကောင်းတယ်။
+The movie was kind of mid.	အဲဒီ ရုပ်ရှင်က သာမန်ပဲ။
+He has so much rizz.	သူ့မှာ ဆွဲဆောင်မှု အပြည့်ပဲ။
+She had a total glow up after high school.	အထက်တန်း ပြီးတော့ သူမ ရုပ်ပြောင်းပြီး လှလာတယ်။
+You own forty umbrellas? Weird flex but ok.	ထီး လေးဆယ် ရှိတယ်ဟုတ်လား၊ ကြွားတာ ထူးဆန်းပေမဲ့ ရပါတယ်။
+Stop throwing shade at your sister.	မင်း အစ်မကို ထိခိုက်အောင် ပြောတာ ရပ်လိုက်တော့။
+I stan this band so much.	ဒီ band ကို ငါ အရူးအမူး အားပေးတယ်။
+The singer has a huge fan base online.	အဲဒီ အဆိုတော်မှာ အွန်လိုင်း ပရိသတ် အများကြီး ရှိတယ်။
+The fandom made hundreds of fan videos.	ပရိသတ်တွေက fan video ရာနဲ့ချီ လုပ်ခဲ့ကြတယ်။
+Ghosting someone is not a kind way to end things.	ဘာမှမပြောဘဲ ပျောက်သွားတာက လမ်းခွဲဖို့ ယဉ်ကျေးတဲ့ နည်း မဟုတ်ဘူး။
+They are not dating, it's a situationship.	သူတို့ ချစ်သူတွေ မဟုတ်ဘူး၊ နာမည်မတပ်ရသေးတဲ့ ဆက်ဆံရေးပဲ။
+Being rude to waiters is a red flag.	စားပွဲထိုးတွေကို ရိုင်းတာက သတိထားစရာ လက္ခဏာပဲ။
+He listens when you talk, that's a green flag.	မင်းပြောတာကို သူ နားထောင်တယ်၊ ဒါ ကောင်းတဲ့ လက္ခဏာပဲ။
+The way he chews gives me the ick.	သူ ဝါးစားပုံကြောင့် ရုတ်တရက် စိတ်ကုန်သွားတယ်။
+She thinks the singer will reply, she's delulu.	အဆိုတော်က သူ့ကို စာပြန်မယ်လို့ ထင်နေတာ၊ အိပ်မက် မက်နေတာပဲ။
+That scene from the movie is iconic.	ရုပ်ရှင်ထဲက အဲဒီ ခန်းက လူတိုင်း မှတ်မိနေတဲ့ ခန်းပါ။
+She's the best singer in the group, periodt.	အဖွဲ့ထဲမှာ သူက အကောင်းဆုံး အဆိုတော်ပဲ၊ ဒါပဲ။
+You want pizza tonight? Say less.	ဒီည pizza စားမလားလား၊ ပြောစရာ မလိုတော့ဘူး။
+That joke was so funny, I'm dead.	အဲဒီ ဟာသက ရယ်ရလွန်းလို့ သေတော့မယ်။
+Eating cake for breakfast is a big mood.	မနက်စာ ကိတ်မုန့် စားတာလား၊ ငါလည်း အဲလိုပဲ။
+That meme about Monday is so relatable.	တနင်္လာနေ့အကြောင်း meme က တကယ့်ကို ကိုယ်ချင်းစာမိတယ်။
+Coffee in the rain just hits different.	မိုးရွာတုန်း ကော်ဖီသောက်ရတာ ခံစားရတာ တမျိုးပဲ။
+Her costume was perfect, she understood the assignment.	သူမ ဝတ်စုံက ပြီးပြည့်စုံတယ်၊ လုပ်ရမှာကို အပြည့် နားလည်တာပဲ။
+Not me forgetting my phone at home again.	ဖုန်းကို အိမ်မှာ ထပ်မေ့ခဲ့တာ ငါမဟုတ်ဘူးလို့ ပြောချင်ပေမဲ့ ငါပဲ။
+Look at this dog's face, I'm screaming.	ဒီခွေးရဲ့ မျက်နှာကို ကြည့်ပါဦး၊ ရယ်လို့ မဆုံးဘူး။
+On the beach with a book, living my best life.	ကမ်းခြေမှာ စာအုပ်တစ်အုပ်နဲ့၊ ဘဝကို အကောင်းဆုံး ခံစားနေတယ်။
+Taking a long bath is my self-care.	ရေကြာကြာ စိမ်တာက ကျွန်မ ကိုယ့်ကိုယ်ကို ဂရုစိုက်တဲ့ နည်းပဲ။
+Let's touch base tomorrow about the plan.	အစီအစဉ်အကြောင်း မနက်ဖြန် ပြန်ဆက်သွယ်ကြရအောင်။
+I went to the party because of FOMO.	လွတ်သွားမှာ စိုးလို့ ပါတီကို သွားခဲ့တာ။
+I stayed home with tea and enjoyed some JOMO.	လက်ဖက်ရည်နဲ့ အိမ်မှာပဲ နေပြီး မသွားရလို့ ပျော်တာကို ခံစားခဲ့တယ်။
+TBH, I didn't like the ending.	အမှန်အတိုင်း ပြောရရင် ဇာတ်သိမ်းကို မကြိုက်ဘူး။
+IMO, the first book was better.	ကျွန်တော့် အမြင်မှာ ပထမ စာအုပ်က ပိုကောင်းတယ်။
+That little cafe by the river, IYKYK.	မြစ်နားက ဆိုင်လေးလေ၊ သိတဲ့သူ သိပါတယ်။
+This exam is so hard, FR.	ဒီစာမေးပွဲ တကယ်ပဲ ခက်တယ်။
+NGL, I'm a bit nervous about tomorrow.	ညာမပြောဘူး၊ မနက်ဖြန်အတွက် နည်းနည်း စိတ်လှုပ်ရှားနေတယ်။
+Not gonna lie, that movie made me cry.	ညာမပြောပါဘူး၊ အဲဒီ ရုပ်ရှင်ကြောင့် ငိုမိတယ်။
+ICYMI, the event moved to Friday.	လွတ်သွားခဲ့ရင် ပြောပြမယ်၊ ပွဲကို သောကြာနေ့ ရွှေ့လိုက်ပြီ။
+TL;DR, the meeting is cancelled.	အတိုချုပ်ရရင် အစည်းအဝေး ဖျက်လိုက်ပြီ။
+We finally met IRL after years of chatting online.	အွန်လိုင်းမှာ နှစ်တွေကြာ chat ပြီးမှ လက်တွေ့မှာ နောက်ဆုံး တွေ့ခဲ့ကြတယ်။
+Send me a DM with the details.	အသေးစိတ်ကို DM နဲ့ ပို့ပေးပါ။
+She left me on read for two days.	သူမက ကျွန်တော့် စာကို ဖတ်ပြီး နှစ်ရက်လုံး ပြန်မဖြေဘူး။
+He's stuck in the friend zone.	သူက သူငယ်ချင်းဇုန်ထဲမှာ ပိတ်မိနေတယ်။
+She's been my BFF since first grade.	သူမက ပထမတန်းကတည်းက ကျွန်မရဲ့ အရင်းနှီးဆုံး သူငယ်ချင်းပါ။
+Thanks for the gift, bestie.	လက်ဆောင်အတွက် ကျေးဇူးပါ သူငယ်ချင်းရေ။
+The whole squad is coming to the beach.	အဖွဲ့ တစ်ဖွဲ့လုံး ကမ်းခြေကို လာမယ်။
+What's up, fam?	ဘာထူးလဲ ညီအစ်ကိုတို့။
+Thanks for the help, bro.	ကူညီတာ ကျေးဇူးပဲ bro။
+Sis, you look amazing today.	ညီမလေး၊ ဒီနေ့ အရမ်း လှနေတယ်။
+He's my homie from school.	သူက ကျောင်းကတည်းက ကျွန်တော့် အပေါင်းအသင်းပဲ။
+I prefer the OG version of the song.	သီချင်းရဲ့ မူရင်း ဗားရှင်းကို ပိုကြိုက်တယ်။
+My uncle is such a boomer about phones.	ကျွန်တော့် ဦးလေးက ဖုန်းကိစ္စမှာ အရမ်း ခေတ်နောက်ကျတယ်။
+He said video games are a waste of time. OK boomer.	ဗီဒီယိုဂိမ်းက အချိန်ဖြုန်းတာတဲ့၊ ဟုတ်ပါပြီ ဦးလေး။
+Gen Z grew up with smartphones.	Gen Z တွေက smartphone တွေနဲ့ ကြီးပြင်းလာကြတယ်။
+As a millennial, I still love email.	မီလင်နီယယ် တစ်ယောက်အနေနဲ့ အီးမေးလ်ကို အခုထိ ကြိုက်တုန်းပဲ။
+Gen Alpha kids learn tablets before books.	Gen Alpha ကလေးတွေက စာအုပ်ထက် tablet ကို အရင် တတ်ကြတယ်။
+The influencer posted a review of the phone.	အင်ဖလူအန်ဆာက ဖုန်းအကြောင်း review တင်လိုက်တယ်။
+She quit her job to become a content creator.	သူမက အလုပ်ထွက်ပြီး content creator လုပ်လိုက်တယ်။
+His dance video went viral overnight.	သူ့ အကဗီဒီယိုက တစ်ညတည်းနဲ့ viral ဖြစ်သွားတယ်။
+This song is trending everywhere.	ဒီသီချင်းက နေရာတိုင်းမှာ ခေတ်စားနေတယ်။
+My friend sent me a funny meme.	သူငယ်ချင်းက ရယ်စရာ meme တစ်ခု ပို့လာတယ်။
+His shocked face is very memeable.	သူ့ အံ့ဩနေတဲ့ မျက်နှာက meme လုပ်လို့ အရမ်း ကောင်းတယ်။
+Use the hashtag to join the challenge.	စိန်ခေါ်မှုမှာ ပါဝင်ဖို့ hashtag ကို သုံးပါ။
+She posted a photo dump from her trip.	ခရီးက ဓာတ်ပုံတွေကို အစုလိုက် တင်လိုက်တယ်။
+I stayed up late doomscrolling again.	ဖုန်းကို မရပ်မနား ပွတ်ကြည့်ရင်း ညနက်အောင် ထပ်နေမိပြန်ပြီ။
+Stop doomscrolling and go to sleep.	ဖုန်းပွတ်ကြည့်နေတာ ရပ်ပြီး အိပ်တော့။
+Watching short videos for hours is pure brain rot.	ဗီဒီယိုတိုတွေကို နာရီနဲ့ချီ ကြည့်တာ ဦးနှောက် ပုပ်ရုံပဲ။
+Only someone chronically online would know that meme.	အွန်လိုင်း စွဲနေတဲ့သူမှပဲ အဲဒီ meme ကို သိမှာ။
+He's terminally online and knows every trend.	သူက အွန်လိုင်းမှာပဲ အမြဲ ရှိနေလို့ trend တိုင်းကို သိတယ်။
+My screen time was nine hours yesterday.	မနေ့က စခရင် ကြည့်ချိန် ကိုးနာရီ ရှိတယ်။
+I'm doing a digital detox this weekend.	ဒီ weekend ဖုန်းနဲ့ အင်တာနက်ကို ခဏ ရှောင်ထားမယ်။
+People argue a lot about cancel culture.	Cancel culture အကြောင်း လူတွေ အများကြီး ငြင်းခုံကြတယ်။
+The singer got canceled for an old post.	ပို့စ်ဟောင်း တစ်ခုကြောင့် အဲဒီ အဆိုတော် ဝိုင်းပယ်ခံလိုက်ရတယ်။
+Hot take: pineapple on pizza is great.	အငြင်းပွားစရာ အမြင်ပြောမယ်၊ pizza ပေါ် နာနတ်သီး ထည့်တာ ကောင်းတယ်။
+Unpopular opinion, but I don't like summer.	လူအများ သဘောမတူနိုင်ပေမဲ့ နွေရာသီကို မကြိုက်ဘူး။
+Don't listen to the haters.	မနာလိုသူတွေ ပြောတာကို နားမထောင်ပါနဲ့။
+Some people didn't like it, but haters gonna hate.	တချို့ မကြိုက်ကြဘူး၊ ဒါပေမဲ့ မုန်းချင်တဲ့သူ မုန်းပါစေ။
+He's a keyboard warrior who argues with strangers online.	သူက အွန်လိုင်းမှာ သူစိမ်းတွေနဲ့ ငြင်းနေတဲ့ ကီးဘုတ် သူရဲကောင်းပဲ။
+Saying we'll win next year is pure copium.	နောက်နှစ် နိုင်မှာပါဆိုတာ ကိုယ့်ကိုယ်ကို နှစ်သိမ့်နေတာပဲ။
+You lost the game again? Skill issue.	ဂိမ်း ထပ်ရှုံးပြန်ပြီလား၊ ကျွမ်းကျင်မှု ပြဿနာပဲ။
+I was wrong, so I'll take the L.	ငါမှားတာပဲ၊ ရှုံးတာ လက်ခံပါတယ်။
+He said he was home, but he was caught in 4K at the mall.	အိမ်မှာ ရှိတယ်ဆိုပြီး mall မှာ ကွင်းကွင်းကွက်ကွက် မိသွားတယ်။
+He just follows the crowd like an NPC.	သူက ကိုယ်ပိုင်အတွေး မရှိဘဲ လူအုပ်နောက်ပဲ လိုက်တယ်။
+Buying snacks on the way was a fun side quest.	လမ်းမှာ မုန့်ဝင်ဝယ်တာက ပျော်စရာ ဘေးထွက်အလုပ်လေးပဲ။
+Baking bread at home is very cottagecore.	အိမ်မှာ ပေါင်မုန့် ဖုတ်တာက ကျေးလက် စတိုင် အပြည့်ပဲ။
+I'm choosing the soft life this year.	ဒီနှစ်တော့ အေးအေးဆေးဆေး ဘဝကို ရွေးမယ်။
+She wakes at five and runs, she's that girl.	မနက်ငါးနာရီ ထပြီး ပြေးတယ်၊ သူက စံပြ မိန်းကလေးပဲ။
+Don't gaslight me, I know what you said.	ငါ့ကို မလှည့်စားနဲ့၊ မင်းပြောခဲ့တာ ငါသိတယ်။
+Telling her she imagined it was gaslighting.	သူမ စိတ်ကူးယဉ်တာပါလို့ ပြောတာက စိတ်ပိုင်းဆိုင်ရာ လှည့်စားတာပဲ။
+Too many gifts too soon can be love bombing.	စောစောစီးစီး လက်ဆောင်တွေ အရမ်းများရင် အချစ်ဗုံးကြဲတာ ဖြစ်နိုင်တယ်။
+Sorry to trauma dump on you during lunch.	နေ့လယ်စာ စားရင်း စိတ်ဒဏ်ရာတွေ ပုံချမိလို့ ဆောရီးနော်။
+I tend to overshare when I'm nervous.	စိတ်လှုပ်ရှားနေရင် လိုတာထက် ပိုပြောမိတတ်တယ်။
+You told me about your surgery in detail? TMI.	ခွဲစိတ်တာကို အသေးစိတ် ပြောပြတာလား၊ သိစရာ မလိုလောက်အောင် များတယ်။
+Your hair looks snatched today.	ဒီနေ့ မင်းဆံပင် အရမ်း ကြည့်ကောင်းတယ်။
+Her eyebrows are on fleek.	သူမရဲ့ မျက်ခုံးတွေက ပြီးပြည့်စုံ လှပနေတယ်။
+The party last night was lit.	မနေ့ညက ပါတီက အရမ်း ပျော်စရာ ကောင်းတယ်။
+Everyone got turnt at the festival.	ပွဲတော်မှာ လူတိုင်း အရမ်း ပျော်ပြီး ရူးသွပ်နေကြတယ်။
+Don't be a vibe killer, just enjoy it.	ပျော်စရာ ဖျက်သူ မလုပ်နဲ့၊ ခံစားလိုက်စမ်းပါ။
+The rain was a real buzzkill.	မိုးရွာတာက တကယ့် စိတ်ပျက်စရာပဲ။
+Five exams in one week, I'm dead inside.	တစ်ပတ်ထဲ စာမေးပွဲ ငါးခု၊ စိတ်ထဲ သေနေပြီ။
+After months alone, he felt touch-starved.	လအတော်ကြာ တစ်ယောက်တည်း နေပြီးနောက် သူ ထိတွေ့မှု ငတ်မွတ်နေတယ်။
+We missed the train, but it is what it is.	ရထား လွတ်သွားပြီ၊ ဒါပေမဲ့ ဖြစ်ပြီးတာ ဖြစ်ပါစေတော့။
+I didn't eat your cake, on god.	မင်းကိတ်ကို ငါ မစားဘူး၊ ကျိန်ပြောတယ်။
+He yeeted the ball over the fence.	သူ ဘောလုံးကို ခြံစည်းရိုးကျော်အောင် အားကုန် ပစ်လိုက်တယ်။
+Yikes, did you see that crash?	အမလေး၊ အဲဒီ ကားတိုက်မှုကို မြင်လိုက်လား။
+Sheesh, those shoes are expensive.	ဟာကွာ၊ အဲဒီ ဖိနပ်တွေက ဈေးကြီးလိုက်တာ။
+Bruh, why did you eat my fries?	ဟာ ကိုယ့်လူ၊ ငါ့အာလူးချောင်းကြော် ဘာလို့ စားလိုက်တာလဲ။
+Ayo, what did you just say?	ဟေ့၊ မင်း အခု ဘာပြောလိုက်တာလဲ။
+This song is a bop.	ဒီသီချင်းက တကယ် နားထောင်လို့ ကောင်းတယ်။
+I did a three-season binge last night.	မနေ့ညက season သုံးခုစာ ဆက်တိုက် ကြည့်ခဲ့တယ်။
+No spoilers, I haven't seen the finale.	ဇာတ်လမ်း ကြိုမပြောပါနဲ့၊ နောက်ဆုံးပိုင်းကို မကြည့်ရသေးဘူး။
+Spoiler alert, the hero survives.	ဇာတ်လမ်း ပေါက်ကြားမယ် သတိ၊ ဇာတ်လိုက် အသက်ရှင်တယ်။
+She writes fanfic about her favorite show.	သူမက သူကြိုက်တဲ့ ဇာတ်ကားအကြောင်း fanfic ရေးတယ်။
+Those two characters are my OTP.	အဲဒီ ဇာတ်ကောင် နှစ်ယောက်က ငါ့ အကြိုက်ဆုံး ဇာတ်တွဲပဲ။
+My headcanon is that the villain had a sad childhood.	ငါ့ယူဆချက်ကတော့ လူဆိုးက ငယ်ငယ်တုန်းက ဘဝ ဆိုးခဲ့တယ်ဆိုတာပဲ။
+Plot twist, the teacher was the thief.	ဇာတ်လမ်း အလှည့်အပြောင်းက ဆရာကိုယ်တိုင်က သူခိုး ဖြစ်နေတာ။
+The hero survives everything thanks to plot armor.	ဇာတ်လိုက်မို့ ဘာဖြစ်ဖြစ် မသေဘူး။
+The episode ended on a cliffhanger.	အပိုင်းက ရင်ခုန်စရာ နေရာမှာ ဖြတ်ပြီး ဆုံးသွားတယ်။
+I play a cozy game about farming to relax.	စိတ်အပန်းပြေဖို့ စိုက်ပျိုးရေး ဂိမ်းလေး ကစားတယ်။
+He is a serious gamer.	သူက ဂိမ်းကို တကယ် အတည် ဆော့တဲ့သူပါ။
+I'm a total noob at this game.	ဒီဂိမ်းမှာ ငါက အစိမ်းသက်သက်ပဲ။
+GG, that was a great match.	GG၊ တကယ် ကောင်းတဲ့ ပွဲပဲ။
+Brb, going AFK for five minutes.	ခဏနော်၊ ငါးမိနစ်လောက် AFK ဖြစ်မယ်။
+BRB, my food is ready.	ခဏနေ ပြန်လာမယ်၊ ထမင်း အဆင်သင့် ဖြစ်ပြီ။
+They nerfed my favorite character in the update.	အပ်ဒိတ်မှာ ငါကြိုက်တဲ့ ဇာတ်ကောင်ကို အစွမ်း လျှော့ချလိုက်တယ်။
+The update buffed the weakest weapon.	အပ်ဒိတ်က အားအနည်းဆုံး လက်နက်ကို အစွမ်း မြှင့်ပေးလိုက်တယ်။
+That new character is so OP.	အဲဒီ ဇာတ်ကောင်အသစ်က အစွမ်းလွန်လွန်းတယ်။
+Back to the grind on Monday.	တနင်္လာနေ့ဆို အလုပ်ပြန်ရုန်းရပြီ။
+Hustle culture tells you to work all the time.	Hustle culture က အချိန်တိုင်း အလုပ်လုပ်ခိုင်းတယ်။
+Quiet quitting means doing only what your job requires.	Quiet quitting ဆိုတာ အလုပ်မှာ တာဝန်ရှိသလောက်ပဲ လုပ်တာကို ဆိုလိုတယ်။
+After months of overtime, he had burnout.	လပေါင်းများစွာ အချိန်ပို ဆင်းပြီးနောက် သူ စိတ်ရော ကိုယ်ပါ နွမ်းနယ်သွားတယ်။
+This job has good work-life balance.	ဒီအလုပ်မှာ အလုပ်နဲ့ ဘဝ ဟန်ချက်ညီတယ်။
+I'm WFH today because of the rain.	မိုးရွာလို့ ဒီနေ့ အိမ်ကနေ အလုပ်လုပ်တယ်။
+Paying bills and cooking dinner, adulting is hard.	ဘေလ်ဆောင်၊ ညစာချက်၊ လူကြီးဖြစ်ရတာ ခက်တယ်။
+That gym selfie is a thirst trap.	အဲဒီ ဂျင်မ် selfie က အာရုံဖမ်းဖို့ တင်တာပဲ။
+Catfishing means pretending to be someone else online.	Catfishing ဆိုတာ အွန်လိုင်းမှာ တခြားလူ ဟန်ဆောင်ပြီး လှည့်စားတာ ဖြစ်တယ်။
+She posts silly photos on her finsta.	သူမက ရယ်စရာ ဓာတ်ပုံတွေကို သီးသန့် အကောင့်မှာ တင်တယ်။
+Her photo with a mystery hand was a soft launch.	မျက်နှာမပါ လက်တစ်ဖက်ပဲ ပါတဲ့ ဓာတ်ပုံက ရိပ်မိရုံ ထုတ်ပြတာပဲ။
+They did a hard launch of their relationship online.	သူတို့ ချစ်သူဖြစ်ကြောင်း အွန်လိုင်းမှာ တရားဝင် ကြေညာလိုက်ကြပြီ။
+POV: you just woke up late for school.	ရှုထောင့်၊ ကျောင်းနောက်ကျမှ နိုးလာတဲ့ မင်း။
+Storytime: how I got lost in Bangkok.	ဇာတ်လမ်း ပြောပြချိန်၊ ဘန်ကောက်မှာ လမ်းပျောက်ခဲ့ပုံ။

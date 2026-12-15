@@ -38,7 +38,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -54,8 +53,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -66,8 +67,10 @@ import com.mmeng.slangdictionary.domain.FeaturedWord
 import com.mmeng.slangdictionary.domain.model.DictionaryEntry
 import com.mmeng.slangdictionary.domain.search.MatchLevel
 import com.mmeng.slangdictionary.domain.search.MatchSource
+import com.mmeng.slangdictionary.ui.components.GlassButton
 import com.mmeng.slangdictionary.ui.components.GlassChip
 import com.mmeng.slangdictionary.ui.components.GlassSearchBar
+import com.mmeng.slangdictionary.ui.components.HairlineWidth
 import com.mmeng.slangdictionary.ui.components.Pill
 import com.mmeng.slangdictionary.ui.components.RadialMenu
 import com.mmeng.slangdictionary.ui.components.RadialMenuItem
@@ -77,11 +80,13 @@ import com.mmeng.slangdictionary.ui.components.fadingEdges
 import com.mmeng.slangdictionary.ui.components.glassBackdrop
 import com.mmeng.slangdictionary.ui.components.glassCard
 import com.mmeng.slangdictionary.ui.components.glassCardButton
+import com.mmeng.slangdictionary.ui.components.hairline
 import com.mmeng.slangdictionary.ui.components.rememberGlassBackdrop
 import com.mmeng.slangdictionary.ui.theme.BurmeseBodyStyle
 import com.mmeng.slangdictionary.ui.theme.BurmeseTitleStyle
 import com.mmeng.slangdictionary.ui.theme.ThemeMode
 import com.mmeng.slangdictionary.ui.theme.accentText
+import com.mmeng.slangdictionary.ui.theme.isDark
 import kotlinx.coroutines.delay
 
 private val TopGap = 10.dp
@@ -122,6 +127,9 @@ fun HomeSearchScreen(
 ) {
     var menuExpanded by rememberSaveable { mutableStateOf(false) }
     var openSheet by rememberSaveable { mutableStateOf<HomeSheet?>(null) }
+    // Where the open card grows from: the tapped menu button. Not saved, so after the screen is recreated
+    // an open card simply grows from its own center.
+    var sheetOrigin by remember { mutableStateOf(Offset.Unspecified) }
     val backdrop = rememberGlassBackdrop()
     val focusManager = LocalFocusManager.current
     val isTyping = WindowInsets.isImeVisible
@@ -152,179 +160,186 @@ fun HomeSearchScreen(
         onPartOfSpeechSelected("All")
     }
 
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val barTop = statusBar + TopGap
-        val idleBarTop = maxOf(barTop, maxHeight * IDLE_BAR_POSITION)
-
-        // Everything the glass floats above.
-        Box(
-            Modifier
-                .fillMaxSize()
-                .glassBackdrop(backdrop)
-                .ambientBackground {
-                    // The glow stays behind the search bar as it moves.
-                    GLOW_IDLE + (GLOW_RESULTS - GLOW_IDLE) * resultsProgress
-                }
+    Box(Modifier.fillMaxSize()) {
+        BoxWithConstraints(
+            // An open card keeps screen readers to itself, as the sheet's own window used to.
+            Modifier.fillMaxSize().then(if (openSheet != null) Modifier.clearAndSetSemantics { } else Modifier)
         ) {
-            if (!isIdle) LazyColumn(
-                state = listState,
-                modifier = Modifier
+            val barTop = statusBar + TopGap
+            val idleBarTop = maxOf(barTop, maxHeight * IDLE_BAR_POSITION)
+
+            // Everything the glass floats above.
+            Box(
+                Modifier
                     .fillMaxSize()
-                    .imePadding()
-                    .graphicsLayer { alpha = resultsProgress }
-                    .fadingEdges(top = barTop + SearchBarHeight, bottom = navigationBar + 24.dp),
-                contentPadding = PaddingValues(
-                    start = 16.dp,
-                    end = 16.dp,
-                    top = barTop + SearchBarHeight + 18.dp,
-                    bottom = navigationBar + 96.dp
-                ),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                    .glassBackdrop(backdrop)
+                    .ambientBackground {
+                        // The glow stays behind the search bar as it moves.
+                        GLOW_IDLE + (GLOW_RESULTS - GLOW_IDLE) * resultsProgress
+                    }
             ) {
-                if (state.selectedPartOfSpeech != "All") {
-                    item(key = "filter") {
-                        ActiveFilterChip(state, onClear = { onPartOfSpeechSelected("All") })
+                if (!isIdle) LazyColumn(
+                    state = listState,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .imePadding()
+                        .graphicsLayer { alpha = resultsProgress }
+                        .fadingEdges(top = barTop + SearchBarHeight, bottom = navigationBar + 24.dp),
+                    contentPadding = PaddingValues(
+                        start = 14.dp,
+                        end = 14.dp,
+                        top = barTop + SearchBarHeight + 14.dp,
+                        bottom = navigationBar + 96.dp
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (state.selectedPartOfSpeech != "All") {
+                        item(key = "filter") {
+                            ActiveFilterChip(state, onClear = { onPartOfSpeechSelected("All") })
+                        }
                     }
-                }
-                state.convertedQuery?.let { converted ->
-                    item(key = "zawgyi") {
-                        Text(
-                            text = "Zawgyi detected · Searching for $converted",
-                            style = BurmeseBodyStyle,
-                            color = colors.onSurfaceVariant
-                        )
-                    }
-                }
-                if (showMissing) {
-                    item(key = "missing") {
-                        MissingWordCard(
-                            word = state.searchedWord,
-                            isSaved = state.isSearchedWordSaved,
-                            // Words already at the top of the results are not listed twice.
-                            similar = state.similarSuggestions - state.entries.take(5).toSet(),
-                            hasRelated = state.entries.isNotEmpty(),
-                            onSavedChange = { onMissingWordSaved(state.searchedWord, it) },
-                            onWordClick = onSuggestionClick
-                        )
-                    }
-                    if (state.entries.isNotEmpty()) {
-                        item(key = "related") {
+                    state.convertedQuery?.let { converted ->
+                        item(key = "zawgyi") {
                             Text(
-                                text = "Related words",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = colors.onSurfaceVariant,
-                                modifier = Modifier.padding(start = 4.dp, top = 6.dp)
+                                text = "Zawgyi detected · Searching for $converted",
+                                style = BurmeseBodyStyle,
+                                color = colors.onSurfaceVariant
                             )
                         }
                     }
-                } else if (isTyping && query.isNotBlank() && state.liveSuggestions.isNotEmpty()) {
-                    item(key = "suggestions") { LiveSuggestions(state, onSuggestionClick) }
-                }
-                if (state.entries.isEmpty() && state.matchesInAllCount > 0) {
-                    item(key = "filtered-out") {
-                        FilteredOutCard(state, onShowAll = { onPartOfSpeechSelected("All") })
-                    }
-                }
-                // Until the first search answers, the entries are still the whole dictionary.
-                val results = if (query.isNotBlank() && state.resultsQuery.isBlank()) emptyList() else state.entries
-                items(results, key = { it.id }, contentType = { "result" }) { entry ->
-                    ResultCard(
-                        entry = entry,
-                        source = state.matchSources[entry.id],
-                        isSaved = entry.id in state.savedEntryIds,
-                        onClick = { onResultClick(entry) }
-                    )
-                }
-                // "pass" finds "Pass away", which may not be the word that was wanted.
-                if (query.isNotBlank() && state.matchLevel == MatchLevel.FOUND) {
-                    item(key = "save-anyway") {
-                        TextButton(
-                            onClick = { onMissingWordSaved(state.searchedWord, !state.isSearchedWordSaved) },
-                            colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText)
-                        ) {
-                            Text(
-                                if (state.isSearchedWordSaved) "Saved as missing · Undo"
-                                else "Not what you wanted? Save \"${state.searchedWord}\" as missing"
+                    if (showMissing) {
+                        item(key = "missing") {
+                            MissingWordCard(
+                                word = state.searchedWord,
+                                isSaved = state.isSearchedWordSaved,
+                                // Words already at the top of the results are not listed twice.
+                                similar = state.similarSuggestions - state.entries.take(5).toSet(),
+                                hasRelated = state.entries.isNotEmpty(),
+                                onSavedChange = { onMissingWordSaved(state.searchedWord, it) },
+                                onWordClick = onSuggestionClick
                             )
+                        }
+                        if (state.entries.isNotEmpty()) {
+                            item(key = "related") {
+                                Text(
+                                    text = "Related words",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = colors.onSurfaceVariant,
+                                    modifier = Modifier.padding(start = 4.dp, top = 6.dp)
+                                )
+                            }
+                        }
+                    } else if (isTyping && query.isNotBlank() && state.liveSuggestions.isNotEmpty()) {
+                        item(key = "suggestions") { LiveSuggestions(state, onSuggestionClick) }
+                    }
+                    if (state.entries.isEmpty() && state.matchesInAllCount > 0) {
+                        item(key = "filtered-out") {
+                            FilteredOutCard(state, onShowAll = { onPartOfSpeechSelected("All") })
+                        }
+                    }
+                    // Until the first search answers, the entries are still the whole dictionary.
+                    val results = if (query.isNotBlank() && state.resultsQuery.isBlank()) emptyList() else state.entries
+                    items(results, key = { it.id }, contentType = { "result" }) { entry ->
+                        ResultCard(
+                            entry = entry,
+                            source = state.matchSources[entry.id],
+                            isSaved = entry.id in state.savedEntryIds,
+                            onClick = { onResultClick(entry) }
+                        )
+                    }
+                    // "pass" finds "Pass away", which may not be the word that was wanted.
+                    if (query.isNotBlank() && state.matchLevel == MatchLevel.FOUND) {
+                        item(key = "save-anyway") {
+                            TextButton(
+                                onClick = { onMissingWordSaved(state.searchedWord, !state.isSearchedWordSaved) },
+                                colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText)
+                            ) {
+                                Text(
+                                    if (state.isSearchedWordSaved) "Saved as missing · Undo"
+                                    else "Not what you wanted? Save \"${state.searchedWord}\" as missing"
+                                )
+                            }
                         }
                     }
                 }
             }
-        }
 
-        AnimatedVisibility(
-            visible = isIdle && featuredWords.isNotEmpty(),
-            enter = fadeIn(tween(260)),
-            exit = fadeOut(tween(90))
-        ) {
-            if (featuredWords.isNotEmpty()) {
-                FeaturedWords(
-                    words = featuredWords,
-                    index = featuredIndex,
-                    onIndexChange = onFeaturedIndexChange,
-                    isCycling = isIdle && !menuExpanded && openSheet == null,
-                    onClick = { onEntryClick(it.entry) },
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = idleBarTop + SearchBarHeight + FeaturedGap)
+            AnimatedVisibility(
+                visible = isIdle && featuredWords.isNotEmpty(),
+                enter = fadeIn(tween(260)),
+                exit = fadeOut(tween(90))
+            ) {
+                if (featuredWords.isNotEmpty()) {
+                    FeaturedWords(
+                        words = featuredWords,
+                        index = featuredIndex,
+                        onIndexChange = onFeaturedIndexChange,
+                        isCycling = isIdle && !menuExpanded && openSheet == null,
+                        onClick = { onEntryClick(it.entry) },
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = idleBarTop + SearchBarHeight + FeaturedGap)
+                    )
+                }
+            }
+
+            GlassSearchBar(
+                query = query,
+                onQueryChange = onQueryChange,
+                onSearch = {
+                    focusManager.clearFocus()
+                    onSearchSubmit()
+                },
+                backdrop = backdrop,
+                modifier = Modifier
+                    .offset { IntOffset(0, lerp(idleBarTop, barTop, resultsProgress).roundToPx()) }
+                    .padding(horizontal = 14.dp),
+                // Results scroll right up to the bar, so there the glow stays close to it.
+                bloom = { (1f - resultsProgress).coerceIn(0f, 1f) }
+            )
+
+            if (!isTyping) {
+                fun open(sheet: HomeSheet): (Offset) -> Unit = { origin ->
+                    menuExpanded = false
+                    focusManager.clearFocus()
+                    sheetOrigin = origin
+                    openSheet = sheet
+                }
+                RadialMenu(
+                    items = listOf(
+                        RadialMenuItem("Saved", Icons.Default.Bookmark, onClick = open(HomeSheet.SAVED)),
+                        RadialMenuItem(
+                            label = "Filter",
+                            icon = Icons.Default.FilterList,
+                            isActive = state.selectedPartOfSpeech != "All",
+                            onClick = open(HomeSheet.FILTER)
+                        ),
+                        RadialMenuItem("Recent", Icons.Default.History, onClick = open(HomeSheet.RECENT)),
+                        RadialMenuItem("Settings", Icons.Default.Settings, onClick = open(HomeSheet.SETTINGS))
+                    ),
+                    expanded = menuExpanded,
+                    onExpandedChange = { menuExpanded = it },
+                    backdrop = backdrop
                 )
             }
         }
 
-        GlassSearchBar(
-            query = query,
-            onQueryChange = onQueryChange,
-            onSearch = {
-                focusManager.clearFocus()
-                onSearchSubmit()
-            },
-            backdrop = backdrop,
-            modifier = Modifier
-                .offset { IntOffset(0, lerp(idleBarTop, barTop, resultsProgress).roundToPx()) }
-                .padding(horizontal = 16.dp),
-            // Results scroll right up to the bar, so there the glow stays close to it.
-            bloom = { (1f - resultsProgress).coerceIn(0f, 1f) }
-        )
-
-        if (!isTyping) {
-            fun open(sheet: HomeSheet): () -> Unit = {
-                menuExpanded = false
-                focusManager.clearFocus()
-                openSheet = sheet
-            }
-            RadialMenu(
-                items = listOf(
-                    RadialMenuItem("Saved", Icons.Default.Bookmark, onClick = open(HomeSheet.SAVED)),
-                    RadialMenuItem(
-                        label = "Filter",
-                        icon = Icons.Default.FilterList,
-                        isActive = state.selectedPartOfSpeech != "All",
-                        onClick = open(HomeSheet.FILTER)
-                    ),
-                    RadialMenuItem("Recent", Icons.Default.History, onClick = open(HomeSheet.RECENT)),
-                    RadialMenuItem("Settings", Icons.Default.Settings, onClick = open(HomeSheet.SETTINGS))
-                ),
-                expanded = menuExpanded,
-                onExpandedChange = { menuExpanded = it },
-                backdrop = backdrop
+        openSheet?.let { sheet ->
+            HomeSheetContent(
+                sheet = sheet,
+                origin = sheetOrigin,
+                state = state,
+                themeMode = themeMode,
+                onThemeModeChange = onThemeModeChange,
+                onToggleSpeechRate = onToggleSpeechRate,
+                onEntryClick = onEntryClick,
+                onRecentSearchClick = onRecentSearchClick,
+                recentSearchEraser = recentSearchEraser,
+                bookmarkEraser = bookmarkEraser,
+                missingWordEraser = missingWordEraser,
+                onMissingWordRemoved = { onMissingWordSaved(it, false) },
+                onPartOfSpeechSelected = onPartOfSpeechSelected,
+                onDismiss = { openSheet = null }
             )
         }
-    }
-
-    openSheet?.let { sheet ->
-        HomeSheetContent(
-            sheet = sheet,
-            state = state,
-            themeMode = themeMode,
-            onThemeModeChange = onThemeModeChange,
-            onToggleSpeechRate = onToggleSpeechRate,
-            onEntryClick = onEntryClick,
-            onRecentSearchClick = onRecentSearchClick,
-            recentSearchEraser = recentSearchEraser,
-            bookmarkEraser = bookmarkEraser,
-            missingWordEraser = missingWordEraser,
-            onMissingWordRemoved = { onMissingWordSaved(it, false) },
-            onPartOfSpeechSelected = onPartOfSpeechSelected,
-            onDismiss = { openSheet = null }
-        )
     }
 }
 
@@ -351,13 +366,13 @@ private fun LiveSuggestions(state: DictionaryUiState, onSuggestionClick: (Dictio
     Column(Modifier.fillMaxWidth().glassCard()) {
         state.liveSuggestions.forEachIndexed { index, suggestion ->
             if (index > 0) {
-                HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = colors.onSurface.copy(alpha = 0.07f))
+                HorizontalDivider(Modifier.padding(horizontal = 14.dp), HairlineWidth, hairline(colors.isDark))
             }
             Column(
                 Modifier
                     .fillMaxWidth()
                     .clickable { onSuggestionClick(suggestion) }
-                    .padding(horizontal = 16.dp, vertical = 9.dp)
+                    .padding(horizontal = 14.dp, vertical = 7.dp)
             ) {
                 // The Burmese moves to a second line when the English is long.
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -389,7 +404,7 @@ private fun ResultCard(entry: DictionaryEntry, source: MatchSource?, isSaved: Bo
         modifier = Modifier
             .fillMaxWidth()
             .glassCardButton(onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 13.dp),
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.Top
     ) {
         Column(Modifier.weight(1f)) {
@@ -401,14 +416,14 @@ private fun ResultCard(entry: DictionaryEntry, source: MatchSource?, isSaved: Bo
             )
             if (entry.localSlang.isNotEmpty()) {
                 FlowRow(
-                    modifier = Modifier.padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    modifier = Modifier.padding(top = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     entry.localSlang.forEach { Pill(it.term) }
                 }
             }
-            source?.let { MatchReason(it, Modifier.padding(top = 6.dp)) }
+            source?.let { MatchReason(it, Modifier.padding(top = 4.dp)) }
         }
         if (isSaved) {
             Icon(
@@ -455,14 +470,14 @@ private fun MatchReason(source: MatchSource, modifier: Modifier = Modifier) {
 @Composable
 private fun FilteredOutCard(state: DictionaryUiState, onShowAll: () -> Unit) {
     Column(
-        modifier = Modifier.fillMaxWidth().glassCard().padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        modifier = Modifier.fillMaxWidth().glassCard().padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
             text = "The ${state.selectedPartOfSpeech} filter is hiding ${state.matchesInAllCount} result(s).",
             style = MaterialTheme.typography.bodyMedium
         )
-        Button(onClick = onShowAll) { Text("Show all word types") }
+        GlassButton(text = "Show all word types", onClick = onShowAll, accented = true)
     }
 }
 
@@ -472,8 +487,8 @@ internal fun WordRow(entry: DictionaryEntry, onClick: () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
-            .glassCardButton(RoundedCornerShape(14.dp), onClick)
-            .padding(horizontal = 16.dp, vertical = 9.dp)
+            .glassCardButton(RoundedCornerShape(12.dp), onClick)
+            .padding(horizontal = 14.dp, vertical = 7.dp)
     ) {
         Text(
             text = entry.englishWord,

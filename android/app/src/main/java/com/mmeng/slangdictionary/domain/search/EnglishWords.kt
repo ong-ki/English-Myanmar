@@ -100,5 +100,24 @@ internal object EnglishWords {
 
     fun synonymsOf(word: String): Set<String> = baseForms(word).mapNotNull { SYNONYMS[it] }.toSet()
 
+    /** The word an irregular form belongs to: ate -> eat, has -> have. Null for any other word. */
+    fun irregularBaseOf(word: String): String? = IRREGULAR[word]
+
+    /** Forms that point at [base], including the irregular ones. Used to find a word's other tenses. */
+    fun formsOf(base: String): Set<String> = buildSet {
+        FORMS_OF[base]?.let(::addAll)
+        if (base.length > 2) {
+            add(if (base.endsWith('e')) base + "d" else base + "ed")
+            add(base + "ing")
+            add(base + "s")
+        }
+    }
+
+    private val FORMS_OF: Map<String, Set<String>> by lazy {
+        buildMap<String, MutableSet<String>> {
+            for ((form, base) in IRREGULAR) getOrPut(base) { mutableSetOf() }.add(form)
+        }.mapValues { (_, forms) -> forms.toSet() }
+    }
+
     private val NOT_INFLECTED = setOf("rose", "news", "this", "his", "always", "perhaps", "during", "evening", "morning", "something", "nothing", "anything", "everything")
 }

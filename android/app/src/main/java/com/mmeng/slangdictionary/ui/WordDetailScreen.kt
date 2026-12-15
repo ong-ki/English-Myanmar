@@ -26,12 +26,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -53,16 +53,19 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mmeng.slangdictionary.audio.AudioClipKind
 import com.mmeng.slangdictionary.audio.AudioPlaybackState
 import com.mmeng.slangdictionary.domain.model.DictionaryEntry
 import com.mmeng.slangdictionary.domain.search.ExtendedWords
+import com.mmeng.slangdictionary.domain.search.RelatedGroup
 import com.mmeng.slangdictionary.ui.components.AudioButton
 import com.mmeng.slangdictionary.ui.components.AudioGlyph
 import com.mmeng.slangdictionary.ui.components.GlassBackdrop
 import com.mmeng.slangdictionary.ui.components.GlassChip
+import com.mmeng.slangdictionary.ui.components.GlassButton
 import com.mmeng.slangdictionary.ui.components.GlassIconButton
 import com.mmeng.slangdictionary.ui.components.Pill
 import com.mmeng.slangdictionary.ui.components.ambientBackground
@@ -86,6 +89,8 @@ fun WordDetailScreen(
     isSlowSpeech: Boolean,
     isOffline: Boolean,
     audioState: AudioPlaybackState,
+    related: List<RelatedGroup> = emptyList(),
+    onRelatedClick: (DictionaryEntry) -> Unit = {},
     onToggleBookmark: () -> Unit,
     onToggleSpeechRate: () -> Unit,
     onPlayAudio: (key: String, text: String, kind: AudioClipKind, audioAsset: String?, audioUrl: String?) -> Unit
@@ -128,9 +133,9 @@ fun WordDetailScreen(
                     .fillMaxSize()
                     .fadingEdges(top = statusBar + 20.dp, bottom = navigationBar + 24.dp),
                 contentPadding = PaddingValues(
-                    start = 16.dp, end = 16.dp, top = statusBar + 24.dp, bottom = navigationBar + 40.dp
+                    start = 14.dp, end = 14.dp, top = statusBar + 20.dp, bottom = navigationBar + 36.dp
                 ),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 item {
                     Header(
@@ -241,13 +246,23 @@ fun WordDetailScreen(
                         AudioStatus(sentenceKey, audioState)
                     }
                 }
+
+                if (related.isNotEmpty()) item { SectionLabel("Related") }
+                items(related, key = { "related-${it.time}" }) { group ->
+                    GlassSection {
+                        Pill(group.time.title)
+                        group.entries.forEach { relatedEntry ->
+                            RelatedRow(relatedEntry, onClick = { onRelatedClick(relatedEntry) })
+                        }
+                    }
+                }
             }
         }
 
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 16.dp, top = statusBar + 10.dp),
+                .padding(start = 14.dp, end = 14.dp, top = statusBar + 10.dp),
             horizontalArrangement = Arrangement.End
         ) {
             FloatingGlassButton(
@@ -274,14 +289,14 @@ private fun FloatingGlassButton(
     val interactions = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
-            .size(48.dp)
+            .size(44.dp)
             .sinkOnPress(interactions, 0.9f)
-            .liquidGlass(backdrop, CircleShape, tintAlpha = 0.46f, elevation = 14.dp)
+            .liquidGlass(backdrop, CircleShape, tintAlpha = 0.36f, elevation = 10.dp)
             .clickable(interactions, ripple(), role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(21.dp))
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -305,7 +320,7 @@ private fun Header(
             text = entry.englishWord,
             style = BurmeseDisplayStyle.copy(fontSize = 32.sp, lineHeight = 42.sp),
             color = colors.onBackground,
-            modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
+            modifier = Modifier.padding(top = 6.dp, bottom = 2.dp)
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
@@ -325,21 +340,17 @@ private fun Header(
         }
 
         FlowRow(
-            modifier = Modifier.padding(top = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(top = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.Center
         ) {
-            Button(
+            GlassButton(
+                text = if (audioState.isPlaying(audioKey)) "Playing" else "Play",
                 onClick = onPlay,
                 modifier = Modifier.align(Alignment.CenterVertically),
-                contentPadding = PaddingValues(horizontal = 18.dp)
-            ) {
-                AudioGlyph(audioKey, audioState)
-                Text(
-                    text = if (audioState.isPlaying(audioKey)) "Playing" else "Play",
-                    modifier = Modifier.padding(start = 8.dp)
-                )
-            }
+                accented = true,
+                leading = { AudioGlyph(audioKey, audioState) }
+            )
             GlassChip(
                 text = if (isSlowSpeech) "0.75x" else "1.0x",
                 onClick = onToggleSpeechRate,
@@ -385,15 +396,15 @@ private fun SectionLabel(text: String) {
         style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.4.sp),
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 4.dp, top = 14.dp)
+        modifier = Modifier.padding(start = 4.dp, top = 10.dp)
     )
 }
 
 @Composable
 private fun GlassSection(content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier = Modifier.fillMaxWidth().glassCard().padding(horizontal = 18.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier.fillMaxWidth().glassCard().padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
         content = content
     )
 }
@@ -402,8 +413,8 @@ private fun GlassSection(content: @Composable ColumnScope.() -> Unit) {
 private fun FormalAndCasual(entry: DictionaryEntry) {
     val colors = MaterialTheme.colorScheme
     Row(
-        modifier = Modifier.fillMaxWidth().glassCard().padding(horizontal = 18.dp, vertical = 14.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp)
+        modifier = Modifier.fillMaxWidth().glassCard().padding(horizontal = 14.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Column(Modifier.weight(1f)) {
             Text("Formal", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
@@ -418,6 +429,41 @@ private fun FormalAndCasual(entry: DictionaryEntry) {
                 color = colors.accentText
             )
         }
+    }
+}
+
+/** One related word: the English form, its Burmese meaning, and an arrow that opens it. */
+@Composable
+private fun RelatedRow(entry: DictionaryEntry, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClickLabel = "Open ${entry.englishWord}", onClick = onClick)
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            text = entry.englishWord,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = colors.onSurface
+        )
+        Text(
+            text = entry.burmeseWord,
+            style = BurmeseBodyStyle,
+            color = colors.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = colors.onSurfaceVariant,
+            modifier = Modifier.size(18.dp)
+        )
     }
 }
 

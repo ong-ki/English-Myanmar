@@ -72,27 +72,39 @@ import com.mmeng.slangdictionary.ui.theme.BurmeseBodyStyle
 import com.mmeng.slangdictionary.ui.theme.accentText
 import com.mmeng.slangdictionary.ui.theme.isDark
 
-val CardShape = RoundedCornerShape(18.dp)
+val CardShape = RoundedCornerShape(16.dp)
+
+/** The width of every glass edge: a hairline, so that the glass reads as thin. */
+val HairlineWidth = 0.6.dp
 
 /**
- * The glass used inside scrolling content: a translucent fill and a lit top edge. It sits on the
- * smooth background, where a live blur would look the same but cost a redraw for every card.
+ * The edge of all glass: a hint of light in the dark theme, a hint of shade in the light one. Faint,
+ * because many cards are on screen at once; the fill around it is fainter still.
+ */
+fun hairline(isDark: Boolean): Color = if (isDark) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.07f)
+
+/**
+ * The glass used inside scrolling content: a nearly clear fill that lets the background show through,
+ * a hairline edge and a lit top edge. It sits on the smooth background, where a live blur would look
+ * the same but cost a redraw for every card.
  */
 @Composable
 fun Modifier.glassCard(shape: Shape = CardShape): Modifier {
     val isDark = MaterialTheme.colorScheme.isDark
     val fill = remember(isDark) {
+        // Over the charcoal this ends near #1F1F1F, a step lighter than the page; over the light gray page,
+        // near #F8F8F9, a frosted step lighter. Either way the text keeps its contrast.
         if (isDark) {
-            Brush.verticalGradient(listOf(Color(0xFF2B2B2B), Color(0xFF242424)))
+            Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.055f), Color.White.copy(alpha = 0.035f)))
         } else {
-            Brush.verticalGradient(listOf(Color(0xFFFAFAFA), Color(0xFFF5F5F5)))
+            Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.62f), Color.White.copy(alpha = 0.46f)))
         }
     }
     return this
         .softShadow(shape, isDark)
         .clip(shape)
         .background(fill)
-        .border(1.dp, cardEdge(isDark), shape)
+        .border(HairlineWidth, hairline(isDark), shape)
         .innerHighlight(shape, isDark, strength = 0.6f)
 }
 
@@ -105,19 +117,17 @@ private fun Modifier.softShadow(shape: Shape, isDark: Boolean): Modifier {
     return drawWithCache {
         val path = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache)) }
         val paint = Paint().apply {
-            color = if (isDark) Color.Black.copy(alpha = 0.3f) else Color.Black.copy(alpha = 0.08f)
-            asFrameworkPaint().maskFilter = BlurMaskFilter(7.dp.toPx(), BlurMaskFilter.Blur.NORMAL)
+            // Light and close, so that thin cards float just above the page rather than sit on a slab.
+            color = if (isDark) Color.Black.copy(alpha = 0.22f) else Color.Black.copy(alpha = 0.05f)
+            asFrameworkPaint().maskFilter = BlurMaskFilter(6.dp.toPx(), BlurMaskFilter.Blur.NORMAL)
         }
         onDrawBehind {
             clipPath(path, ClipOp.Difference) {
-                translate(top = 3.dp.toPx()) { drawContext.canvas.drawPath(path, paint) }
+                translate(top = 2.dp.toPx()) { drawContext.canvas.drawPath(path, paint) }
             }
         }
     }
 }
-
-/** Quieter than [specularEdge], because many cards are on screen at once. */
-private fun cardEdge(isDark: Boolean) = if (isDark) Color(0xFF3A3A3A) else Color(0xFFE2E2E2)
 
 /** A press that sinks slightly, like a physical key. Apply it before the card's own background. */
 @Composable
@@ -146,8 +156,8 @@ fun Modifier.glassCardButton(shape: Shape = CardShape, onClick: () -> Unit): Mod
 @Composable
 private fun Modifier.accentGlass(color: Color, fillAlpha: Float, edgeAlpha: Float): Modifier {
     val isDark = MaterialTheme.colorScheme.isDark
-    val fill = if (isDark) color.copy(alpha = fillAlpha) else color.copy(alpha = 0.1f).compositeOver(Color.White.copy(alpha = 0.6f))
-    return this.clip(CircleShape).background(fill).border(1.dp, color.copy(alpha = edgeAlpha), CircleShape)
+    val fill = if (isDark) color.copy(alpha = fillAlpha) else color.copy(alpha = 0.06f).compositeOver(Color.White.copy(alpha = 0.45f))
+    return this.clip(CircleShape).background(fill).border(HairlineWidth, color.copy(alpha = edgeAlpha), CircleShape)
 }
 
 /** A small tag for slang terms and word types. */
@@ -162,9 +172,9 @@ fun Pill(text: String, modifier: Modifier = Modifier) {
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier
-            .background(colors.surfaceContainerHighest, CircleShape)
-            .border(1.dp, if (colors.isDark) Color(0xFF4A4A4A) else colors.outlineVariant, CircleShape)
-            .padding(horizontal = 10.dp, vertical = 2.dp)
+            .background(colors.onSurface.copy(alpha = if (colors.isDark) 0.07f else 0.05f), CircleShape)
+            .border(HairlineWidth, hairline(colors.isDark), CircleShape)
+            .padding(horizontal = 9.dp, vertical = 1.dp)
     )
 }
 
@@ -192,12 +202,13 @@ fun GlassChip(
             .sinkOnPress(interactions, 0.95f)
             .then(surface)
             .selectable(selected, interactions, ripple(), role = Role.Button, onClick = onClick)
-            .heightIn(min = 38.dp)
-            .padding(start = 15.dp, end = if (trailing == null) 15.dp else 5.dp),
-        horizontalArrangement = Arrangement.spacedBy(7.dp),
+            // Sleek to look at; the touch target stays 48 dp all round.
+            .heightIn(min = 32.dp)
+            .padding(start = 12.dp, end = if (trailing == null) 12.dp else 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        icon?.let { Icon(it, contentDescription = null, tint = content, modifier = Modifier.size(17.dp)) }
+        icon?.let { Icon(it, contentDescription = null, tint = content, modifier = Modifier.size(16.dp)) }
         Text(
             text = text,
             style = BurmeseBodyStyle.copy(fontSize = MaterialTheme.typography.bodyMedium.fontSize),
@@ -209,6 +220,55 @@ fun GlassChip(
         trailing?.invoke(this)
     }
 }
+
+/**
+ * A slim pill-shaped button with a text label. [accented] is for the main action of a card: tinted glass
+ * instead of the solid block of a Material button. [leading] replaces [icon] when the icon is animated.
+ */
+@Composable
+fun GlassButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    accented: Boolean = false,
+    icon: ImageVector? = null,
+    leading: @Composable (() -> Unit)? = null
+) {
+    val colors = MaterialTheme.colorScheme
+    val interactions = remember { MutableInteractionSource() }
+    val content = if (accented) colors.accentText else colors.onSurface
+    val surface = if (accented) {
+        Modifier.accentGlass(colors.primary, fillAlpha = 0.14f, edgeAlpha = 0.3f)
+    } else {
+        Modifier.glassCard(CircleShape)
+    }
+    Row(
+        modifier = modifier
+            .minimumInteractiveComponentSize()
+            .sinkOnPress(interactions, 0.95f)
+            .then(surface)
+            .clickable(interactions, ripple(), role = Role.Button, onClick = onClick)
+            // Sleek to look at; the touch target stays 48 dp all round.
+            .heightIn(min = 34.dp)
+            .padding(horizontal = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        CompositionLocalProvider(LocalContentColor provides content) {
+            leading?.invoke() ?: icon?.let { Icon(it, contentDescription = null, modifier = Modifier.size(16.dp)) }
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (accented) FontWeight.SemiBold else null,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+/** How big a round button inside a card looks; it still takes taps over 48 dp. */
+private val IconButtonSize = 34.dp
 
 /** A round glass button for use inside cards. */
 @Composable
@@ -222,14 +282,14 @@ fun GlassIconButton(
     val colors = MaterialTheme.colorScheme
     val interactions = remember { MutableInteractionSource() }
     val surface = if (accented) {
-        Modifier.accentGlass(colors.primary, fillAlpha = 0.15f, edgeAlpha = 0.32f)
+        Modifier.accentGlass(colors.primary, fillAlpha = 0.10f, edgeAlpha = 0.24f)
     } else {
         Modifier.glassCard(CircleShape)
     }
     Box(
         modifier = modifier
             .minimumInteractiveComponentSize()
-            .size(40.dp)
+            .size(IconButtonSize)
             .sinkOnPress(interactions, 0.9f)
             .then(surface)
             .clickable(interactions, ripple(), role = Role.Button, onClick = onClick)
@@ -245,7 +305,7 @@ fun GlassIconButton(
 fun AudioButton(audioKey: String, label: String, state: AudioPlaybackState, onPlay: () -> Unit, modifier: Modifier = Modifier) {
     val isPlaying = state.isPlaying(audioKey)
     Box(modifier, contentAlignment = Alignment.Center) {
-        if (isPlaying) PlayingPulse(Modifier.size(40.dp))
+        if (isPlaying) PlayingPulse(Modifier.size(IconButtonSize))
         GlassIconButton(label = label, onClick = onPlay, accented = true) { AudioGlyph(audioKey, state) }
     }
 }
@@ -276,7 +336,7 @@ private fun PlayingPulse(modifier: Modifier) {
         modifier.drawBehind {
             val radius = size.minDimension / 2 * (1f + 0.36f * progress)
             drawCircle(color.copy(alpha = 0.16f * (1f - progress)), radius)
-            drawCircle(color.copy(alpha = 0.5f * (1f - progress)), radius, style = Stroke(1.5.dp.toPx()))
+            drawCircle(color.copy(alpha = 0.5f * (1f - progress)), radius, style = Stroke(1.dp.toPx()))
         }
     )
 }

@@ -17,7 +17,8 @@ import androidx.compose.ui.unit.Dp
 import com.mmeng.slangdictionary.ui.theme.isDark
 
 private val Charcoal = arrayOf(0f to Color(0xFF141414), 1f to Color(0xFF141414))
-private val White = arrayOf(0f to Color(0xFFFFFFFF), 1f to Color(0xFFF7F7F7))
+/** A soft, cool light gray rather than paper white, so that white frosted glass shows against it. */
+private val Mist = arrayOf(0f to Color(0xFFF4F4F5), 1f to Color(0xFFECECEE))
 
 /** One soft pool of gray. Positions are fractions of the width and height. */
 private class Orb(val color: Color, val x: Float, val y: Float, val radius: Float, val followsGlow: Boolean)
@@ -29,11 +30,11 @@ private val DarkOrbs = listOf(
     Orb(Color(0xFF1B1B1B).copy(alpha = 0.80f), x = 0.22f, y = 0.88f, radius = 0.90f, followsGlow = false)
 )
 
-/** Neutral grays that only just shade the white. */
+/** Pools of white light on the gray, which the glass above them picks up. */
 private val LightOrbs = listOf(
-    Orb(Color(0xFFF7F7F7).copy(alpha = 0.80f), x = 0.06f, y = -0.07f, radius = 0.95f, followsGlow = true),
-    Orb(Color(0xFFF7F7F7).copy(alpha = 0.80f), x = 1.02f, y = 0.16f, radius = 0.95f, followsGlow = true),
-    Orb(Color(0xFFF7F7F7).copy(alpha = 0.80f), x = 0.22f, y = 0.88f, radius = 0.90f, followsGlow = false)
+    Orb(Color.White.copy(alpha = 0.75f), x = 0.06f, y = -0.07f, radius = 0.95f, followsGlow = true),
+    Orb(Color.White.copy(alpha = 0.75f), x = 1.02f, y = 0.16f, radius = 0.95f, followsGlow = true),
+    Orb(Color.White.copy(alpha = 0.60f), x = 0.22f, y = 0.88f, radius = 0.90f, followsGlow = false)
 )
 
 /**
@@ -45,7 +46,7 @@ private val LightOrbs = listOf(
 fun Modifier.ambientBackground(glowCenter: () -> Float): Modifier {
     val isDark = MaterialTheme.colorScheme.isDark
     return drawWithCache {
-        val base = Brush.verticalGradient(*(if (isDark) Charcoal else White))
+        val base = Brush.verticalGradient(*(if (isDark) Charcoal else Mist))
         val orbs = (if (isDark) DarkOrbs else LightOrbs).map { it to softGlow(it.color, size.width * it.radius) }
         onDrawBehind {
             drawRect(base)
@@ -60,7 +61,10 @@ fun Modifier.ambientBackground(glowCenter: () -> Float): Modifier {
     }
 }
 
-/** The same colors for a bottom sheet, which is shorter and covers the screen's own background. */
+/**
+ * The same colors for a floating card, which is shorter than the screen. Slightly see-through: the
+ * dimmed screen behind it shows faintly, while the text on it stays as crisp as on the page.
+ */
 @Composable
 fun Modifier.ambientSheetBackground(): Modifier {
     val colors = MaterialTheme.colorScheme
@@ -71,7 +75,7 @@ fun Modifier.ambientSheetBackground(): Modifier {
         val left = softGlow(orbs[0].color, radius)
         val right = softGlow(orbs[1].color, radius)
         onDrawBehind {
-            drawRect(colors.surfaceContainerLow)
+            drawRect(colors.surfaceContainerLow, alpha = if (isDark) 0.86f else 0.8f)
             translate(size.width * 0.05f, 0f) { drawCircle(left, radius, Offset.Zero) }
             translate(size.width, size.width * 0.35f) { drawCircle(right, radius, Offset.Zero) }
         }

@@ -15,7 +15,9 @@ headword, word type, short Burmese meaning, all meanings ("|" between lines), ot
 slang and phrases, example sentences.
 Corrected meanings are in meaning_fixes.tsv (by hand) and claude_meanings.tsv (reviewed by Claude), and sentence
 translations that need no check in manual_translations.tsv (by hand) and claude_translations.tsv (by Claude).
-Saved words are remembered by line number, so only append to the result once people use it.
+Saved words are remembered by line number, so the words of the current list keep their lines (see
+keep_line_numbers) and new words, such as those added to extra_words.tsv, go at the end. Example sentences
+of the words in extra_examples.tsv (headword, English sentence) replace Tatoeba's for those words.
 """
 
 import os
@@ -25,11 +27,13 @@ import sys
 from pathlib import Path
 
 from ornagai_extras import add_extras
+from translation_check import read_lines
 
 TOOLS = Path(__file__).resolve().parent
 SEED = TOOLS.parent / "app/src/main/assets/dictionary_seed.json"
+ASSET = TOOLS.parent / "app/src/main/assets/extended_words.tsv"
 # EXTENDED_WORDS_OUT writes the result elsewhere, for a trial run.
-OUTPUT = Path(os.environ.get("EXTENDED_WORDS_OUT", TOOLS.parent / "app/src/main/assets/extended_words.tsv"))
+OUTPUT = Path(os.environ.get("EXTENDED_WORDS_OUT", ASSET))
 
 BURMESE = re.compile("[က-႟]")
 LETTER = re.compile("[\u1000-\u102a]")
@@ -122,6 +126,21 @@ def to_unicode(lines: list[str], jar: str) -> list[str]:
     return converted
 
 
+def keep_line_numbers(output: list[list[str]]) -> None:
+    """Puts every word of the app's current list back on its line, and new words after them, in place.
+
+    The app knows a word by its line (ExtendedWords.FIRST_ID + line), also in the saved words and on an
+    open page, so a word that moved would open as another one."""
+    if not ASSET.exists():
+        return
+    lines = [line.split("\t", 1)[0].lower() for line in read_lines(ASSET) if line.strip()]
+    order = {headword: number for number, headword in enumerate(lines)}
+    lost = set(order) - {fields[0].lower() for fields in output}
+    assert not lost, f"{len(lost)} words of {ASSET.name} are gone, which moves the words after them: {sorted(lost)[:10]}"
+    # A stable sort: the new words stay in alphabetical order after the old ones.
+    output.sort(key=lambda fields: order.get(fields[0].lower(), len(order)))
+
+
 def main() -> None:
     source, jar, tatoeba, wordnet = sys.argv[1:]
     rows = []
@@ -199,6 +218,7 @@ def main() -> None:
         fields = [word["headword"], senses[0][0], short_meaning(senses[0][2]), "|".join(lines), ";".join(word["others"])]
         assert not any("\t" in field or "\n" in field for field in fields)
         output.append(fields)
+    keep_line_numbers(output)
     add_extras(output, SEED, Path(tatoeba), Path(wordnet))
     OUTPUT.write_text("".join("\t".join(fields) + "\n" for fields in output), encoding="utf-8")
     print(f"{len(output)} words, {OUTPUT.stat().st_size / 1_000_000:.1f} MB")

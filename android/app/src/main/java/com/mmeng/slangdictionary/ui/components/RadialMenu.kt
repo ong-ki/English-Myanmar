@@ -34,10 +34,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -60,13 +63,14 @@ data class RadialMenuItem(
     val icon: ImageVector,
     /** Shows a dot, for example while a filter is on. */
     val isActive: Boolean = false,
-    val onClick: () -> Unit
+    /** Gets the center of the tapped button in root coordinates, for whatever opens to grow out of it. */
+    val onClick: (origin: Offset) -> Unit
 )
 
-private val FabSize = 56.dp
-private val ItemSize = 50.dp
+private val FabSize = 52.dp
+private val ItemSize = 46.dp
 private val EdgeMargin = 20.dp
-private val ArcRadius = 166.dp
+private val ArcRadius = 156.dp
 
 /** How long the open menu waits for a choice before it closes by itself. */
 private const val AUTO_CLOSE_MS = 5_000L
@@ -97,7 +101,9 @@ fun RadialMenu(
             }
         }
     }
-    val scrim = animateFloatAsState(if (expanded) 0.5f else 0f, tween(220), label = "scrim")
+    // Lighter in the light theme, where a heavy black dim looks muddy.
+    val scrimAlpha = if (MaterialTheme.colorScheme.isDark) 0.5f else 0.28f
+    val scrim = animateFloatAsState(if (expanded) scrimAlpha else 0f, tween(220), label = "scrim")
     val iconRotation by animateFloatAsState(
         targetValue = if (expanded) 135f else 0f, // a plus turned by 135° is a ×
         animationSpec = spring(dampingRatio = 0.6f, stiffness = 300f),
@@ -175,7 +181,7 @@ fun RadialMenu(
             Box(
                 modifier = Modifier
                     .size(FabSize)
-                    .shadow(12.dp, CircleShape)
+                    .shadow(10.dp, CircleShape)
                     .background(MaterialTheme.colorScheme.primary, CircleShape)
                     .clickable(role = Role.Button) { onExpandedChange(!expanded) }
                     .semantics { contentDescription = if (expanded) "Close menu" else "Open menu" },
@@ -186,7 +192,7 @@ fun RadialMenu(
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier
-                        .size(26.dp)
+                        .size(24.dp)
                         .graphicsLayer { rotationZ = iconRotation }
                 )
                 if (!expanded && items.any { it.isActive }) ActiveDot(MaterialTheme.colorScheme.onPrimary)
@@ -203,12 +209,15 @@ private fun RadialItem(
     modifier: Modifier
 ) {
     val colors = MaterialTheme.colorScheme
+    // Read only when tapped, so a plain holder: as state it would recompose on every frame of the fan-out.
+    val center = remember { ButtonCenter() }
     Box(modifier.size(ItemSize), contentAlignment = Alignment.Center) {
         Box(
             modifier = Modifier
                 .size(ItemSize)
-                .liquidGlass(backdrop, CircleShape, tintAlpha = 0.94f, sheenAlpha = 0f, elevation = 12.dp)
-                .clickable(enabled = enabled, role = Role.Button, onClick = item.onClick)
+                .onGloballyPositioned { center.value = it.boundsInRoot().center }
+                .liquidGlass(backdrop, CircleShape, tintAlpha = 0.72f, sheenAlpha = 0f, elevation = 10.dp)
+                .clickable(enabled = enabled, role = Role.Button) { item.onClick(center.value) }
                 .semantics { contentDescription = item.label },
             contentAlignment = Alignment.Center
         ) {
@@ -216,7 +225,7 @@ private fun RadialItem(
                 imageVector = item.icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(20.dp)
             )
             if (item.isActive) ActiveDot(colors.primary)
         }
@@ -230,14 +239,18 @@ private fun RadialItem(
             maxLines = 1,
             softWrap = false,
             modifier = Modifier
-                .offset(y = ItemSize / 2 + 14.dp)
+                .offset(y = ItemSize / 2 + 12.dp)
                 .wrapContentSize(unbounded = true)
-                .background(colors.surfaceContainerHigh, CircleShape)
-                .border(1.dp, specularEdge(colors.isDark), CircleShape)
-                .padding(horizontal = 9.dp, vertical = 2.dp)
+                .background(colors.glassTint.copy(alpha = 0.82f), CircleShape)
+                .border(HairlineWidth, specularEdge(colors.isDark), CircleShape)
+                .padding(horizontal = 8.dp, vertical = 1.dp)
                 .clearAndSetSemantics { } // the button already announces this
         )
     }
+}
+
+private class ButtonCenter {
+    var value: Offset = Offset.Unspecified
 }
 
 @Composable

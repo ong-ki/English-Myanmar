@@ -18,6 +18,8 @@ import com.mmeng.slangdictionary.domain.search.ExtendedWords
 import com.mmeng.slangdictionary.domain.search.MatchLevel
 import com.mmeng.slangdictionary.domain.search.MatchSource
 import com.mmeng.slangdictionary.domain.search.RecentSearchRecorder
+import com.mmeng.slangdictionary.domain.search.RelatedGroup
+import com.mmeng.slangdictionary.domain.search.RelatedWords
 import com.mmeng.slangdictionary.domain.search.SearchResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -28,6 +30,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
@@ -35,6 +38,7 @@ import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class DictionaryUiState(
     val query: String = "",
@@ -284,6 +288,11 @@ class DictionaryViewModel(
             audioUrl = audioUrl,
             speechRate = rate
         )
+    }
+
+    /** Other forms of [entry] in the dictionary, by time. Runs several searches, so it is kept off the main thread. */
+    suspend fun relatedWords(entry: DictionaryEntry): List<RelatedGroup> = withContext(Dispatchers.Default) {
+        RelatedWords.groups(entry, dictionaryFlow.first(), extendedWordsFlow.first())
     }
 
     fun stopPronunciation() {

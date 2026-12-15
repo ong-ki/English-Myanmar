@@ -42,6 +42,7 @@ DEVICE, COMPUTE = "cuda", "int8_float16"
 
 DATA = """# 2. The sentences
 import base64, json, zlib
+RESULT = "%s"
 SENTENCES = json.loads(zlib.decompress(base64.b64decode("%s")))
 print(len(SENTENCES), "sentences")
 """
@@ -50,7 +51,7 @@ RUN = """# 3. Translate, and translate back so that mistakes can be found
 STOP_HERE = False
 import os, time
 import sentencepiece
-RESULT, CHUNK = "example_translations.json", 1000
+CHUNK = 1000
 done = json.load(open(RESULT, encoding="utf-8")) if os.path.exists(RESULT) else []
 
 if not STOP_HERE:
@@ -93,18 +94,23 @@ def code(text: str) -> dict:
     return {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": lines(text)}
 
 
-def main() -> None:
-    sentences = pending(Path(sys.argv[1]), skip_done=False)
+def build(sentences: list[str], output: Path, result: str, intro: str = INTRO) -> None:
+    """Writes a notebook that translates the sentences and downloads them as the result file."""
     packed = base64.b64encode(zlib.compress(json.dumps(sentences).encode(), 9)).decode()
     notebook = {
         "nbformat": 4, "nbformat_minor": 0,
         "metadata": {"accelerator": "GPU", "colab": {"gpuType": "T4", "provenance": []},
                      "kernelspec": {"name": "python3", "display_name": "Python 3"}},
-        "cells": [{"cell_type": "markdown", "metadata": {}, "source": lines(INTRO)},
-                  code(SETUP), code(DATA % packed), code(RUN)],
+        "cells": [{"cell_type": "markdown", "metadata": {}, "source": lines(intro)},
+                  code(SETUP), code(DATA % (result, packed)), code(RUN)],
     }
-    OUTPUT.write_text(json.dumps(notebook), encoding="utf-8")
-    print(f"{len(sentences)} sentences, {OUTPUT.stat().st_size // 1024} KB: {OUTPUT}")
+    output.write_text(json.dumps(notebook), encoding="utf-8")
+    print(f"{len(sentences)} sentences, {output.stat().st_size // 1024} KB: {output}")
 
 
-main()
+def main() -> None:
+    build(pending(Path(sys.argv[1]), skip_done=False), OUTPUT, "example_translations.json")
+
+
+if __name__ == "__main__":
+    main()

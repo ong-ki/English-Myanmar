@@ -26,6 +26,12 @@ IRREGULAR = {form: base for base, forms in {
     "wear": "wore worn", "steal": "stole stolen", "choose": "chose chosen", "hide": "hid hidden", "fight": "fought",
     "man": "men", "woman": "women", "child": "children", "foot": "feet", "tooth": "teeth", "mouse": "mice",
 }.items() for form in forms.split()}
+def read_lines(path: Path):
+    """The lines of a text file, read one at a time; the file is closed at the end."""
+    with path.open(encoding="utf-8") as file:
+        yield from file
+
+
 SYLLABLE = re.compile(r"[က-အဣ-ဧဩဪဿ၎](?:(?![က-အဣ-ဧဩဪဿ၎၊။\s]).|[က-အ](?=[့်]*်))*")
 
 
@@ -58,7 +64,7 @@ class Synonyms:
         self._senses = defaultdict(set)
         self._near = defaultdict(set)
         for name in ("noun", "verb", "adj", "adv"):
-            for line in (folder / f"data.{name}").open(encoding="utf-8"):
+            for line in read_lines(folder / f"data.{name}"):
                 if line.startswith("  "):
                     continue
                 part = line.split("|")[0].split()
@@ -88,14 +94,14 @@ class Translations:
         self._checked: dict[str, bool] = {}
         self._rows = {}
         if path.exists():
-            for line in path.open(encoding="utf-8"):
+            for line in read_lines(path):
                 english, burmese, back = line.rstrip("\n").split("\t")
                 self._rows[english] = (burmese, back)
         # Translated by Claude, or checked by hand, which wins; used even where the checks below would refuse them.
         self._manual = {}
         for name in ("claude_translations.tsv", "manual_translations.tsv"):
             if path.with_name(name).exists():
-                self._manual |= dict(line.rstrip("\n").split("\t") for line in path.with_name(name).open(encoding="utf-8"))
+                self._manual |= dict(line.rstrip("\n").split("\t") for line in read_lines(path.with_name(name)))
         used = Counter(pair for burmese, _ in self._rows.values() for pair in pairs(burmese))
         # Endings and other everyday pairs prove nothing about a word.
         limit = max(4, len(self._rows) // 150)

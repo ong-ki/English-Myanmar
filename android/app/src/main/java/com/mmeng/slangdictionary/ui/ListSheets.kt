@@ -105,7 +105,7 @@ internal fun ColumnScope.SavedWords(
                         bookmarkEraser.clear()
                     }
                 )
-                LazyColumn(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                LazyColumn(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(bookmarks, key = { it.id }) { entry -> WordRow(entry, onClick = { onBookmarkClick(entry) }) }
                 }
             }
@@ -206,10 +206,10 @@ private fun RemoveIcon(word: String, onRemove: () -> Unit) {
 private fun UndoBar(text: String, onUndo: () -> Unit) {
     Row(
         modifier = Modifier
-            .padding(vertical = 8.dp) // room for the shadow
+            .padding(vertical = 6.dp) // room for the shadow
             .fillMaxWidth()
             .glassCard()
-            .padding(start = 18.dp, end = 6.dp)
+            .padding(start = 14.dp, end = 4.dp)
             .semantics { liveRegion = LiveRegionMode.Polite },
         verticalAlignment = Alignment.CenterVertically
     ) {

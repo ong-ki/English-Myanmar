@@ -9,7 +9,7 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from translation_check import Translations
+from translation_check import Translations, read_lines
 
 SENTENCES_PER_WORD = 2
 PHRASES_PER_WORD = 5
@@ -66,7 +66,7 @@ class Sentences:
     def __init__(self, folder: Path, wanted: set[str]):
         translations = self._translations(folder)
         rows = []
-        for line in (folder / "eng_sentences.tsv").open(encoding="utf-8"):
+        for line in read_lines(folder / "eng_sentences.tsv"):
             number, _, text = line.rstrip("\n").split("\t")
             if not 12 <= len(text) <= 75 or not re.fullmatch(r"[A-Z][A-Za-z0-9 ,'’-]*[.!?]", text) or RUDE.search(text):
                 continue
@@ -109,11 +109,11 @@ class Sentences:
     @staticmethod
     def _translations(folder: Path) -> dict[str, str]:
         burmese = {}
-        for line in (folder / "mya_sentences.tsv").open(encoding="utf-8"):
+        for line in read_lines(folder / "mya_sentences.tsv"):
             number, _, text = line.rstrip("\n").split("\t")
             burmese[number] = text
         result = {}
-        for line in (folder / "mya-eng_links.tsv").open(encoding="utf-8"):
+        for line in read_lines(folder / "mya-eng_links.tsv"):
             mine, english = line.split()
             if mine in burmese:
                 result.setdefault(english, burmese[mine])
@@ -162,6 +162,17 @@ def add_extras(rows: list[list[str]], seed: Path, folder: Path, wordnet: Path) -
                 slang[word].append((item["term"], item["register"], item["context"], item["burmeseNote"],
                                     item["exampleEnglish"], item["exampleBurmese"], item["audioAsset"]))
 
+    # Words with example sentences of their own (headword, English): these are shown instead of Tatoeba's,
+    # whose sentences use "lit" or "ship" in another sense. The Burmese is in claude_translations.tsv.
+    own_examples = defaultdict(list)
+    path = Path(__file__).with_name("extra_examples.tsv")
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            headword, english = line.split("\t")
+            own_examples[headword].append(english)
+    unknown = set(own_examples) - set(keys)
+    assert not unknown, f"extra_examples.tsv has words that are not in the list: {sorted(unknown)}"
+
     wanted = {key for key in keys.values() if key}
     wanted |= {form for key in wanted if " " not in key for form in other_forms(key)}
     sentences = Sentences(folder, wanted)
@@ -176,11 +187,17 @@ def add_extras(rows: list[list[str]], seed: Path, folder: Path, wordnet: Path) -
         own.sort(key=lambda item: (not item[0].lower().startswith(word), len(item[0])))
         for phrase, short in own[:PHRASES_PER_WORD - len(items)]:
             translate = lambda english, phrase=phrase, short=short: translations.get(phrase, "Expression", short, english)
-            example = sentences.pick([keys[phrase]], 1, translate) if keys[phrase] and " " in keys[phrase] else []
+            if phrase in own_examples:
+                example = [(own_examples[phrase][0], translate(own_examples[phrase][0]))]
+            else:
+                example = sentences.pick([keys[phrase]], 1, translate) if keys[phrase] and " " in keys[phrase] else []
             english, burmese = example[0] if example else ("", "")
             items.append((phrase, "Phrase", "", short, english, burmese, ""))
         row.append(pack(items))
         terms = [key] + (other_forms(key) if " " not in key else []) if key else []
         translate = lambda english: translations.get(headword, kind, row[3], english)
-        examples = sentences.pick(terms, SENTENCES_PER_WORD, translate)
+        if headword in own_examples:
+            examples = [(english, translate(english)) for english in own_examples[headword]]
+        else:
+            examples = sentences.pick(terms, SENTENCES_PER_WORD, translate)
         row.append(pack(sorted(examples, key=lambda example: not example[1])))

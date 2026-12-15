@@ -5,14 +5,17 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mmeng.slangdictionary.domain.FeaturedWord
 import com.mmeng.slangdictionary.domain.search.MatchLevel
+import com.mmeng.slangdictionary.domain.search.RelatedGroup
 import com.mmeng.slangdictionary.ui.theme.ThemeSettings
 import kotlin.random.Random
 
@@ -51,18 +54,31 @@ fun DictionaryApp(viewModel: DictionaryViewModel, themeSettings: ThemeSettings) 
         }
         BackHandler(onBack = closeDetail)
 
-        WordDetailScreen(
-            entry = detail,
-            isSaved = detail.id in state.savedEntryIds,
-            isSlowSpeech = state.isSlowSpeech,
-            isOffline = state.isOffline,
-            audioState = state.audioState,
-            onToggleBookmark = { viewModel.toggleBookmark(detail.id) },
-            onToggleSpeechRate = viewModel::toggleSpeechRate,
-            onPlayAudio = { key, text, kind, asset, url ->
-                viewModel.playPronunciation(key, text, kind, asset, url)
-            }
-        )
+        val related by produceState(emptyList<RelatedGroup>(), detail.id) {
+            value = emptyList()
+            value = viewModel.relatedWords(detail)
+        }
+
+        // Keyed by the word, so opening a related word starts at its top instead of the old scroll position.
+        key(detail.id) {
+            WordDetailScreen(
+                entry = detail,
+                isSaved = detail.id in state.savedEntryIds,
+                isSlowSpeech = state.isSlowSpeech,
+                isOffline = state.isOffline,
+                audioState = state.audioState,
+                related = related,
+                onRelatedClick = { entry ->
+                    viewModel.stopPronunciation()
+                    activeDetailEntryId = entry.id
+                },
+                onToggleBookmark = { viewModel.toggleBookmark(detail.id) },
+                onToggleSpeechRate = viewModel::toggleSpeechRate,
+                onPlayAudio = { key, text, kind, asset, url ->
+                    viewModel.playPronunciation(key, text, kind, asset, url)
+                }
+            )
+        }
     } else {
         HomeSearchScreen(
             state = state,

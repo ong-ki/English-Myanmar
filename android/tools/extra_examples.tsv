@@ -1,0 +1,540 @@
+token	The model reads text in small pieces called tokens.
+tokenizer	The tokenizer splits each word into smaller pieces.
+tokenization	Tokenization turns a sentence into a list of tokens.
+context window	The whole report fits inside the model's context window.
+context length	A longer context length lets the model read bigger files.
+hallucination	The chatbot made up a fake source, which is a hallucination.
+hallucinate	AI models sometimes hallucinate facts that sound true.
+inference	Inference is when a trained model answers a new question.
+chain of thought	Asking for a chain of thought helps with math problems.
+agentic	An agentic assistant can plan and finish tasks on its own.
+AI agent	The AI agent booked the meeting and sent the invites.
+fine-tuning	Fine-tuning taught the model to write in our style.
+fine-tune	We fine-tune the model on customer support chats.
+latency	Low latency makes the voice assistant feel natural.
+large language model	A large language model learns patterns from huge amounts of text.
+LLM	This app uses an LLM to answer questions.
+language model	The language model predicts the next word.
+foundation model	Many apps are built on the same foundation model.
+frontier model	Frontier models are the most capable AI systems available.
+base model	The base model was trained before any safety tuning.
+chatbot	I asked the chatbot to explain the bill in simple words.
+generative AI	Generative AI can create text, images and music.
+machine learning	Machine learning helps the app recommend songs you like.
+deep learning	Deep learning uses neural networks with many layers.
+neural network	The neural network learned to recognize cats in photos.
+transformer	Most modern chatbots are based on the transformer.
+attention mechanism	The attention mechanism helps the model focus on important words.
+embedding	Each sentence is turned into an embedding, a list of numbers.
+vector database	We store the embeddings in a vector database.
+retrieval-augmented generation	Retrieval-augmented generation lets the model look up facts first.
+semantic search	Semantic search finds results by meaning, not exact words.
+training data	The quality of the training data matters a lot.
+pretraining	Pretraining on books and websites took several months.
+pre-trained	We started from a pre-trained model to save time.
+open weights	A model with open weights can be downloaded and run locally.
+benchmark	The new model scored higher on the coding benchmark.
+eval	We ran an eval to see if the update made answers better.
+leaderboard	The model is now at the top of the leaderboard.
+overfitting	Overfitting means the model memorized the examples instead of learning.
+AI safety	She works on AI safety at a research lab.
+guardrail	The app has guardrails to block harmful requests.
+jailbreak	The team fixed a jailbreak that tricked the chatbot.
+prompt injection	Hidden text on a website can cause a prompt injection.
+red teaming	Red teaming means testing a system by trying to break it.
+system prompt	The system prompt tells the assistant how to behave.
+prompt engineering	Good prompt engineering can save a lot of time.
+prompt engineer	The company hired a prompt engineer to improve its chatbot.
+few-shot	A few-shot prompt includes a couple of examples.
+zero-shot	The model solved the task zero-shot, with no examples.
+in-context learning	In-context learning lets the model pick up a pattern from the prompt.
+sampling	Sampling adds some randomness to the model's replies.
+rate limit	We hit the rate limit, so the requests are failing.
+API key	Never share your API key in a public post.
+model card	The model card explains what the model can and cannot do.
+multimodal	A multimodal model understands both text and images.
+text-to-image	She made the poster with a text-to-image tool.
+text-to-speech	Text-to-speech reads the article out loud.
+speech-to-text	Speech-to-text turns my voice notes into messages.
+image generation	Image generation is getting faster every year.
+diffusion model	A diffusion model turns random noise into a picture.
+deepfake	That video of the singer is a deepfake.
+synthetic data	We trained the model on synthetic data made by another AI.
+data labeling	Data labeling is slow but important work.
+human feedback	The model improved with human feedback on its answers.
+reinforcement learning	Reinforcement learning rewards the model for good answers.
+reward model	The reward model scores each answer.
+distillation	Distillation creates a small model that copies a big one.
+quantization	Quantization makes the model small enough for a phone.
+GPU	Training needs a powerful GPU.
+on-device AI	On-device AI works even without internet.
+autocomplete	The autocomplete finished my sentence for me.
+code completion	Code completion suggests the next line as you type.
+copilot	The coding copilot wrote most of the test file.
+AI assistant	My AI assistant summarized the meeting notes.
+voice assistant	I asked the voice assistant to set an alarm.
+conversational AI	The bank uses conversational AI to answer customers.
+natural language processing	Natural language processing helps computers understand human language.
+NLP	She studied NLP at university.
+computer vision	Computer vision lets the car see the road.
+sentiment analysis	Sentiment analysis shows whether reviews are positive or negative.
+classifier	The spam classifier caught the fake email.
+recommendation system	The recommendation system suggests videos you might like.
+algorithmic bias	Algorithmic bias can make a system unfair to some groups.
+explainability	Explainability helps doctors trust the AI's advice.
+interpretability	Interpretability research studies what happens inside a model.
+black box	To most users, the model is still a black box.
+emergent behavior	The skill appeared as emergent behavior in larger models.
+scaling law	Scaling laws predict how models improve with more data.
+AGI	Experts disagree about when AGI will arrive.
+artificial general intelligence	Artificial general intelligence would match humans at most tasks.
+superintelligence	Some people worry about superintelligence in the future.
+Turing test	Can a chatbot pass the Turing test?
+knowledge cutoff	The model does not know recent news because of its knowledge cutoff.
+tool use	Tool use lets the AI search the web or run code.
+function calling	With function calling, the model can check the weather.
+structured output	Ask for structured output if you need a table.
+orchestration	The orchestration layer sends each task to the right agent.
+multi-agent	A multi-agent system splits the work between several AIs.
+task decomposition	Task decomposition breaks a big goal into small steps.
+self-correction	Self-correction lets the model fix its own mistakes.
+ground truth	We compare the answers with the ground truth.
+false positive	The filter flagged a normal email, a false positive.
+false negative	The test missed the virus, which was a false negative.
+robustness	We tested the model's robustness with tricky questions.
+generalization	Good generalization means it works on new data too.
+model drift	Model drift made the predictions worse over time.
+MLOps	MLOps keeps machine learning systems running smoothly.
+data pipeline	The data pipeline cleans the text before training.
+hyperparameter	We changed one hyperparameter and the results improved.
+learning rate	A learning rate that is too high makes training unstable.
+loss function	The loss function measures how wrong the model is.
+gradient descent	Gradient descent slowly lowers the error.
+backpropagation	Backpropagation is how neural networks learn from mistakes.
+vector search	Vector search finds documents with a similar meaning.
+knowledge graph	The knowledge graph links people, places and events.
+chunking	Chunking splits long documents into smaller parts.
+summarization	The app's summarization feature saves me a lot of reading.
+speech recognition	Speech recognition works well even in a noisy room.
+voice cloning	Voice cloning can copy a voice from a short recording.
+AI-generated	This picture looks AI-generated.
+AI slop	My feed is full of AI slop these days.
+vibe coding	Vibe coding means building an app by chatting with an AI.
+vibe coder	He is a vibe coder who never writes code by hand.
+reasoning model	A reasoning model thinks for a while before it answers.
+thinking model	The thinking model took longer but got the right answer.
+test-time compute	More test-time compute lets the model think harder.
+extended thinking	Turn on extended thinking for difficult problems.
+scratchpad	The model works out the steps on a scratchpad first.
+confidence score	Each prediction comes with a confidence score.
+calibration	Good calibration means the model knows when it is unsure.
+model collapse	Training only on AI text can lead to model collapse.
+data poisoning	Data poisoning hides bad examples in the training data.
+adversarial attack	A tiny change to the image fooled the model in an adversarial attack.
+watermarking	Watermarking helps identify AI-generated images.
+content moderation	Content moderation removes harmful posts.
+sycophancy	Sycophancy is when an AI just tells you what you want to hear.
+sycophantic	The chatbot was too sycophantic and agreed with everything.
+AI companion	Some people talk to an AI companion every day.
+AI-powered	The new phone has an AI-powered camera.
+AI literacy	Schools are starting to teach AI literacy.
+AI ethics	The course covers AI ethics and privacy.
+responsible AI	The company published its rules for responsible AI.
+explainable AI	Explainable AI shows why it made a decision.
+proprietary model	A proprietary model cannot be downloaded by the public.
+data center	The new data center uses a lot of electricity.
+token limit	The message was cut off because it reached the token limit.
+truncation	Truncation removed the end of the long document.
+streaming response	A streaming response shows the answer word by word.
+throughput	We need more throughput to handle all the users.
+tokens per second	The new chip generates more tokens per second.
+prompt caching	Prompt caching makes repeated requests cheaper.
+batch processing	Batch processing handles thousands of requests overnight.
+playground	Test your prompt in the playground before using it in the app.
+API call	Each API call costs a small amount of money.
+Model Context Protocol	The Model Context Protocol connects AI apps to other tools.
+knowledge base	The support bot answers from the company knowledge base.
+latent space	Similar images sit close together in latent space.
+hidden layer	The network has three hidden layers.
+small language model	A small language model can run on a laptop.
+local model	I use a local model so my data stays private.
+prompt template	We reuse the same prompt template for every report.
+instruction tuning	Instruction tuning teaches a model to follow requests.
+instruction following	This model is much better at instruction following.
+conversation history	The chatbot remembers the conversation history.
+multi-turn	A multi-turn chat has many back-and-forth messages.
+autonomous agent	The autonomous agent worked on the task for hours.
+human in the loop	We keep a human in the loop to approve each payment.
+test set	Never train on the test set.
+training set	The training set has a million examples.
+validation set	We used the validation set to choose the best settings.
+labeled data	Labeled data tells the model the right answers.
+supervised learning	Supervised learning uses examples with known answers.
+unsupervised learning	Unsupervised learning finds patterns without labels.
+self-supervised learning	Self-supervised learning creates its own training signals.
+transfer learning	Transfer learning reuses what a model already knows.
+failure mode	We listed every failure mode we found in testing.
+ablation study	The ablation study showed which part mattered most.
+baseline	The new method beats the baseline by ten points.
+state of the art	This model is the state of the art for translation.
+SOTA	They claim a SOTA result on the benchmark.
+preprint	The researchers shared a preprint before the conference.
+cherry-picked	The demo used cherry-picked examples.
+context engineering	Context engineering means giving the model the right information.
+memory feature	The memory feature lets the assistant recall your preferences.
+deep research	I used deep research to compare three laptops.
+AI search	AI search gives a summary instead of a list of links.
+computer use	With computer use, the AI can click buttons on the screen.
+open-source model	We switched to an open-source model to cut costs.
+model weights	The model weights are several gigabytes in size.
+GPU cluster	The training ran on a large GPU cluster.
+neural processing unit	The laptop has a neural processing unit for AI tasks.
+AI chip	Demand for AI chips keeps growing.
+synthetic voice	The audiobook was read by a synthetic voice.
+transcribe	The app can transcribe a one-hour meeting in minutes.
+upscale	I used AI to upscale the old family photo.
+inpainting	Inpainting removed the stranger from the background.
+prompt chaining	Prompt chaining passes one answer into the next prompt.
+one-shot	The model learned the format from a one-shot example.
+reasoning trace	You can read the reasoning trace to see how it decided.
+overthink	Sometimes the model will overthink a simple question.
+AI detector	The AI detector wrongly flagged my essay.
+AI-assisted	The article was AI-assisted but checked by an editor.
+human-written	The teacher wanted a human-written essay.
+pull request	I opened a pull request with the bug fix.
+PR	Can you review my PR before lunch?
+merge conflict	We both edited the same line, so there is a merge conflict.
+rebase	Please rebase your branch on the latest main.
+commit message	Write a short commit message that explains the change.
+main branch	Never push untested code to the main branch.
+feature branch	The feature branch is ready to merge.
+boilerplate	The template includes all the boilerplate you need.
+edge case	An empty list is an edge case we forgot to test.
+ship it	The tests pass and the review looks good, so ship it.
+deprecated	This function is deprecated and will be removed soon.
+repository	The code lives in a public repository on GitHub.
+repo	Clone the repo and run the setup script.
+git	We use git to track every change to the code.
+version control	Version control lets you go back to an older version.
+diff	The diff shows exactly which lines changed.
+code review	The code review caught a serious bug.
+reviewer	Add a second reviewer to the pull request.
+LGTM	The reviewer just wrote LGTM and approved it.
+cherry-pick	Cherry-pick the fix into the release branch.
+stash	Stash your work, switch branches, then come back.
+revert	We had to revert the update because it broke checkout.
+rollback	The rollback took only two minutes.
+hotfix	We released a hotfix for the crash this morning.
+release notes	Read the release notes to see what is new.
+changelog	Every change is listed in the changelog.
+semantic versioning	With semantic versioning, a major number change can break things.
+issue tracker	Report the bug in the issue tracker.
+bug report	A good bug report explains how to repeat the problem.
+feature request	Users sent a feature request for dark mode.
+open source	She has contributed to open source for years.
+maintainer	The maintainer merged my fix last night.
+README	Read the README before you install the tool.
+upstream	Send the fix upstream so everyone benefits.
+CI	The CI runs all the tests on every push.
+continuous integration	Continuous integration catches problems early.
+green build	Wait for a green build before merging.
+broken build	Whoever caused the broken build should fix it first.
+flaky test	That flaky test passes sometimes and fails other times.
+unit test	Write a unit test for the new function.
+integration test	The integration test checks that the parts work together.
+end-to-end test	The end-to-end test clicks through the whole sign-up flow.
+test coverage	Our test coverage is above eighty percent.
+regression	The update caused a regression in the search page.
+linter	The linter warns about unused variables.
+formatter	The formatter fixes the spacing automatically.
+refactor	Let's refactor this messy function into smaller parts.
+refactoring	The refactoring made the code much easier to read.
+technical debt	Quick fixes create technical debt we must pay later.
+tech debt	We spend one day a week paying down tech debt.
+legacy code	Nobody wants to touch the legacy code.
+spaghetti code	The old app is full of spaghetti code.
+code smell	A very long function is a code smell.
+dead code	Delete the dead code that nothing calls.
+hardcode	Don't hardcode the password in the app.
+hardcoded	The hardcoded date broke the app in the new year.
+magic number	Replace the magic number with a named constant.
+dependency	This library has too many dependencies.
+package manager	Install the library with the package manager.
+lockfile	Commit the lockfile so everyone gets the same versions.
+breaking change	Version three has a breaking change in the login API.
+backward compatible	The new version is backward compatible with old files.
+deploy	We deploy new code every Friday afternoon.
+deployment	The deployment finished without any errors.
+prod	The bug only happens in prod, not on my laptop.
+staging	Try the new feature on staging first.
+dev environment	Set up your dev environment with the script.
+localhost	The site works on localhost but not on the server.
+environment variable	Put the API key in an environment variable.
+config file	Change the port in the config file.
+feature flag	We hid the new design behind a feature flag.
+rollout	The rollout reached half of all users today.
+canary release	A canary release sends the update to a few users first.
+downtime	The upgrade caused ten minutes of downtime.
+uptime	The service had ninety-nine point nine percent uptime.
+outage	The outage took down the website for an hour.
+postmortem	The postmortem explains what went wrong and how to prevent it.
+on-call	I am on-call this weekend, so my phone stays on.
+log file	Check the log file for the error message.
+stack trace	Paste the full stack trace into the issue.
+crash report	The crash report shows the phone model and Android version.
+debugger	Use the debugger to step through the code line by line.
+breakpoint	Set a breakpoint where the value changes.
+bug fix	The bug fix is in the latest version.
+workaround	Until the fix is ready, here is a workaround.
+root cause	We finally found the root cause of the crash.
+repro	Can you share a repro so I can see the bug myself?
+rubber duck debugging	Rubber duck debugging means explaining your code out loud.
+works on my machine	He just said it works on my machine and closed the ticket.
+yak shaving	I spent the whole day yak shaving instead of building the feature.
+bikeshedding	The meeting turned into bikeshedding about button colors.
+footgun	That setting is a footgun, so be careful with it.
+dogfooding	Dogfooding means our own team uses the app every day.
+MVP	We launched a simple MVP to test the idea.
+minimum viable product	A minimum viable product has only the most important features.
+prototype	The prototype is rough but it shows the idea.
+proof of concept	This proof of concept shows the plan can work.
+roadmap	Offline mode is on the roadmap for next year.
+standup	At standup, everyone shares what they are working on.
+user story	Each user story describes what a user needs.
+scope creep	Scope creep made the project three months late.
+blocker	The missing design is a blocker for the team.
+ETA	What's the ETA on the new release?
+side project	This app started as a weekend side project.
+hackathon	We built the first version at a hackathon.
+full-stack	She is a full-stack developer who works on both sides.
+frontend	The frontend is built with React.
+backend	The backend stores the user data.
+API	The weather app gets its data from a public API.
+endpoint	This endpoint returns a list of users.
+REST API	The REST API returns data as JSON.
+webhook	A webhook tells our server when a payment succeeds.
+JSON	The server sends the data back as JSON.
+migration	Run the migration to update the database.
+caching	Caching made the page load twice as fast.
+load balancer	The load balancer spreads traffic across servers.
+serverless	The serverless function runs only when someone calls it.
+Docker	Docker makes the app run the same everywhere.
+Kubernetes	Kubernetes restarts the app if it crashes.
+microservices	The company split its app into microservices.
+scalability	Scalability matters when millions of people use the app.
+bottleneck	The database is the bottleneck, not the code.
+optimization	A small optimization cut the loading time in half.
+memory leak	A memory leak made the app slower over time.
+race condition	The random crash was caused by a race condition.
+null pointer	The crash came from a null pointer.
+off-by-one error	The loop skipped the last item because of an off-by-one error.
+infinite loop	An infinite loop froze the whole app.
+syntax error	A missing bracket caused a syntax error.
+runtime error	The runtime error only appears when the list is empty.
+error handling	Good error handling shows users a helpful message.
+corner case	A leap year is a corner case for date code.
+happy path	We tested the happy path but not the errors.
+two-factor authentication	Turn on two-factor authentication to protect your account.
+2FA	Use 2FA for your email account.
+password manager	A password manager remembers all your passwords.
+encryption	Encryption keeps your messages private.
+end-to-end encryption	End-to-end encryption means only you and the receiver can read the message.
+security patch	Install the security patch right away.
+data breach	The data breach exposed millions of emails.
+phishing	That email asking for your password is phishing.
+spam	My inbox is full of spam.
+open beta	The game is in open beta, so anyone can try it.
+beta tester	Beta testers found many bugs before launch.
+early access	Early access users get new features first.
+release candidate	The release candidate is almost ready.
+nightly build	Install the nightly build to test the newest changes.
+user interface	The new user interface is cleaner and simpler.
+UI	The UI looks great in dark mode.
+UX	Good UX makes the app easy to use.
+dark mode	I always use dark mode at night.
+responsive design	Responsive design makes the site work on phones too.
+pixel-perfect	The designer wants the page to be pixel-perfect.
+wireframe	The wireframe shows where each button will go.
+mockup	The mockup looks just like the final app.
+design system	The design system keeps every screen consistent.
+analytics	Analytics show which page people visit most.
+open an issue	If you find a bug, please open an issue.
+good first issue	New contributors should look for a good first issue.
+pair programming	Pair programming helped us solve the problem faster.
+code freeze	There is a code freeze before the big release.
+merge request	On GitLab, a pull request is called a merge request.
+force push	A force push can delete other people's commits.
+detached HEAD	Git says I'm in a detached HEAD state.
+gitignore	Add the build folder to the gitignore.
+monorepo	All our apps live in one monorepo.
+open-source license	The MIT license is a popular open-source license.
+codebase	The codebase has grown to a million lines.
+source code	The source code is available on GitHub.
+docs	Check the docs before asking a question.
+Stack Overflow	I found the answer on Stack Overflow.
+copy-paste	Don't just copy-paste code you don't understand.
+command line	You can do everything from the command line.
+CLI	The tool has a simple CLI.
+keyboard shortcut	Learn the keyboard shortcuts to work faster.
+cron job	A cron job backs up the database every night.
+self-hosted	We use a self-hosted version of the tool.
+SaaS	Most companies now pay for SaaS tools monthly.
+startup	He left his job to join a startup.
+tech stack	Our tech stack is Kotlin, Python and Postgres.
+SDK	Download the SDK to build Android apps.
+lowkey	I lowkey want to stay home tonight.
+highkey	I highkey love this song.
+gatekeep	Don't gatekeep the name of that cafe, tell us.
+gatekeeping	Hiding good tips from beginners is gatekeeping.
+vibe check	Let's do a quick vibe check before the meeting.
+touch grass	You've been online all day, go touch grass.
+main character	She walked in like the main character.
+main character energy	He has main character energy today.
+rent-free	That song is living in my head rent-free.
+clout	He only made that video for clout.
+clout chaser	She is a clout chaser who follows every trend.
+vibe	This cafe has a really nice vibe.
+vibes	Good vibes only this weekend.
+vibing	We were just vibing to music all evening.
+it's giving	That outfit? It's giving movie star.
+sus	That link looks a little sus.
+bussin	This noodle soup is bussin.
+mid	The movie was kind of mid.
+rizz	He has so much rizz.
+glow up	She had a total glow up after high school.
+weird flex but ok	You own forty umbrellas? Weird flex but ok.
+throw shade	Stop throwing shade at your sister.
+stan	I stan this band so much.
+fan base	The singer has a huge fan base online.
+fandom	The fandom made hundreds of fan videos.
+ghosting	Ghosting someone is not a kind way to end things.
+situationship	They are not dating, it's a situationship.
+red flag	Being rude to waiters is a red flag.
+green flag	He listens when you talk, that's a green flag.
+ick	The way he chews gives me the ick.
+delulu	She thinks the singer will reply, she's delulu.
+iconic	That scene from the movie is iconic.
+periodt	She's the best singer in the group, periodt.
+say less	You want pizza tonight? Say less.
+I'm dead	That joke was so funny, I'm dead.
+big mood	Eating cake for breakfast is a big mood.
+relatable	That meme about Monday is so relatable.
+it hits different	Coffee in the rain just hits different.
+understood the assignment	Her costume was perfect, she understood the assignment.
+not me	Not me forgetting my phone at home again.
+I'm screaming	Look at this dog's face, I'm screaming.
+living my best life	On the beach with a book, living my best life.
+self-care	Taking a long bath is my self-care.
+touch base	Let's touch base tomorrow about the plan.
+FOMO	I went to the party because of FOMO.
+JOMO	I stayed home with tea and enjoyed some JOMO.
+TBH	TBH, I didn't like the ending.
+IMO	IMO, the first book was better.
+IYKYK	That little cafe by the river, IYKYK.
+FR	This exam is so hard, FR.
+NGL	NGL, I'm a bit nervous about tomorrow.
+not gonna lie	Not gonna lie, that movie made me cry.
+ICYMI	ICYMI, the event moved to Friday.
+TL;DR	TL;DR, the meeting is cancelled.
+IRL	We finally met IRL after years of chatting online.
+DM	Send me a DM with the details.
+left on read	She left me on read for two days.
+friend zone	He's stuck in the friend zone.
+BFF	She's been my BFF since first grade.
+bestie	Thanks for the gift, bestie.
+squad	The whole squad is coming to the beach.
+fam	What's up, fam?
+bro	Thanks for the help, bro.
+sis	Sis, you look amazing today.
+homie	He's my homie from school.
+OG	I prefer the OG version of the song.
+boomer	My uncle is such a boomer about phones.
+OK boomer	He said video games are a waste of time. OK boomer.
+Gen Z	Gen Z grew up with smartphones.
+millennial	As a millennial, I still love email.
+Gen Alpha	Gen Alpha kids learn tablets before books.
+influencer	The influencer posted a review of the phone.
+content creator	She quit her job to become a content creator.
+viral	His dance video went viral overnight.
+trending	This song is trending everywhere.
+meme	My friend sent me a funny meme.
+memeable	His shocked face is very memeable.
+hashtag	Use the hashtag to join the challenge.
+photo dump	She posted a photo dump from her trip.
+doomscrolling	I stayed up late doomscrolling again.
+doomscroll	Stop doomscrolling and go to sleep.
+brain rot	Watching short videos for hours is pure brain rot.
+chronically online	Only someone chronically online would know that meme.
+terminally online	He's terminally online and knows every trend.
+screen time	My screen time was nine hours yesterday.
+digital detox	I'm doing a digital detox this weekend.
+cancel culture	People argue a lot about cancel culture.
+canceled	The singer got canceled for an old post.
+hot take	Hot take: pineapple on pizza is great.
+unpopular opinion	Unpopular opinion, but I don't like summer.
+hater	Don't listen to the haters.
+haters gonna hate	Some people didn't like it, but haters gonna hate.
+keyboard warrior	He's a keyboard warrior who argues with strangers online.
+copium	Saying we'll win next year is pure copium.
+skill issue	You lost the game again? Skill issue.
+take the L	I was wrong, so I'll take the L.
+caught in 4K	He said he was home, but he was caught in 4K at the mall.
+NPC	He just follows the crowd like an NPC.
+side quest	Buying snacks on the way was a fun side quest.
+cottagecore	Baking bread at home is very cottagecore.
+soft life	I'm choosing the soft life this year.
+that girl	She wakes at five and runs, she's that girl.
+gaslight	Don't gaslight me, I know what you said.
+gaslighting	Telling her she imagined it was gaslighting.
+love bombing	Too many gifts too soon can be love bombing.
+trauma dump	Sorry to trauma dump on you during lunch.
+overshare	I tend to overshare when I'm nervous.
+TMI	You told me about your surgery in detail? TMI.
+snatched	Your hair looks snatched today.
+on fleek	Her eyebrows are on fleek.
+lit	The party last night was lit.
+turnt	Everyone got turnt at the festival.
+vibe killer	Don't be a vibe killer, just enjoy it.
+buzzkill	The rain was a real buzzkill.
+dead inside	Five exams in one week, I'm dead inside.
+touch-starved	After months alone, he felt touch-starved.
+it is what it is	We missed the train, but it is what it is.
+on god	I didn't eat your cake, on god.
+yeet	He yeeted the ball over the fence.
+yikes	Yikes, did you see that crash?
+sheesh	Sheesh, those shoes are expensive.
+bruh	Bruh, why did you eat my fries?
+ayo	Ayo, what did you just say?
+bop	This song is a bop.
+binge	I did a three-season binge last night.
+spoiler	No spoilers, I haven't seen the finale.
+spoiler alert	Spoiler alert, the hero survives.
+fanfic	She writes fanfic about her favorite show.
+OTP	Those two characters are my OTP.
+headcanon	My headcanon is that the villain had a sad childhood.
+plot twist	Plot twist, the teacher was the thief.
+plot armor	The hero survives everything thanks to plot armor.
+cliffhanger	The episode ended on a cliffhanger.
+cozy game	I play a cozy game about farming to relax.
+gamer	He is a serious gamer.
+noob	I'm a total noob at this game.
+GG	GG, that was a great match.
+AFK	Brb, going AFK for five minutes.
+BRB	BRB, my food is ready.
+nerf	They nerfed my favorite character in the update.
+buff	The update buffed the weakest weapon.
+OP	That new character is so OP.
+the grind	Back to the grind on Monday.
+hustle culture	Hustle culture tells you to work all the time.
+quiet quitting	Quiet quitting means doing only what your job requires.
+burnout	After months of overtime, he had burnout.
+work-life balance	This job has good work-life balance.
+WFH	I'm WFH today because of the rain.
+adulting	Paying bills and cooking dinner, adulting is hard.
+thirst trap	That gym selfie is a thirst trap.
+catfishing	Catfishing means pretending to be someone else online.
+finsta	She posts silly photos on her finsta.
+soft launch	Her photo with a mystery hand was a soft launch.
+hard launch	They did a hard launch of their relationship online.
+POV	POV: you just woke up late for school.
+storytime	Storytime: how I got lost in Bangkok.
