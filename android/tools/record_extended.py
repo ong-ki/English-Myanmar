@@ -35,7 +35,8 @@ def texts() -> list[str]:
     """Everything a speaker button of an extended word can say: words, then sentences, then phrases."""
     heads, sentences, phrases = {}, {}, {}
     for line in WORDS.open(encoding="utf-8"):
-        headword, *_, slang, examples = line.rstrip("\n").split("\t")
+        fields = line.rstrip("\n").split("\t")
+        headword, slang, examples = fields[0], fields[5], fields[6]
         heads[headword] = None
         for item in filter(None, examples.split("|")):
             sentences[item.split("~")[0]] = None

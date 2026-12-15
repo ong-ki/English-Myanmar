@@ -4,11 +4,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
@@ -122,6 +129,8 @@ fun HomeSheetContent(
                             text = "Slow (0.75x)"
                         )
                     }
+                    SettingLabel("Licences")
+                    Licences()
                 }
             }
         }
@@ -132,6 +141,28 @@ fun HomeSheetContent(
 @Composable
 internal fun ChipRow(content: @Composable () -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { content() }
+}
+
+/** The notices of the data the app ships, each opened from its chip. */
+@Composable
+private fun Licences() {
+    var open by rememberSaveable { mutableStateOf<String?>(null) }
+    ChipRow {
+        LICENCES.forEach { licence ->
+            GlassChip(
+                selected = open == licence.work,
+                onClick = { open = if (open == licence.work) null else licence.work },
+                text = licence.work
+            )
+        }
+    }
+    LICENCES.firstOrNull { it.work == open }?.let { licence ->
+        // The card itself does not scroll, so the long text does inside it.
+        Column(Modifier.heightIn(max = 240.dp).verticalScroll(rememberScrollState())) {
+            Text(licence.use, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 6.dp))
+            Text(licence.text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
 }
 
 @Composable

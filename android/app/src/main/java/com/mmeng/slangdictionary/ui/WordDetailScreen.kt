@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -322,6 +323,16 @@ private fun Header(
             color = colors.onBackground,
             modifier = Modifier.padding(top = 6.dp, bottom = 2.dp)
         )
+        if (entry.pronunciation.isNotBlank()) {
+            // Only for the eye: a screen reader spelling out IPA symbols helps no one.
+            Text(
+                text = "/${entry.pronunciation}/",
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant,
+                maxLines = 2,
+                modifier = Modifier.padding(bottom = 4.dp).clearAndSetSemantics {}
+            )
+        }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
                 text = entry.burmeseWord,

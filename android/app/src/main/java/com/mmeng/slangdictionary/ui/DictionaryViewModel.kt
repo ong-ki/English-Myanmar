@@ -66,7 +66,8 @@ data class DictionaryUiState(
 ) {
     /** A word of either list. A saved one is known even before its list is loaded. */
     fun findEntry(id: Int): DictionaryEntry? =
-        allEntries.firstOrNull { it.id == id } ?: extendedWords.find(id) ?: bookmarkedEntries.firstOrNull { it.id == id }
+        allEntries.firstOrNull { it.id == id }?.let { it.copy(pronunciation = extendedWords.pronunciationOf(it.englishWord)) }
+            ?: extendedWords.find(id) ?: bookmarkedEntries.firstOrNull { it.id == id }
 
     /** The searched text as it should be saved: in Unicode, without stray spaces. */
     val searchedWord: String get() = (convertedQuery ?: resultsQuery).trim()

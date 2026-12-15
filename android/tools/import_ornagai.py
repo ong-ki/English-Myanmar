@@ -8,11 +8,12 @@ Shwe. Its readme says the words come from the "MZ dictionary"; check the rights 
         path/to/tatoeba path/to/wordnet
 
 The tatoeba folder holds eng_sentences.tsv, mya_sentences.tsv and mya-eng_links.tsv from tatoeba.org; the
-wordnet folder holds the WordNet files data.noun, data.verb, data.adj and data.adv.
+wordnet folder holds the WordNet files data.noun, data.verb, data.adj and data.adv. Pronunciations come from
+the CMU Pronouncing Dictionary (see pronunciation.py).
 
 Needs Java, to convert the old Zawgyi text to Unicode. Each output line is:
 headword, word type, short Burmese meaning, all meanings ("|" between lines), other spellings (";"),
-slang and phrases, example sentences.
+slang and phrases, example sentences, English pronunciation (IPA without slashes, or empty).
 Corrected meanings are in meaning_fixes.tsv (by hand) and claude_meanings.tsv (reviewed by Claude), and sentence
 translations that need no check in manual_translations.tsv (by hand) and claude_translations.tsv (by Claude).
 Saved words are remembered by line number, so the words of the current list keep their lines (see
@@ -27,6 +28,7 @@ import sys
 from pathlib import Path
 
 from ornagai_extras import add_extras
+from pronunciation import pronounce
 from translation_check import read_lines
 
 TOOLS = Path(__file__).resolve().parent
@@ -220,6 +222,8 @@ def main() -> None:
         output.append(fields)
     keep_line_numbers(output)
     add_extras(output, SEED, Path(tatoeba), Path(wordnet))
+    for fields in output:
+        fields.append(pronounce(fields[0], fields[1]))
     OUTPUT.write_text("".join("\t".join(fields) + "\n" for fields in output), encoding="utf-8")
     print(f"{len(output)} words, {OUTPUT.stat().st_size / 1_000_000:.1f} MB")
 

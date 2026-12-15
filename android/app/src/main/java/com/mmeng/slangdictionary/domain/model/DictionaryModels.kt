@@ -38,5 +38,7 @@ data class DictionaryEntry(
     /** Bundled recording, relative to the assets folder. Written by tools/generate_audio.py. */
     val audioAsset: String? = null,
     val audioUrl: String? = null,
-    val isBookmarked: Boolean = false
+    val isBookmarked: Boolean = false,
+    /** American English in IPA, without the slashes; from the CMU Pronouncing Dictionary. */
+    val pronunciation: String = ""
 )

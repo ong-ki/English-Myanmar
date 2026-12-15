@@ -16,12 +16,15 @@ class ExtendedWords private constructor(private val items: List<Item>) {
         val entry: DictionaryEntry,
         val keys: List<String>,
         private val slang: String,
-        private val sentences: String
+        private val sentences: String,
+        /** IPA without the slashes, or empty. */
+        val pronunciation: String
     ) {
         val key = keys.first()
         val paddedKey = if (' ' in key) padded(key) else key
 
         fun fullEntry() = entry.copy(
+            pronunciation = pronunciation,
             localSlang = slang.unpack().map { (term, register, context, note, english, burmese, audio) ->
                 SlangItem(term, register, context, note, english, burmese, audio.ifEmpty { null })
             },
@@ -55,6 +58,10 @@ class ExtendedWords private constructor(private val items: List<Item>) {
     fun prepare() {
         meanings.size
     }
+
+    /** How [englishWord] is said, for a word of the main dictionary that has none of its own. */
+    fun pronunciationOf(englishWord: String): String =
+        byKey[latinKey(englishWord)]?.firstNotNullOfOrNull { it.pronunciation.ifEmpty { null } }.orEmpty()
 
     /** The whole entry, including the slang and sentences that search results leave out. */
     fun find(id: Int): DictionaryEntry? = items.getOrNull(id - FIRST_ID)?.fullEntry()
@@ -151,7 +158,7 @@ class ExtendedWords private constructor(private val items: List<Item>) {
 
         private val NOTE_IN_BRACKETS = Regex("\\(.*?\\)")
 
-        /** Reads the lines written by tools/import_ornagai.py. */
+        /** Reads the lines written by tools/import_ornagai.py; older lists have no 8th column, the pronunciation. */
         fun parse(lines: Sequence<String>): ExtendedWords = ExtendedWords(
             lines.filter { it.isNotEmpty() }.mapIndexed { index, line ->
                 val fields = line.split('\t')
@@ -167,7 +174,7 @@ class ExtendedWords private constructor(private val items: List<Item>) {
                     exampleSentences = emptyList()
                 )
                 val names = listOf(if ('(' in headword) headword.replace(NOTE_IN_BRACKETS, "").ifBlank { headword } else headword) + others.split(';')
-                Item(entry, names.map(::latinKey).filter { it.isNotEmpty() }.distinct().ifEmpty { listOf(headword.lowercase()) }, fields[5], fields[6])
+                Item(entry, names.map(::latinKey).filter { it.isNotEmpty() }.distinct().ifEmpty { listOf(headword.lowercase()) }, fields[5], fields[6], fields.getOrElse(7) { "" })
             }.toList()
         )
     }

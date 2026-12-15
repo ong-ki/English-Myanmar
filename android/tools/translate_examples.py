@@ -25,10 +25,11 @@ CHUNK = 400
 def pending(corpus: Path, skip_done: bool = True) -> list[str]:
     common = Counter()
     for line in corpus.open(encoding="utf-8"):
-        common.update(set(re.findall(r"[a-z']+", line.split("\t")[-1].lower())))
+        common.update(set(re.findall(r"[a-z']+", line.split("\t")[6].lower())))
     ranked: dict[str, tuple] = {}
     for line in WORDS.open(encoding="utf-8"):
-        headword, *_, slang, sentences = line.rstrip("\n").split("\t")
+        fields = line.rstrip("\n").split("\t")
+        headword, slang, sentences = fields[0], fields[5], fields[6]
         found = [(i, *item.split("~")) for i, item in enumerate(sentences.split("|")) if item]
         found += [(2, *item.split("~")[4:6]) for item in slang.split("|") if item]
         words = headword.lower().split()
