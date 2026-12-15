@@ -40,10 +40,14 @@ class MainActivity : ComponentActivity() {
         viewModelFactory {
             initializer {
                 val db = DictionaryDatabase.getInstance(applicationContext)
+                val connectivityObserver = ConnectivityObserver(applicationContext)
                 DictionaryViewModel(
                     repository = DictionaryRepositoryImpl(applicationContext, db.dictionaryDao()),
-                    audioManager = AudioPronunciationManager(applicationContext),
-                    connectivityObserver = ConnectivityObserver(applicationContext),
+                    audioManager = AudioPronunciationManager(
+                        context = applicationContext,
+                        isOnline = { connectivityObserver.isOnline.value }
+                    ),
+                    connectivityObserver = connectivityObserver,
                     missingWordsStore = MissingWordsStore(applicationContext),
                     recentSearchDao = db.recentSearchDao()
                 )

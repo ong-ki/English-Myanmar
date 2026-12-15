@@ -12,6 +12,7 @@ import androidx.media3.datasource.ByteArrayDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.io.IOException
 
 sealed interface AudioPlaybackState {
@@ -42,49 +44,150 @@ enum class AudioClipKind { WORD, SLANG, SENTENCE }
  * Plays English pronunciation through Media3 ExoPlayer, trying in order:
  * 1. The natural-voice MP3 bundled in the app, as its own file or inside the [ClipPack]. Works offline.
  * 2. A human recording: the entry's audioUrl, or the Free Dictionary API for single words.
- *    Downloads are cached, so they also replay offline.
- * 3. The device's robotic text-to-speech, always labelled as such.
+ *    Downloads are cached, so they also replay offline; network fetches are skipped when offline.
+ * 3. The device's offline English text-to-speech, always labelled as such.
  *
  * The player and the speech engine are heavy, so each is created when it is first needed, at most once,
  * and given back by [release]. Playing again after that creates them anew.
  */
-class AudioPronunciationManager(context: Context) {
-
-    private val appContext = context.applicationContext
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val clipPack = ClipPack(appContext.assets)
-    private val dictionaryClient by lazy { FreeDictionaryClient(appContext) }
-
-    private var player: ExoPlayer? = null
-    private var robotVoice: RobotVoice? = null
+class AudioPronunciationManager internal constructor(
+    private val assetExists: (String) -> Boolean,
+    private val findPackedClip: (String) -> ByteArray?,
+    private val downloadDirectUrl: suspend (url: String, key: String) -> File?,
+    private val getCachedWordAudio: suspend (word: String) -> CachedWordAudio?,
+    private val fetchOrGetCachedWordAudio: suspend (word: String) -> CachedWordAudio?,
+    private val playAssetUri: (path: String, speechRate: Float) -> Unit,
+    private val playPackedClip: (mp3: ByteArray, speechRate: Float) -> Unit,
+    private val playFileUri: (file: File, speechRate: Float) -> Unit,
+    private val stopMediaPlayer: () -> Unit,
+    private val releaseMediaPlayer: () -> Unit,
+    private val createSpeechFallback: (onFinished: (String?) -> Unit, onError: (String?) -> Unit) -> SpeechFallback,
+    private val isOnline: () -> Boolean = { true },
+    mainDispatcher: CoroutineDispatcher = Dispatchers.Main.immediate,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+) {
+    private val scope = CoroutineScope(SupervisorJob() + mainDispatcher)
+    private var robotVoice: SpeechFallback? = null
     private var activeJob: Job? = null
 
     private val _playbackState = MutableStateFlow<AudioPlaybackState>(AudioPlaybackState.Idle)
     val playbackState: StateFlow<AudioPlaybackState> = _playbackState.asStateFlow()
 
-    private val playerListener = object : Player.Listener {
-        override fun onPlaybackStateChanged(playbackState: Int) {
-            if (playbackState == Player.STATE_ENDED) {
-                _playbackState.value = AudioPlaybackState.Idle
-            }
-        }
+    companion object {
+        private class ExoPlayerHolder(
+            private val appContext: Context,
+            private val onEnded: () -> Unit,
+            private val onError: () -> Unit
+        ) {
+            private var player: ExoPlayer? = null
 
-        override fun onPlayerError(error: PlaybackException) {
-            val activeKey = (_playbackState.value as? AudioPlaybackState.Playing)?.key
-                ?: (_playbackState.value as? AudioPlaybackState.Loading)?.key
-                ?: ""
-            _playbackState.value = AudioPlaybackState.Error(
-                key = activeKey,
-                message = "Audio playback interrupted. Tap to retry."
-            )
+            private val listener = object : Player.Listener {
+                override fun onPlaybackStateChanged(playbackState: Int) {
+                    if (playbackState == Player.STATE_ENDED) onEnded()
+                }
+
+                override fun onPlayerError(error: PlaybackException) = onError()
+            }
+
+            private fun getOrCreate(): ExoPlayer =
+                player ?: ExoPlayer.Builder(appContext).build().also {
+                    it.addListener(listener)
+                    player = it
+                }
+
+            fun playUri(uri: Uri, speechRate: Float) = start(speechRate) {
+                setMediaItem(MediaItem.fromUri(uri))
+            }
+
+            @OptIn(UnstableApi::class)
+            fun playClip(mp3: ByteArray, speechRate: Float) {
+                val source = ProgressiveMediaSource.Factory { ByteArrayDataSource(mp3) }
+                    .createMediaSource(MediaItem.fromUri(Uri.EMPTY))
+                start(speechRate) { setMediaSource(source) }
+            }
+
+            private fun start(speechRate: Float, load: ExoPlayer.() -> Unit) {
+                getOrCreate().run {
+                    stop()
+                    load()
+                    playbackParameters = PlaybackParameters(speechRate)
+                    prepare()
+                    playWhenReady = true
+                }
+            }
+
+            fun stop() {
+                player?.stop()
+            }
+
+            fun release() {
+                player?.release()
+                player = null
+            }
         }
     }
 
-    private fun player(): ExoPlayer =
-        player ?: ExoPlayer.Builder(appContext).build().also {
-            it.addListener(playerListener)
-            player = it
-        }
+    constructor(context: Context, isOnline: () -> Boolean = { true }) : this(
+        appContext = context.applicationContext,
+        isOnline = isOnline
+    )
+
+    private constructor(
+        appContext: Context,
+        isOnline: () -> Boolean,
+        clipPack: ClipPack = ClipPack(appContext.assets),
+        dictionaryClient: Lazy<FreeDictionaryClient> = lazy { FreeDictionaryClient(appContext) },
+        stateRef: Array<AudioPronunciationManager?> = arrayOfNulls(1),
+        exoHolder: ExoPlayerHolder = ExoPlayerHolder(
+            appContext = appContext,
+            onEnded = { stateRef[0]?.onMediaEnded() },
+            onError = { stateRef[0]?.onMediaError() }
+        )
+    ) : this(
+        assetExists = { path ->
+            try {
+                appContext.assets.open(path).close()
+                true
+            } catch (_: IOException) {
+                false
+            }
+        },
+        findPackedClip = { text ->
+            try {
+                clipPack.find(text)
+            } catch (_: IOException) {
+                null
+            }
+        },
+        downloadDirectUrl = { url, key -> dictionaryClient.value.downloadDirectUrl(url, key) },
+        getCachedWordAudio = { word -> dictionaryClient.value.getCachedWordAudio(word) },
+        fetchOrGetCachedWordAudio = { word -> dictionaryClient.value.fetchOrGetCachedWordAudio(word) },
+        playAssetUri = { path, rate -> exoHolder.playUri(Uri.parse("asset:///$path"), rate) },
+        playPackedClip = { mp3, rate -> exoHolder.playClip(mp3, rate) },
+        playFileUri = { file, rate -> exoHolder.playUri(Uri.fromFile(file), rate) },
+        stopMediaPlayer = exoHolder::stop,
+        releaseMediaPlayer = exoHolder::release,
+        createSpeechFallback = { onFinished, onFailed ->
+            RobotVoice(appContext, onFinished = onFinished, onFailed = onFailed)
+        },
+        isOnline = isOnline
+    ) {
+        stateRef[0] = this
+    }
+
+    internal fun onMediaEnded() {
+        _playbackState.value = AudioPlaybackState.Idle
+    }
+
+    internal fun onMediaError() {
+        val activeKey = (_playbackState.value as? AudioPlaybackState.Playing)?.key
+            ?: (_playbackState.value as? AudioPlaybackState.Loading)?.key
+            ?: ""
+        _playbackState.value = AudioPlaybackState.Error(
+            key = activeKey,
+            message = "Audio playback interrupted. Tap to retry."
+        )
+    }
 
     /**
      * Speech callbacks arrive late on a background thread, so only clear the state if the clip that
@@ -94,6 +197,19 @@ class AudioPronunciationManager(context: Context) {
         _playbackState.update { current ->
             if (current is AudioPlaybackState.Playing && current.key == utteranceId) {
                 AudioPlaybackState.Idle
+            } else {
+                current
+            }
+        }
+    }
+
+    private fun failUtterance(utteranceId: String?) {
+        _playbackState.update { current ->
+            if (current is AudioPlaybackState.Playing && current.key == utteranceId) {
+                AudioPlaybackState.Error(
+                    key = current.key,
+                    message = "Device voice playback failed. Tap to retry."
+                )
             } else {
                 current
             }
@@ -121,34 +237,41 @@ class AudioPronunciationManager(context: Context) {
 
         activeJob = scope.launch {
             try {
-                if (audioAsset != null && assetExists(audioAsset)) {
-                    playUri(key, Uri.parse("asset:///$audioAsset"), speechRate, "Natural voice")
+                if (audioAsset != null && withContext(ioDispatcher) { assetExists(audioAsset) }) {
+                    _playbackState.value = AudioPlaybackState.Playing(key = key, sourceLabel = "Natural voice")
+                    playAssetUri(audioAsset, speechRate)
                     return@launch
                 }
 
-                val packed = withContext(Dispatchers.IO) { findPackedClip(text) }
+                val packed = withContext(ioDispatcher) { findPackedClip(text) }
                 if (packed != null) {
-                    playClip(key, packed, speechRate)
+                    _playbackState.value = AudioPlaybackState.Playing(key = key, sourceLabel = "Natural voice")
+                    playPackedClip(packed, speechRate)
                     return@launch
                 }
 
-                if (!audioUrl.isNullOrBlank()) {
-                    val file = withContext(Dispatchers.IO) { dictionaryClient }.downloadDirectUrl(audioUrl, key)
+                val online = isOnline()
+                if (!audioUrl.isNullOrBlank() && online) {
+                    val file = withContext(ioDispatcher) { downloadDirectUrl(audioUrl, key) }
                     if (file != null) {
-                        playUri(key, Uri.fromFile(file), speechRate, "Human recording")
+                        _playbackState.value = AudioPlaybackState.Playing(key = key, sourceLabel = "Human recording")
+                        playFileUri(file, speechRate)
                         return@launch
                     }
                 }
 
                 val singleWord = extractSingleWord(text, allowSlashSplit = kind == AudioClipKind.WORD)
-                val wordAudio = singleWord?.let { withContext(Dispatchers.IO) { dictionaryClient }.fetchOrGetCachedWordAudio(it) }
+                val wordAudio = singleWord?.let { word ->
+                    withContext(ioDispatcher) {
+                        if (online) fetchOrGetCachedWordAudio(word) else getCachedWordAudio(word)
+                    }
+                }
                 if (wordAudio != null) {
-                    playUri(
-                        key,
-                        Uri.fromFile(wordAudio.file),
-                        speechRate,
-                        "${wordAudio.accent} human recording · Free Dictionary"
+                    _playbackState.value = AudioPlaybackState.Playing(
+                        key = key,
+                        sourceLabel = "${wordAudio.accent} human recording · Free Dictionary"
                     )
+                    playFileUri(wordAudio.file, speechRate)
                     return@launch
                 }
 
@@ -165,58 +288,26 @@ class AudioPronunciationManager(context: Context) {
         }
     }
 
-    private suspend fun assetExists(path: String): Boolean = withContext(Dispatchers.IO) {
-        try {
-            appContext.assets.open(path).close()
-            true
-        } catch (_: IOException) {
-            false
-        }
-    }
-
-    private fun findPackedClip(text: String): ByteArray? = try {
-        clipPack.find(text)
-    } catch (_: IOException) {
-        null
-    }
-
-    private fun playUri(key: String, uri: Uri, speechRate: Float, sourceLabel: String) {
-        start(key, speechRate, sourceLabel) { setMediaItem(MediaItem.fromUri(uri)) }
-    }
-
-    @OptIn(UnstableApi::class)
-    private fun playClip(key: String, mp3: ByteArray, speechRate: Float) {
-        val source = ProgressiveMediaSource.Factory { ByteArrayDataSource(mp3) }
-            .createMediaSource(MediaItem.fromUri(Uri.EMPTY))
-        start(key, speechRate, "Natural voice") { setMediaSource(source) }
-    }
-
-    private fun start(key: String, speechRate: Float, sourceLabel: String, load: ExoPlayer.() -> Unit) {
-        _playbackState.value = AudioPlaybackState.Playing(key = key, sourceLabel = sourceLabel)
-        player().run {
-            stop()
-            load()
-            playbackParameters = PlaybackParameters(speechRate)
-            prepare()
-            playWhenReady = true
-        }
-    }
-
     private suspend fun playRobotVoice(key: String, text: String, speechRate: Float) {
-        val voice = robotVoice ?: RobotVoice(appContext, onFinished = ::finishUtterance).also { robotVoice = it }
+        val voice = robotVoice ?: createSpeechFallback(::finishUtterance, ::failUtterance).also { robotVoice = it }
         if (!voice.awaitReady()) {
             _playbackState.value = AudioPlaybackState.Error(
                 key = key,
-                message = "No recording available for this yet."
+                message = "No offline English voice available on this device."
             )
             return
         }
         _playbackState.value = AudioPlaybackState.Playing(
             key = key,
-            sourceLabel = "Robotic device voice · no natural recording available",
+            sourceLabel = "Robotic device voice · offline fallback",
             isRobotVoice = true
         )
-        voice.speak(key, text, speechRate)
+        if (!voice.speak(key, text, speechRate)) {
+            _playbackState.value = AudioPlaybackState.Error(
+                key = key,
+                message = "Device voice playback failed. Tap to retry."
+            )
+        }
     }
 
     private fun extractSingleWord(text: String, allowSlashSplit: Boolean): String? {
@@ -235,7 +326,7 @@ class AudioPronunciationManager(context: Context) {
     fun stop() {
         activeJob?.cancel()
         activeJob = null
-        player?.stop()
+        stopMediaPlayer()
         robotVoice?.stop()
         _playbackState.value = AudioPlaybackState.Idle
     }
@@ -243,8 +334,7 @@ class AudioPronunciationManager(context: Context) {
     /** Frees the player and the speech engine, for as long as nothing is played. */
     fun release() {
         stop()
-        player?.release()
-        player = null
+        releaseMediaPlayer()
         robotVoice?.shutdown()
         robotVoice = null
     }

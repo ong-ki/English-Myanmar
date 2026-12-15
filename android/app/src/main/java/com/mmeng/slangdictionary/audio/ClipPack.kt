@@ -2,6 +2,7 @@ package com.mmeng.slangdictionary.audio
 
 import android.content.res.AssetManager
 import java.io.DataInputStream
+import java.io.IOException
 import java.nio.ByteBuffer
 import java.security.MessageDigest
 
@@ -30,7 +31,13 @@ class ClipPack(
         }
     )
 
-    private val index: ByteBuffer by lazy { ByteBuffer.wrap(readIndex()) }
+    private val index: ByteBuffer by lazy {
+        try {
+            ByteBuffer.wrap(readIndex())
+        } catch (_: IOException) {
+            ByteBuffer.allocate(0)
+        }
+    }
 
     /** The MP3 of exactly this text, or null if it was never recorded. Reads from disk. */
     fun find(text: String): ByteArray? {
