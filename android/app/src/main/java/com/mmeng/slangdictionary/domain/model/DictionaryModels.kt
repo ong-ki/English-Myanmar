@@ -19,7 +19,6 @@ data class SlangItem(
 data class ExampleSentence(
     val english: String,
     val burmese: String,
-    val slangHighlight: String? = null,
     /** Bundled recording, relative to the assets folder. Written by tools/generate_audio.py. */
     val audioAsset: String? = null
 )

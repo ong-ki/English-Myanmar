@@ -19,8 +19,12 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.mmeng.slangdictionary.audio.AudioPronunciationManager
 import com.mmeng.slangdictionary.audio.ConnectivityObserver
+import com.mmeng.slangdictionary.data.ai.GeminiRepository
+import com.mmeng.slangdictionary.data.ai.SharedPrefsGeminiSeenHistoryStore
+import com.mmeng.slangdictionary.data.ai.SharedPrefsGeminiSettingsStore
 import com.mmeng.slangdictionary.data.local.DictionaryDatabase
 import com.mmeng.slangdictionary.data.local.MissingWordsStore
+import com.mmeng.slangdictionary.data.local.SharedPrefsWordOverrideStore
 import com.mmeng.slangdictionary.data.repository.DictionaryRepositoryImpl
 import com.mmeng.slangdictionary.ui.DictionaryApp
 import com.mmeng.slangdictionary.ui.DictionaryViewModel
@@ -41,15 +45,26 @@ class MainActivity : ComponentActivity() {
             initializer {
                 val db = DictionaryDatabase.getInstance(applicationContext)
                 val connectivityObserver = ConnectivityObserver(applicationContext)
+                val geminiSettingsStore = SharedPrefsGeminiSettingsStore(applicationContext)
+                val geminiSeenHistoryStore = SharedPrefsGeminiSeenHistoryStore(applicationContext)
+                val geminiRepository = GeminiRepository(
+                    settingsStore = geminiSettingsStore,
+                    isOnline = { connectivityObserver.isOnline.value },
+                    seenHistoryStore = geminiSeenHistoryStore
+                )
                 DictionaryViewModel(
                     repository = DictionaryRepositoryImpl(applicationContext, db.dictionaryDao()),
                     audioManager = AudioPronunciationManager(
                         context = applicationContext,
-                        isOnline = { connectivityObserver.isOnline.value }
+                        isOnline = { connectivityObserver.isOnline.value },
+                        geminiApiKeyProvider = { geminiSettingsStore.apiKey.value }
                     ),
                     connectivityObserver = connectivityObserver,
                     missingWordsStore = MissingWordsStore(applicationContext),
-                    recentSearchDao = db.recentSearchDao()
+                    recentSearchDao = db.recentSearchDao(),
+                    geminiSettingsStore = geminiSettingsStore,
+                    geminiRepository = geminiRepository,
+                    wordOverrideStore = SharedPrefsWordOverrideStore(applicationContext)
                 )
             }
         }

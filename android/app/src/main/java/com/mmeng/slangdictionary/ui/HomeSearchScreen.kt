@@ -33,6 +33,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FilterList
@@ -46,9 +47,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -60,9 +63,13 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
+import com.mmeng.slangdictionary.data.ai.GeminiUiState
+import com.mmeng.slangdictionary.data.ai.SearchAssistantAnswer
+import com.mmeng.slangdictionary.data.local.SavedOfflineEntries
 import com.mmeng.slangdictionary.domain.FeaturedWord
 import com.mmeng.slangdictionary.domain.model.DictionaryEntry
 import com.mmeng.slangdictionary.domain.search.MatchLevel
@@ -75,6 +82,7 @@ import com.mmeng.slangdictionary.ui.components.Pill
 import com.mmeng.slangdictionary.ui.components.RadialMenu
 import com.mmeng.slangdictionary.ui.components.RadialMenuItem
 import com.mmeng.slangdictionary.ui.components.SearchBarHeight
+import com.mmeng.slangdictionary.ui.components.SearchHints
 import com.mmeng.slangdictionary.ui.components.ambientBackground
 import com.mmeng.slangdictionary.ui.components.fadingEdges
 import com.mmeng.slangdictionary.ui.components.glassBackdrop
@@ -88,6 +96,7 @@ import com.mmeng.slangdictionary.ui.theme.ThemeMode
 import com.mmeng.slangdictionary.ui.theme.accentText
 import com.mmeng.slangdictionary.ui.theme.isDark
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private val TopGap = 10.dp
 private const val TYPING_PAUSE_MS = 500L
@@ -122,8 +131,20 @@ fun HomeSearchScreen(
     bookmarkEraser: ListEraser<Int>,
     missingWordEraser: ListEraser<String>,
     onPartOfSpeechSelected: (String) -> Unit,
+    onBookmarkRemoved: (Int) -> Unit,
     onMissingWordSaved: (word: String, saved: Boolean) -> Unit,
-    onEntryClick: (DictionaryEntry) -> Unit
+    onEntryClick: (DictionaryEntry) -> Unit,
+    geminiApiKey: String,
+    geminiModelId: String,
+    geminiSearchState: GeminiSearchState,
+    onAskGemini: (query: String, convertedQuery: String?, forceRefresh: Boolean) -> Unit,
+    onDismissGeminiSearch: () -> Unit,
+    onOpenGeminiKeyDialog: () -> Unit,
+    onClearGeminiApiKey: () -> Unit,
+    onSelectGeminiModel: (String) -> Unit,
+    onPlayGeminiSentence: (key: String, text: String) -> Unit,
+    onSaveGeminiSearchOffline: (SearchAssistantAnswer, String) -> Unit = { _, _ -> },
+    searchHints: List<String> = SearchHints
 ) {
     var menuExpanded by rememberSaveable { mutableStateOf(false) }
     var openSheet by rememberSaveable { mutableStateOf<HomeSheet?>(null) }
@@ -132,6 +153,7 @@ fun HomeSearchScreen(
     var sheetOrigin by remember { mutableStateOf(Offset.Unspecified) }
     val backdrop = rememberGlassBackdrop()
     val focusManager = LocalFocusManager.current
+    val coroutineScope = rememberCoroutineScope()
     val isTyping = WindowInsets.isImeVisible
     // While typing, matches for the unfinished word come first; the missing word card waits until the
     // keyboard closes, or for a pause when there is nothing else to show.
@@ -154,10 +176,23 @@ fun HomeSearchScreen(
         animationSpec = spring(stiffness = Spring.StiffnessMedium, visibilityThreshold = 0.001f),
         label = "results"
     )
+    val isScrolledDown by remember(listState) {
+        derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0 }
+    }
+    LaunchedEffect(geminiSearchState.query, geminiSearchState.state) {
+        if (geminiSearchState.query.isNotEmpty() &&
+            (geminiSearchState.state is GeminiUiState.Loading || geminiSearchState.state is GeminiUiState.Success)
+        ) {
+            listState.animateScrollToItem(0)
+        }
+    }
     BackHandler(enabled = !isIdle) {
         focusManager.clearFocus()
         onQueryChange("")
         onPartOfSpeechSelected("All")
+    }
+    BackHandler(enabled = !isIdle && isScrolledDown && openSheet == null) {
+        coroutineScope.launch { listState.animateScrollToItem(0) }
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -207,30 +242,90 @@ fun HomeSearchScreen(
                             )
                         }
                     }
-                    if (showMissing) {
+                    val effectiveSearchWord = state.searchedWord.ifBlank { query.trim() }
+                    val showGeminiCard = query.isNotBlank() &&
+                        geminiSearchState.state != GeminiUiState.Idle &&
+                        geminiSearchState.query.equals(effectiveSearchWord, ignoreCase = true)
+                    val hasGeminiAnswer = showGeminiCard && geminiSearchState.state is GeminiUiState.Success
+
+                    if (showGeminiCard) {
+                        item(key = "gemini-search-result") {
+                            val isSavedOffline = remember(geminiSearchState, state.allEntries) {
+                                val answer = (geminiSearchState.state as? GeminiUiState.Success)?.data
+                                answer != null && SavedOfflineEntries.isAlreadySaved(
+                                    term = SavedOfflineEntries.canonicalTerm(answer, geminiSearchState.query),
+                                    existingEntries = state.allEntries
+                                )
+                            }
+                            GeminiSearchResultCard(
+                                query = geminiSearchState.query,
+                                state = geminiSearchState.state,
+                                audioState = state.audioState,
+                                isSavedOffline = isSavedOffline,
+                                onSaveToOffline = { answer ->
+                                    onSaveGeminiSearchOffline(answer, geminiSearchState.query)
+                                },
+                                onRetry = { forceRefresh ->
+                                    onAskGemini(query, state.convertedQuery, forceRefresh)
+                                },
+                                onSetupKey = onOpenGeminiKeyDialog,
+                                onTermClick = { term ->
+                                    focusManager.clearFocus()
+                                    onRecentSearchClick(term)
+                                },
+                                onPlayExample = onPlayGeminiSentence,
+                                onDismiss = onDismissGeminiSearch,
+                                onCollapsed = {
+                                    coroutineScope.launch { listState.animateScrollToItem(0) }
+                                }
+                            )
+                        }
+                    }
+
+                    if (showMissing && !hasGeminiAnswer) {
                         item(key = "missing") {
+                            val distinctSimilar = remember(state.similarSuggestions, state.entries) {
+                                state.similarSuggestions - state.entries.take(5).toSet()
+                            }
                             MissingWordCard(
                                 word = state.searchedWord,
                                 isSaved = state.isSearchedWordSaved,
                                 // Words already at the top of the results are not listed twice.
-                                similar = state.similarSuggestions - state.entries.take(5).toSet(),
+                                similar = distinctSimilar,
                                 hasRelated = state.entries.isNotEmpty(),
                                 onSavedChange = { onMissingWordSaved(state.searchedWord, it) },
+                                onAskGemini = {
+                                    focusManager.clearFocus()
+                                    onAskGemini(query, state.convertedQuery, false)
+                                },
                                 onWordClick = onSuggestionClick
                             )
                         }
-                        if (state.entries.isNotEmpty()) {
-                            item(key = "related") {
-                                Text(
-                                    text = "Related words",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = colors.onSurfaceVariant,
-                                    modifier = Modifier.padding(start = 4.dp, top = 6.dp)
-                                )
-                            }
+                    }
+                    if (showMissing && state.entries.isNotEmpty()) {
+                        item(key = "related") {
+                            Text(
+                                text = "Related words",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = colors.onSurfaceVariant,
+                                modifier = Modifier.padding(start = 4.dp, top = 6.dp)
+                            )
                         }
-                    } else if (isTyping && query.isNotBlank() && state.liveSuggestions.isNotEmpty()) {
+                    } else if (!showMissing && isTyping && query.isNotBlank() && state.liveSuggestions.isNotEmpty()) {
                         item(key = "suggestions") { LiveSuggestions(state, onSuggestionClick) }
+                    }
+
+                    if (query.isNotBlank() && !showMissing && !showGeminiCard) {
+                        item(key = "ask-gemini-row") {
+                            AskGeminiRow(
+                                query = effectiveSearchWord,
+                                hasApiKey = geminiApiKey.isNotBlank(),
+                                onClick = {
+                                    focusManager.clearFocus()
+                                    onAskGemini(query, state.convertedQuery, false)
+                                }
+                            )
+                        }
                     }
                     if (state.entries.isEmpty() && state.matchesInAllCount > 0) {
                         item(key = "filtered-out") {
@@ -289,6 +384,7 @@ fun HomeSearchScreen(
                     onSearchSubmit()
                 },
                 backdrop = backdrop,
+                hints = searchHints,
                 modifier = Modifier
                     .offset { IntOffset(0, lerp(idleBarTop, barTop, resultsProgress).roundToPx()) }
                     .padding(horizontal = 14.dp),
@@ -335,8 +431,14 @@ fun HomeSearchScreen(
                 recentSearchEraser = recentSearchEraser,
                 bookmarkEraser = bookmarkEraser,
                 missingWordEraser = missingWordEraser,
+                onBookmarkRemoved = onBookmarkRemoved,
                 onMissingWordRemoved = { onMissingWordSaved(it, false) },
                 onPartOfSpeechSelected = onPartOfSpeechSelected,
+                geminiApiKey = geminiApiKey,
+                geminiModelId = geminiModelId,
+                onOpenGeminiKeyDialog = onOpenGeminiKeyDialog,
+                onClearGeminiApiKey = onClearGeminiApiKey,
+                onSelectGeminiModel = onSelectGeminiModel,
                 onDismiss = { openSheet = null }
             )
         }
@@ -408,11 +510,19 @@ private fun ResultCard(entry: DictionaryEntry, source: MatchSource?, isSaved: Bo
         verticalAlignment = Alignment.Top
     ) {
         Column(Modifier.weight(1f)) {
-            Text(text = entry.englishWord, style = BurmeseTitleStyle, color = colors.onSurface)
+            Text(
+                text = entry.englishWord,
+                style = BurmeseTitleStyle,
+                color = colors.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
             Text(
                 text = "${entry.burmeseWord} · ${entry.partOfSpeech}",
                 style = BurmeseBodyStyle,
-                color = colors.onSurfaceVariant
+                color = colors.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
             if (entry.localSlang.isNotEmpty()) {
                 FlowRow(
@@ -420,7 +530,7 @@ private fun ResultCard(entry: DictionaryEntry, source: MatchSource?, isSaved: Bo
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
                     verticalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    entry.localSlang.forEach { Pill(it.term) }
+                    entry.localSlang.take(3).forEach { Pill(it.term) }
                 }
             }
             source?.let { MatchReason(it, Modifier.padding(top = 4.dp)) }
@@ -474,10 +584,57 @@ private fun FilteredOutCard(state: DictionaryUiState, onShowAll: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
-            text = "The ${state.selectedPartOfSpeech} filter is hiding ${state.matchesInAllCount} result(s).",
-            style = MaterialTheme.typography.bodyMedium
+            text = "${state.matchesInAllCount} more in other word types",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        GlassButton(text = "Show all word types", onClick = onShowAll, accented = true)
+        GlassButton(text = "Show all", onClick = onShowAll, accented = true)
+    }
+}
+
+/** Compact opt-in trigger for natural phrases, idioms/slang, or Burmese/English phrasing via Gemini. */
+@Composable
+private fun AskGeminiRow(
+    query: String,
+    hasApiKey: Boolean,
+    onClick: () -> Unit
+) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .glassCardButton(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Default.AutoAwesome,
+            contentDescription = null,
+            tint = colors.accentText,
+            modifier = Modifier.size(18.dp)
+        )
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = "Ask Gemini about \"$query\"",
+                style = BurmeseBodyStyle,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = if (hasApiKey) {
+                    "AI definition, grammar & examples"
+                } else {
+                    "Add Gemini API key to enable"
+                },
+                style = MaterialTheme.typography.labelMedium,
+                color = colors.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 
@@ -494,12 +651,16 @@ internal fun WordRow(entry: DictionaryEntry, onClick: () -> Unit) {
             text = entry.englishWord,
             style = BurmeseBodyStyle,
             fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
         Text(
             text = entry.burmeseWord,
             style = BurmeseBodyStyle,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }

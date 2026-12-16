@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Key
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,8 +21,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
+import com.mmeng.slangdictionary.data.ai.GeminiModel
+import com.mmeng.slangdictionary.data.ai.SharedPrefsGeminiSettingsStore
 import com.mmeng.slangdictionary.domain.model.DictionaryEntry
 import com.mmeng.slangdictionary.ui.components.BloomingCard
+import com.mmeng.slangdictionary.ui.components.GlassButton
 import com.mmeng.slangdictionary.ui.components.GlassChip
 import com.mmeng.slangdictionary.ui.components.rememberBloomState
 import com.mmeng.slangdictionary.ui.theme.ThemeMode
@@ -53,8 +58,14 @@ fun HomeSheetContent(
     recentSearchEraser: ListEraser<String>,
     bookmarkEraser: ListEraser<Int>,
     missingWordEraser: ListEraser<String>,
+    onBookmarkRemoved: (Int) -> Unit,
     onMissingWordRemoved: (String) -> Unit,
     onPartOfSpeechSelected: (String) -> Unit,
+    geminiApiKey: String,
+    geminiModelId: String,
+    onOpenGeminiKeyDialog: () -> Unit,
+    onClearGeminiApiKey: () -> Unit,
+    onSelectGeminiModel: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
     val bloom = rememberBloomState()
@@ -85,6 +96,7 @@ fun HomeSheetContent(
                     bookmarkEraser = bookmarkEraser,
                     missingWordEraser = missingWordEraser,
                     onBookmarkClick = { closeThen { onEntryClick(it) } },
+                    onBookmarkRemoved = onBookmarkRemoved,
                     onMissingWordClick = { closeThen { onRecentSearchClick(it) } },
                     onMissingWordRemoved = onMissingWordRemoved
                 )
@@ -105,7 +117,12 @@ fun HomeSheetContent(
                     onTermClick = { closeThen { onRecentSearchClick(it) } }
                 )
 
-                HomeSheet.SETTINGS -> {
+                HomeSheet.SETTINGS -> Column(
+                    modifier = Modifier
+                        .heightIn(max = 460.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     SettingLabel("Theme")
                     ChipRow {
                         ThemeMode.entries.forEach { mode ->
@@ -128,6 +145,47 @@ fun HomeSheetContent(
                             onClick = { if (!state.isSlowSpeech) onToggleSpeechRate() },
                             text = "Slow (0.75x)"
                         )
+                    }
+                    SettingLabel("Gemini AI (Optional)")
+                    val maskedKey = SharedPrefsGeminiSettingsStore.maskKey(geminiApiKey)
+                    Text(
+                        text = if (maskedKey.isNotEmpty()) {
+                            "API key saved locally ($maskedKey)"
+                        } else {
+                            "Not configured · Offline dictionary & audio always work"
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    ChipRow {
+                        GlassButton(
+                            text = if (maskedKey.isNotEmpty()) "Update API key" else "Set API key",
+                            onClick = onOpenGeminiKeyDialog,
+                            accented = maskedKey.isEmpty(),
+                            icon = Icons.Default.Key
+                        )
+                        if (maskedKey.isNotEmpty()) {
+                            GlassButton(
+                                text = "Remove key",
+                                onClick = onClearGeminiApiKey
+                            )
+                        }
+                    }
+                    SettingLabel("Gemini model (Free tier)")
+                    val activeModel = GeminiModel.fromId(geminiModelId)
+                    Text(
+                        text = activeModel.subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    ChipRow {
+                        GeminiModel.entries.forEach { model ->
+                            GlassChip(
+                                selected = activeModel == model,
+                                onClick = { onSelectGeminiModel(model.id) },
+                                text = model.label
+                            )
+                        }
                     }
                     SettingLabel("Licences")
                     Licences()

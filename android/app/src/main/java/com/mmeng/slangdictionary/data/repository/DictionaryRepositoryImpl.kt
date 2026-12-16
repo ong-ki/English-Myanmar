@@ -37,10 +37,6 @@ class DictionaryRepositoryImpl(
         return dao.observeBookmarked().map { entities -> entities.map { it.toDomain() } }
     }
 
-    override suspend fun getEntryById(id: Int): DictionaryEntry? {
-        return dao.getById(id)?.toDomain()
-    }
-
     override fun extendedWords(): Flow<ExtendedWords> = flow {
         emit(ExtendedWords.Empty)
         try {
@@ -54,11 +50,15 @@ class DictionaryRepositoryImpl(
     }.flowOn(Dispatchers.IO)
 
     override suspend fun setBookmarked(entry: DictionaryEntry, bookmarked: Boolean) {
-        if (bookmarked && entry.id >= ExtendedWords.FIRST_ID) {
+        if (bookmarked && (entry.id >= ExtendedWords.FIRST_ID || entry.id < 0)) {
             dao.replaceAll(listOf(entry.toEntity().copy(isBookmarked = true)))
         } else {
             dao.setBookmarked(entry.id, bookmarked)
         }
+    }
+
+    override suspend fun saveOfflineEntry(entry: DictionaryEntry) {
+        dao.replaceAll(listOf(entry.toEntity().copy(isBookmarked = true)))
     }
 
     override suspend fun clearBookmarks() = dao.clearBookmarks()

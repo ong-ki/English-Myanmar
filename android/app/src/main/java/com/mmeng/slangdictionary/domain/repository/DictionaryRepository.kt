@@ -11,8 +11,8 @@ interface DictionaryRepository {
     fun extendedWords(): Flow<ExtendedWords>
 
     fun observeBookmarkedEntries(): Flow<List<DictionaryEntry>>
-    suspend fun getEntryById(id: Int): DictionaryEntry?
     suspend fun setBookmarked(entry: DictionaryEntry, bookmarked: Boolean)
+    suspend fun saveOfflineEntry(entry: DictionaryEntry)
 
     suspend fun clearBookmarks()
 

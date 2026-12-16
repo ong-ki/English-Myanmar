@@ -26,4 +26,20 @@ class FeaturedWordTest {
     fun `copes with an empty dictionary`() {
         assertEquals(emptyList<FeaturedWord>(), FeaturedWord.shuffled(emptyList(), 1))
     }
+
+    @Test
+    fun `mergeShowcase keeps single primary item first and appends deduplicated fallback items`() {
+        val local = shuffled(1).take(5)
+        val singlePrimary = listOf(local.last())
+
+        val merged = FeaturedWord.mergeShowcase(primary = singlePrimary, fallback = local)
+
+        assertEquals(local.size, merged.size)
+        assertTrue(merged.size >= 2)
+        assertEquals(local.last().entry.englishWord, merged.first().entry.englishWord)
+        assertEquals(
+            merged.size,
+            merged.map { it.entry.englishWord.trim().lowercase() }.toSet().size
+        )
+    }
 }

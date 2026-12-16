@@ -75,7 +75,7 @@ fun Modifier.ambientSheetBackground(): Modifier {
         val left = softGlow(orbs[0].color, radius)
         val right = softGlow(orbs[1].color, radius)
         onDrawBehind {
-            drawRect(colors.surfaceContainerLow, alpha = if (isDark) 0.86f else 0.8f)
+            drawRect(colors.surfaceContainerLow, alpha = if (isDark) 0.96f else 0.95f)
             translate(size.width * 0.05f, 0f) { drawCircle(left, radius, Offset.Zero) }
             translate(size.width, size.width * 0.35f) { drawCircle(right, radius, Offset.Zero) }
         }

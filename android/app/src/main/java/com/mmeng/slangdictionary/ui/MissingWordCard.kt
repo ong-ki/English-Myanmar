@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,7 +23,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.mmeng.slangdictionary.domain.model.DictionaryEntry
 import com.mmeng.slangdictionary.ui.components.GlassButton
-import com.mmeng.slangdictionary.ui.components.Pill
 import com.mmeng.slangdictionary.ui.components.glassCard
 import com.mmeng.slangdictionary.ui.theme.BurmeseTitleStyle
 
@@ -35,6 +35,7 @@ internal fun MissingWordCard(
     similar: List<DictionaryEntry>,
     hasRelated: Boolean,
     onSavedChange: (Boolean) -> Unit,
+    onAskGemini: () -> Unit,
     onWordClick: (DictionaryEntry) -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
@@ -42,26 +43,30 @@ internal fun MissingWordCard(
         modifier = Modifier.fillMaxWidth().glassCard().padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Column {
-            Pill("Missing word", Modifier.padding(bottom = 2.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(word, style = BurmeseTitleStyle, color = colors.onSurface)
             Text(
-                text = when {
-                    isSaved -> "Saved. Find your list under Saved in the menu."
-                    similar.isNotEmpty() || hasRelated -> "Not in the dictionary yet. These are the closest words."
-                    else -> "Not in the dictionary yet, and nothing similar was found."
-                },
-                style = MaterialTheme.typography.bodyMedium,
+                text = if (isSaved) "Saved to missing list" else "Not in offline dictionary",
+                style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant
             )
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            GlassButton(
+                text = "Ask Gemini",
+                onClick = onAskGemini,
+                accented = true,
+                icon = Icons.Default.AutoAwesome
+            )
             SaveMissingButton(isSaved, onSavedChange)
-            CopyButton(label = "Copy query", text = word)
+            CopyButton(label = "Copy", text = word)
         }
         if (similar.isNotEmpty()) {
-            Text("Did you mean", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
-            similar.forEach { entry -> WordRow(entry, onClick = { onWordClick(entry) }) }
+            Text("Did you mean", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+            similar.take(4).forEach { entry -> WordRow(entry, onClick = { onWordClick(entry) }) }
         }
     }
 }
@@ -69,9 +74,9 @@ internal fun MissingWordCard(
 @Composable
 private fun SaveMissingButton(isSaved: Boolean, onSavedChange: (Boolean) -> Unit) {
     if (isSaved) {
-        GlassButton(text = "Saved · Undo", onClick = { onSavedChange(false) }, icon = Icons.Default.Check)
+        GlassButton(text = "Saved", onClick = { onSavedChange(false) }, icon = Icons.Default.Check)
     } else {
-        GlassButton(text = "Save missing word", onClick = { onSavedChange(true) }, accented = true, icon = Icons.Default.Add)
+        GlassButton(text = "Save", onClick = { onSavedChange(true) }, icon = Icons.Default.Add)
     }
 }
 

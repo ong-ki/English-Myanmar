@@ -27,9 +27,6 @@ interface DictionaryDao {
     @Query("UPDATE dictionary_entries SET isBookmarked = 1 WHERE id IN (:ids)")
     suspend fun addBookmarks(ids: List<Int>)
 
-    @Query("SELECT * FROM dictionary_entries WHERE id = :id LIMIT 1")
-    suspend fun getById(id: Int): DictionaryEntryEntity?
-
     @Query("SELECT COUNT(*) FROM dictionary_entries")
     suspend fun count(): Int
 

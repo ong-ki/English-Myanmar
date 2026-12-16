@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -27,7 +28,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,10 +35,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mmeng.slangdictionary.domain.model.DictionaryEntry
 import com.mmeng.slangdictionary.ui.components.GlassChip
 import com.mmeng.slangdictionary.ui.components.glassCard
+import com.mmeng.slangdictionary.ui.components.glassCardButton
+import com.mmeng.slangdictionary.ui.theme.BurmeseBodyStyle
 import com.mmeng.slangdictionary.ui.theme.accentText
 import kotlinx.coroutines.delay
 
@@ -71,9 +75,7 @@ internal fun ColumnScope.RecentSearches(terms: List<String>, eraser: ListEraser<
     UndoMessage(cleared, onGone = { cleared = null })
 }
 
-private enum class SavedTab(val label: String) { BOOKMARKS("Bookmarked words"), MISSING("Missing words") }
-
-/** Everything the user saved: dictionary words, and words the dictionary does not have yet. */
+/** Single unified list of everything the user saved (bookmarked dictionary entries and missing words). */
 @Composable
 internal fun ColumnScope.SavedWords(
     bookmarks: List<DictionaryEntry>,
@@ -81,59 +83,96 @@ internal fun ColumnScope.SavedWords(
     bookmarkEraser: ListEraser<Int>,
     missingWordEraser: ListEraser<String>,
     onBookmarkClick: (DictionaryEntry) -> Unit,
+    onBookmarkRemoved: (Int) -> Unit,
     onMissingWordClick: (String) -> Unit,
     onMissingWordRemoved: (String) -> Unit
 ) {
-    var tab by rememberSaveable { mutableStateOf(SavedTab.BOOKMARKS) }
     var cleared by remember { mutableStateOf<ClearedMessage?>(null) }
+    val totalCount = bookmarks.size + missingWords.size
 
-    ChipRow {
-        SavedTab.entries.forEach { GlassChip(text = it.label, selected = tab == it, onClick = { tab = it }) }
-    }
-    when (tab) {
-        SavedTab.BOOKMARKS ->
-            if (bookmarks.isEmpty()) {
-                EmptyNote("Dictionary words you save will appear here.")
-            } else {
-                ListHeader(
-                    count = bookmarks.size,
-                    onClear = {
-                        cleared = ClearedMessage("Bookmarked words cleared") {
-                            bookmarkEraser.restore(bookmarks.map { it.id })
-                            tab = SavedTab.BOOKMARKS
-                        }
-                        bookmarkEraser.clear()
-                    }
+    if (totalCount == 0) {
+        EmptyNote("Words you save will appear here.")
+    } else {
+        val copyAllText = remember(bookmarks, missingWords) {
+            (bookmarks.map { it.englishWord } + missingWords)
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+                .distinctBy { it.lowercase() }
+                .joinToString("\n")
+        }
+        ListHeader(
+            count = totalCount,
+            onClear = {
+                val savedBookmarkIds = bookmarks.map { it.id }
+                val savedMissingWords = missingWords.toList()
+                cleared = ClearedMessage("Saved words cleared") {
+                    if (savedBookmarkIds.isNotEmpty()) bookmarkEraser.restore(savedBookmarkIds)
+                    if (savedMissingWords.isNotEmpty()) missingWordEraser.restore(savedMissingWords)
+                }
+                if (savedBookmarkIds.isNotEmpty()) bookmarkEraser.clear()
+                if (savedMissingWords.isNotEmpty()) missingWordEraser.clear()
+            }
+        ) {
+            CopyButton(label = "Copy all", text = copyAllText)
+        }
+        LazyColumn(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            items(bookmarks, key = { "bookmark-${it.id}" }) { entry ->
+                SavedEntryRow(
+                    title = entry.englishWord,
+                    subtitle = entry.burmeseWord,
+                    onClick = { onBookmarkClick(entry) },
+                    onRemove = { onBookmarkRemoved(entry.id) }
                 )
-                LazyColumn(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(bookmarks, key = { it.id }) { entry -> WordRow(entry, onClick = { onBookmarkClick(entry) }) }
-                }
             }
-
-        SavedTab.MISSING ->
-            if (missingWords.isEmpty()) {
-                EmptyNote("When a search finds nothing, save the word and it will be listed here.")
-            } else {
-                ListHeader(
-                    count = missingWords.size,
-                    onClear = {
-                        cleared = ClearedMessage("Missing words cleared") {
-                            missingWordEraser.restore(missingWords)
-                            tab = SavedTab.MISSING
-                        }
-                        missingWordEraser.clear()
-                    }
-                ) { CopyButton(label = "Copy all", text = missingWords.joinToString("\n")) }
-                ScrollingChips {
-                    missingWords.forEach { word ->
-                        GlassChip(text = word, onClick = { onMissingWordClick(word) }) {
-                            RemoveIcon(word, onRemove = { onMissingWordRemoved(word) })
-                        }
-                    }
-                }
+            items(missingWords, key = { "missing-$it" }) { word ->
+                SavedEntryRow(
+                    title = word,
+                    subtitle = null,
+                    onClick = { onMissingWordClick(word) },
+                    onRemove = { onMissingWordRemoved(word) }
+                )
             }
+        }
     }
     UndoMessage(cleared, onGone = { cleared = null })
+}
+
+@Composable
+private fun SavedEntryRow(
+    title: String,
+    subtitle: String?,
+    onClick: () -> Unit,
+    onRemove: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .glassCardButton(RoundedCornerShape(12.dp), onClick)
+            .padding(start = 14.dp, end = 6.dp, top = 7.dp, bottom = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = BurmeseBodyStyle,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (!subtitle.isNullOrBlank()) {
+                Text(
+                    text = subtitle,
+                    style = BurmeseBodyStyle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        RemoveIcon(word = title, onRemove = onRemove)
+    }
 }
 
 /** How many items there are, with "Clear" at the end. Only shown above a list that has items. */

@@ -81,8 +81,8 @@ private const val WHIRLPOOL_FLATNESS = 0.42f
 private const val PIECE_MS = 780
 private const val SPREAD_MS = 80
 
-/** When each line starts to unfurl: the word first, then the slang, then the example. */
-private val LINE_DELAYS_MS = listOf(0, 110, 220)
+/** When each line starts to unfurl: the word first, then the slang, then the English & Burmese example. */
+private val LINE_DELAYS_MS = listOf(0, 110, 220, 330)
 private val ENTER_MS = LINE_DELAYS_MS.last() + SPREAD_MS + PIECE_MS
 
 /** Size of the text, relative to its full size, where it unfurls from. */
@@ -137,7 +137,8 @@ internal fun FeaturedWords(
                 return@withRealDurations
             }
             var changedAt = SystemClock.uptimeMillis()
-            exit.animateTo(0f, tween(SETTLE_MS))
+            exit.snapTo(0f)
+            enter.snapTo(0f)
             enter.unfurl()
             if (words.size < 2 || context.isScreenReaderOn()) return@withRealDurations
             while (true) {
@@ -256,25 +257,36 @@ private class FeaturedLine(val pieces: List<Piece>, val width: Float, val middle
 private class FeaturedText(word: FeaturedWord, colors: ColorScheme, measurer: TextMeasurer, lineGap: Float) {
     val lines: List<FeaturedLine>
     val height: Float
-    val spoken = "${word.entry.englishWord}, ${word.entry.burmeseWord}. " +
-        "${word.slang.term}: ${word.slang.context} ${word.example.english}"
+    val spoken = buildString {
+        append("${word.entry.englishWord}, ${word.entry.burmeseWord}. ")
+        append("${word.slang.term}: ${word.slang.context} ${word.example.english}")
+        if (word.example.burmese.isNotBlank()) append(" ${word.example.burmese}")
+    }
 
     init {
         fun words(text: String, color: Color) = text.split(' ').filter { it.isNotEmpty() }.map { Part(it, color) }
-        val parts = listOf(
-            listOf(
-                Part(word.entry.englishWord, colors.onBackground, FontWeight.SemiBold),
-                Part(" — ", colors.onSurfaceVariant),
-                Part(word.entry.burmeseWord, colors.onBackground)
-            ),
-            listOf(Part(word.slang.term, colors.accentText, FontWeight.Bold), Part(" · ", colors.onSurfaceVariant)) +
-                words(word.slang.context, colors.onSurfaceVariant),
-            words(word.example.english, colors.onBackground)
-        )
+        val parts = buildList {
+            add(
+                listOf(
+                    Part(word.entry.englishWord, colors.onBackground, FontWeight.SemiBold),
+                    Part(" — ", colors.onSurfaceVariant),
+                    Part(word.entry.burmeseWord, colors.onBackground)
+                )
+            )
+            add(
+                listOf(Part(word.slang.term, colors.accentText, FontWeight.Bold), Part(" · ", colors.onSurfaceVariant)) +
+                    words(word.slang.context, colors.onSurfaceVariant)
+            )
+            add(words(word.example.english, colors.onBackground))
+            val burmeseExample = word.example.burmese.trim()
+            if (burmeseExample.isNotEmpty()) {
+                add(words(burmeseExample, colors.onSurfaceVariant))
+            }
+        }
         var top = 0f
         lines = parts.mapIndexed { index, line ->
             val style = if (index == 0) HeadStyle else DetailStyle
-            measureLine(line, style, measurer, top, LINE_DELAYS_MS[index], fans = index > 0)
+            measureLine(line, style, measurer, top, LINE_DELAYS_MS[index.coerceAtMost(LINE_DELAYS_MS.lastIndex)], fans = index > 0)
                 .also { (_, lineHeight) -> top += lineHeight + lineGap }
                 .first
         }

@@ -89,7 +89,7 @@ class DictionarySearchTest {
 
     @Test
     fun `storage field names and wildcards match nothing`() {
-        for (query in listOf("burmeseNote", "slangHighlight", "register", "%", "_", "{", "\"")) {
+        for (query in listOf("burmeseNote", "register", "%", "_", "{", "\"")) {
             assertEquals(query, emptyList<String>(), matches(query))
         }
         assertTrue(matches("term").size < 3)

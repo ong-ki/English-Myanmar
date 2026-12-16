@@ -66,6 +66,33 @@ class ExtendedWords private constructor(private val items: List<Item>) {
     /** The whole entry, including the slang and sentences that search results leave out. */
     fun find(id: Int): DictionaryEntry? = items.getOrNull(id - FIRST_ID)?.fullEntry()
 
+    /** Finds an exact extended dictionary entry by its English headword, if present. */
+    fun findByEnglishWord(englishWord: String): DictionaryEntry? {
+        val key = latinKey(englishWord)
+        if (key.isEmpty()) return null
+        return byKey[key]?.firstOrNull()?.fullEntry()
+    }
+
+    /** Picks a random extended entry not in [excludeWordsLower], using O(1) random probes first. */
+    fun randomEntry(
+        excludeWordsLower: Set<String> = emptySet(),
+        random: kotlin.random.Random = kotlin.random.Random.Default
+    ): DictionaryEntry? {
+        if (items.isEmpty()) return null
+        repeat(24) {
+            val candidate = items[random.nextInt(items.size)]
+            if (candidate.entry.englishWord.lowercase() !in excludeWordsLower) {
+                return candidate.fullEntry()
+            }
+        }
+        val remaining = items.filter { it.entry.englishWord.lowercase() !in excludeWordsLower }
+        return if (remaining.isNotEmpty()) {
+            remaining[random.nextInt(remaining.size)].fullEntry()
+        } else {
+            items[random.nextInt(items.size)].fullEntry()
+        }
+    }
+
     internal fun search(query: String): List<Hit> {
         if (items.isEmpty()) return emptyList()
         val hits = if (BurmeseText.containsBurmese(query)) searchMeanings(query) else searchHeadwords(query)

@@ -145,21 +145,24 @@ fun GlassSearchBar(
  */
 @Composable
 private fun TypewriterHint(hints: List<String>, animate: Boolean) {
-    var index by rememberSaveable { mutableIntStateOf(0) }
-    var shown by rememberSaveable { mutableIntStateOf(0) }
+    val activeHints = hints.ifEmpty { SearchHints }
+    var index by rememberSaveable(activeHints) { mutableIntStateOf(0) }
+    var shown by rememberSaveable(activeHints) { mutableIntStateOf(0) }
     var holding by remember { mutableStateOf(false) }
-    val moving = animate && hints.size > 1 && animationsEnabled()
+    val moving = animate && activeHints.size > 1 && animationsEnabled()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(moving, hints) {
+    LaunchedEffect(moving, activeHints) {
         holding = false
         if (!moving) {
             index = 0
             shown = 0
             return@LaunchedEffect
         }
+        index = 0
+        shown = 0
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
-                val count = Typewriter.characterEnds(hints[index % hints.size]).size
+                val count = Typewriter.characterEnds(activeHints[index % activeHints.size]).size
                 shown = shown.coerceAtMost(count)
                 while (shown < count) {
                     delay(Typewriter.TYPE_MILLIS)
@@ -173,17 +176,17 @@ private fun TypewriterHint(hints: List<String>, animate: Boolean) {
                     shown--
                 }
                 delay(Typewriter.GAP_MILLIS)
-                index = (index + 1) % hints.size
+                index = (index + 1) % activeHints.size
             }
         }
     }
-    val hint = hints[(if (moving) index else 0).coerceIn(hints.indices)]
+    val hint = activeHints[(if (moving) index else 0).coerceIn(activeHints.indices)]
     val ends = remember(hint) { Typewriter.characterEnds(hint) }
     val color = MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         verticalAlignment = Alignment.CenterVertically,
         // Read out as the first hint, never as the half-typed text that changes many times a second.
-        modifier = Modifier.clearAndSetSemantics { contentDescription = hints.first() }
+        modifier = Modifier.clearAndSetSemantics { contentDescription = activeHints.first() }
     ) {
         Text(
             text = if (moving) Typewriter.typed(hint, ends, shown) else hint,

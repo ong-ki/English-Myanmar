@@ -18,6 +18,26 @@ data class FeaturedWord(val entry: DictionaryEntry, val slang: SlangItem, val ex
         fun shuffled(entries: List<DictionaryEntry>, seed: Int): List<FeaturedWord> =
             entries.mapNotNull(::candidate).shuffled(Random(seed))
 
+        /**
+         * Places [primary] (e.g., fresh Gemini showcase words) first and appends deduplicated
+         * [fallback] (local offline words) so cycling always has multiple entries and never stalls.
+         */
+        fun mergeShowcase(primary: List<FeaturedWord>, fallback: List<FeaturedWord>): List<FeaturedWord> {
+            if (primary.isEmpty()) return fallback
+            if (fallback.isEmpty()) return primary
+            val seen = HashSet<String>(primary.size)
+            val merged = ArrayList<FeaturedWord>(primary.size + fallback.size)
+            for (word in primary) {
+                val key = word.entry.englishWord.trim().lowercase()
+                if (seen.add(key)) merged += word
+            }
+            for (word in fallback) {
+                val key = word.entry.englishWord.trim().lowercase()
+                if (seen.add(key)) merged += word
+            }
+            return merged
+        }
+
         private fun candidate(entry: DictionaryEntry): FeaturedWord? {
             val slang = entry.localSlang.firstOrNull { it.term.length + it.context.length <= MAX_SLANG_LINE } ?: return null
             val example = entry.exampleSentences.firstOrNull { it.english.length <= MAX_LINE } ?: return null

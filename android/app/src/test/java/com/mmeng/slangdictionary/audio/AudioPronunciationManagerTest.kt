@@ -1,6 +1,11 @@
 package com.mmeng.slangdictionary.audio
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -40,6 +45,8 @@ class AudioPronunciationManagerTest {
     private fun manager(
         packedClips: Map<String, ByteArray> = emptyMap(),
         cachedWord: CachedWordAudio? = null,
+        cachedSentence: CachedSentenceAudio? = null,
+        fetchedSentence: CachedSentenceAudio? = null,
         online: Boolean = false,
         ttsReady: Boolean = true,
         ttsSpeakOk: Boolean = true,
@@ -60,6 +67,11 @@ class AudioPronunciationManagerTest {
         fetchOrGetCachedWordAudio = {
             onNetworkCall()
             cachedWord
+        },
+        getCachedSentenceAudio = { cachedSentence },
+        fetchOrGetCachedSentenceAudio = {
+            onNetworkCall()
+            fetchedSentence ?: cachedSentence
         },
         playAssetUri = { _, _ -> },
         playPackedClip = onPackedPlayed,
@@ -193,6 +205,198 @@ class AudioPronunciationManagerTest {
         assertEquals(2, created.size)
         audio.close()
         assertEquals(1, created[1].shutdownCount)
+    }
+
+    @Test
+    fun `sentence playback checks audio_pack first, then cloud natural voice, then offline TTS fallback`() {
+        val packedClip = byteArrayOf(9, 8, 7)
+        val cloudFile = File("cloud_sentence.wav")
+        var networkCalls = 0
+        var playedPacked = false
+        var playedFile: File? = null
+        var playedRate = 0f
+        var ttsCreated = false
+
+        // 1. Exact audio_pack match wins even when online.
+        val packedManager = manager(
+            packedClips = mapOf("Break a leg tonight!" to packedClip),
+            fetchedSentence = CachedSentenceAudio(cloudFile, fromCache = false),
+            online = true,
+            onNetworkCall = { networkCalls++ },
+            onPackedPlayed = { _, rate ->
+                playedPacked = true
+                playedRate = rate
+            },
+            onTtsCreated = { ttsCreated = true }
+        )
+        packedManager.play(
+            key = "ai-sent-1",
+            text = "Break a leg tonight!",
+            kind = AudioClipKind.SENTENCE,
+            speechRate = 0.75f
+        )
+        assertTrue(playedPacked)
+        assertEquals(0.75f, playedRate)
+        assertEquals(0, networkCalls)
+        assertFalse(ttsCreated)
+        packedManager.close()
+
+        // 2. When not in audio_pack and online, uses cloud natural voice with speech rate & tap-to-stop.
+        var mediaStopped = 0
+        val cloudManager = manager(
+            fetchedSentence = CachedSentenceAudio(cloudFile, fromCache = false),
+            online = true,
+            onNetworkCall = { networkCalls++ },
+            onFilePlayed = { file, rate ->
+                playedFile = file
+                playedRate = rate
+            },
+            onMediaStopped = { mediaStopped++ },
+            onTtsCreated = { ttsCreated = true }
+        )
+        cloudManager.play(
+            key = "ai-sent-2",
+            text = "She runs a bakery downtown.",
+            kind = AudioClipKind.SENTENCE,
+            speechRate = 0.75f
+        )
+        assertEquals(1, networkCalls)
+        assertEquals(cloudFile, playedFile)
+        assertEquals(0.75f, playedRate)
+        assertEquals(
+            AudioPlaybackState.Playing("ai-sent-2", "Natural voice · Cloud", isRobotVoice = false),
+            cloudManager.playbackState.value
+        )
+        assertFalse(ttsCreated)
+        // Tap same key to stop.
+        cloudManager.play(key = "ai-sent-2", text = "She runs a bakery downtown.", kind = AudioClipKind.SENTENCE)
+        assertEquals(AudioPlaybackState.Idle, cloudManager.playbackState.value)
+        assertTrue(mediaStopped > 0)
+        cloudManager.close()
+
+        // 3. Cached cloud sentence replays offline with zero network calls.
+        val offlineCachedManager = manager(
+            cachedSentence = CachedSentenceAudio(cloudFile, fromCache = true),
+            online = false,
+            onNetworkCall = { networkCalls++ },
+            onFilePlayed = { file, _ -> playedFile = file },
+            onTtsCreated = { ttsCreated = true }
+        )
+        offlineCachedManager.play(
+            key = "ai-sent-3",
+            text = "She runs a bakery downtown.",
+            kind = AudioClipKind.SENTENCE
+        )
+        assertEquals(1, networkCalls)
+        assertEquals(
+            AudioPlaybackState.Playing("ai-sent-3", "Natural voice · Cached", isRobotVoice = false),
+            offlineCachedManager.playbackState.value
+        )
+        assertFalse(ttsCreated)
+        offlineCachedManager.close()
+
+        // 4. When cloud returns null (e.g. no key / 429 / offline uncached), falls back to offline TTS.
+        lateinit var tts: FakeSpeechFallback
+        val fallbackManager = manager(
+            online = true,
+            fetchedSentence = null,
+            onTtsCreated = { tts = it }
+        )
+        fallbackManager.play(
+            key = "ai-sent-4",
+            text = "That makes total sense.",
+            kind = AudioClipKind.SENTENCE,
+            speechRate = 0.75f
+        )
+        val state = fallbackManager.playbackState.value as AudioPlaybackState.Playing
+        assertTrue(state.isRobotVoice)
+        assertEquals(listOf(Triple("ai-sent-4", "That makes total sense.", 0.75f)), tts.spoken)
+        fallbackManager.close()
+    }
+
+    @Test
+    fun `slow cloud sentence audio times out promptly to offline TTS without overlapping playback`() = runBlocking {
+        var filePlayedCount = 0
+        lateinit var tts: FakeSpeechFallback
+        val audio = AudioPronunciationManager(
+            assetExists = { false },
+            findPackedClip = { null },
+            downloadDirectUrl = { _, _ -> null },
+            getCachedWordAudio = { null },
+            fetchOrGetCachedWordAudio = { null },
+            getCachedSentenceAudio = { null },
+            fetchOrGetCachedSentenceAudio = {
+                delay(500L)
+                CachedSentenceAudio(File("late_cloud.wav"), fromCache = false)
+            },
+            playAssetUri = { _, _ -> },
+            playPackedClip = { _, _ -> },
+            playFileUri = { _, _ -> filePlayedCount++ },
+            stopMediaPlayer = {},
+            releaseMediaPlayer = {},
+            createSpeechFallback = { onFinished, onError ->
+                FakeSpeechFallback(true, true, onFinished, onError).also { tts = it }
+            },
+            isOnline = { true },
+            cloudSentenceTimeoutMs = 40L,
+            mainDispatcher = Dispatchers.Unconfined,
+            ioDispatcher = Dispatchers.Default
+        )
+
+        audio.play(
+            key = "slow-sent-1",
+            text = "They will detain anyone causing trouble.",
+            kind = AudioClipKind.SENTENCE,
+            speechRate = 0.75f
+        )
+
+        val state = withTimeout(1_000L) {
+            audio.playbackState.first { it is AudioPlaybackState.Playing }
+        } as AudioPlaybackState.Playing
+        assertEquals("slow-sent-1", state.key)
+        assertTrue(state.isRobotVoice)
+        assertEquals(0, filePlayedCount)
+
+        // Wait past the slow cloud delay; verify TTS spoke and no cloud file ever interrupted or overlapped.
+        delay(550L)
+        assertEquals(1, tts.spoken.size)
+        assertEquals(0.75f, tts.spoken.first().third)
+        assertEquals(0, filePlayedCount)
+        audio.close()
+    }
+
+    @Test
+    fun `stopping while cloud sentence audio is in flight prevents late response from playing`() = runBlocking {
+        val gate = CompletableDeferred<CachedSentenceAudio?>()
+        var filePlayedCount = 0
+        val audio = AudioPronunciationManager(
+            assetExists = { false },
+            findPackedClip = { null },
+            downloadDirectUrl = { _, _ -> null },
+            getCachedWordAudio = { null },
+            fetchOrGetCachedWordAudio = { null },
+            getCachedSentenceAudio = { null },
+            fetchOrGetCachedSentenceAudio = { gate.await() },
+            playAssetUri = { _, _ -> },
+            playPackedClip = { _, _ -> },
+            playFileUri = { _, _ -> filePlayedCount++ },
+            stopMediaPlayer = {},
+            releaseMediaPlayer = {},
+            createSpeechFallback = { onFinished, onError -> FakeSpeechFallback(true, true, onFinished, onError) },
+            isOnline = { true },
+            cloudSentenceTimeoutMs = 2_000L,
+            mainDispatcher = Dispatchers.Unconfined,
+            ioDispatcher = Dispatchers.Default
+        )
+
+        audio.play(key = "cancel-sent-1", text = "Police detained the suspect.", kind = AudioClipKind.SENTENCE)
+        audio.stop()
+        gate.complete(CachedSentenceAudio(File("late_after_stop.wav"), fromCache = false))
+        delay(50L)
+
+        assertEquals(AudioPlaybackState.Idle, audio.playbackState.value)
+        assertEquals(0, filePlayedCount)
+        audio.close()
     }
 
     @Test

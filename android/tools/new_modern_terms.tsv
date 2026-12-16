@@ -1,0 +1,544 @@
+token	Noun	The model reads text in small pieces called tokens.	AI & LLM
+tokenizer	Noun	The tokenizer splits each word into smaller pieces.	AI & LLM
+tokenization	Noun	Tokenization turns a sentence into a list of tokens.	AI & LLM
+context window	Noun	The whole report fits inside the model's context window.	AI & LLM
+context length	Noun	A longer context length lets the model read bigger files.	AI & LLM
+hallucination	Noun	The chatbot made up a fake source, which is a hallucination.	AI & LLM
+hallucinate	Verb	AI models sometimes hallucinate facts that sound true.	AI & LLM
+inference	Noun	Inference is when a trained model answers a new question.	AI & LLM
+chain of thought	Noun	Asking for a chain of thought helps with math problems.	AI & LLM
+agentic	Adjective	An agentic assistant can plan and finish tasks on its own.	AI & LLM
+AI agent	Noun	The AI agent booked the meeting and sent the invites.	AI & LLM
+fine-tuning	Noun	Fine-tuning taught the model to write in our style.	AI & LLM
+fine-tune	Verb	We fine-tune the model on customer support chats.	AI & LLM
+latency	Noun	Low latency makes the voice assistant feel natural.	AI & LLM
+large language model	Noun	A large language model learns patterns from huge amounts of text.	AI & LLM
+LLM	Noun	This app uses an LLM to answer questions.	AI & LLM
+language model	Noun	The language model predicts the next word.	AI & LLM
+foundation model	Noun	Many apps are built on the same foundation model.	AI & LLM
+frontier model	Noun	Frontier models are the most capable AI systems available.	AI & LLM
+base model	Noun	The base model was trained before any safety tuning.	AI & LLM
+chatbot	Noun	I asked the chatbot to explain the bill in simple words.	AI & LLM
+generative AI	Noun	Generative AI can create text, images and music.	AI & LLM
+machine learning	Noun	Machine learning helps the app recommend songs you like.	AI & LLM
+deep learning	Noun	Deep learning uses neural networks with many layers.	AI & LLM
+neural network	Noun	The neural network learned to recognize cats in photos.	AI & LLM
+transformer	Noun	Most modern chatbots are based on the transformer.	AI & LLM
+attention mechanism	Noun	The attention mechanism helps the model focus on important words.	AI & LLM
+embedding	Noun	Each sentence is turned into an embedding, a list of numbers.	AI & LLM
+vector database	Noun	We store the embeddings in a vector database.	AI & LLM
+retrieval-augmented generation	Noun	Retrieval-augmented generation lets the model look up facts first.	AI & LLM
+semantic search	Noun	Semantic search finds results by meaning, not exact words.	AI & LLM
+training data	Noun	The quality of the training data matters a lot.	AI & LLM
+pretraining	Noun	Pretraining on books and websites took several months.	AI & LLM
+pre-trained	Adjective	We started from a pre-trained model to save time.	AI & LLM
+open weights	Noun	A model with open weights can be downloaded and run locally.	AI & LLM
+benchmark	Noun	The new model scored higher on the coding benchmark.	AI & LLM
+eval	Noun	We ran an eval to see if the update made answers better.	AI & LLM
+leaderboard	Noun	The model is now at the top of the leaderboard.	AI & LLM
+overfitting	Noun	Overfitting means the model memorized the examples instead of learning.	AI & LLM
+AI safety	Noun	She works on AI safety at a research lab.	AI & LLM
+guardrail	Noun	The app has guardrails to block harmful requests.	AI & LLM
+jailbreak	Noun	The team fixed a jailbreak that tricked the chatbot.	AI & LLM
+prompt injection	Noun	Hidden text on a website can cause a prompt injection.	AI & LLM
+red teaming	Noun	Red teaming means testing a system by trying to break it.	AI & LLM
+system prompt	Noun	The system prompt tells the assistant how to behave.	AI & LLM
+prompt engineering	Noun	Good prompt engineering can save a lot of time.	AI & LLM
+prompt engineer	Noun	The company hired a prompt engineer to improve its chatbot.	AI & LLM
+few-shot	Adjective	A few-shot prompt includes a couple of examples.	AI & LLM
+zero-shot	Adjective	The model solved the task zero-shot, with no examples.	AI & LLM
+in-context learning	Noun	In-context learning lets the model pick up a pattern from the prompt.	AI & LLM
+sampling	Noun	Sampling adds some randomness to the model's replies.	AI & LLM
+rate limit	Noun	We hit the rate limit, so the requests are failing.	AI & LLM
+API key	Noun	Never share your API key in a public post.	AI & LLM
+model card	Noun	The model card explains what the model can and cannot do.	AI & LLM
+multimodal	Adjective	A multimodal model understands both text and images.	AI & LLM
+text-to-image	Adjective	She made the poster with a text-to-image tool.	AI & LLM
+text-to-speech	Noun	Text-to-speech reads the article out loud.	AI & LLM
+speech-to-text	Noun	Speech-to-text turns my voice notes into messages.	AI & LLM
+image generation	Noun	Image generation is getting faster every year.	AI & LLM
+diffusion model	Noun	A diffusion model turns random noise into a picture.	AI & LLM
+deepfake	Noun	That video of the singer is a deepfake.	AI & LLM
+synthetic data	Noun	We trained the model on synthetic data made by another AI.	AI & LLM
+data labeling	Noun	Data labeling is slow but important work.	AI & LLM
+human feedback	Noun	The model improved with human feedback on its answers.	AI & LLM
+reinforcement learning	Noun	Reinforcement learning rewards the model for good answers.	AI & LLM
+reward model	Noun	The reward model scores each answer.	AI & LLM
+distillation	Noun	Distillation creates a small model that copies a big one.	AI & LLM
+quantization	Noun	Quantization makes the model small enough for a phone.	AI & LLM
+GPU	Noun	Training needs a powerful GPU.	AI & LLM
+on-device AI	Noun	On-device AI works even without internet.	AI & LLM
+autocomplete	Noun	The autocomplete finished my sentence for me.	AI & LLM
+code completion	Noun	Code completion suggests the next line as you type.	AI & LLM
+copilot	Noun	The coding copilot wrote most of the test file.	AI & LLM
+AI assistant	Noun	My AI assistant summarized the meeting notes.	AI & LLM
+voice assistant	Noun	I asked the voice assistant to set an alarm.	AI & LLM
+conversational AI	Noun	The bank uses conversational AI to answer customers.	AI & LLM
+natural language processing	Noun	Natural language processing helps computers understand human language.	AI & LLM
+NLP	Noun	She studied NLP at university.	AI & LLM
+computer vision	Noun	Computer vision lets the car see the road.	AI & LLM
+sentiment analysis	Noun	Sentiment analysis shows whether reviews are positive or negative.	AI & LLM
+classifier	Noun	The spam classifier caught the fake email.	AI & LLM
+recommendation system	Noun	The recommendation system suggests videos you might like.	AI & LLM
+algorithmic bias	Noun	Algorithmic bias can make a system unfair to some groups.	AI & LLM
+explainability	Noun	Explainability helps doctors trust the AI's advice.	AI & LLM
+interpretability	Noun	Interpretability research studies what happens inside a model.	AI & LLM
+black box	Noun	To most users, the model is still a black box.	AI & LLM
+emergent behavior	Noun	The skill appeared as emergent behavior in larger models.	AI & LLM
+scaling law	Noun	Scaling laws predict how models improve with more data.	AI & LLM
+AGI	Noun	Experts disagree about when AGI will arrive.	AI & LLM
+artificial general intelligence	Noun	Artificial general intelligence would match humans at most tasks.	AI & LLM
+superintelligence	Noun	Some people worry about superintelligence in the future.	AI & LLM
+Turing test	Noun	Can a chatbot pass the Turing test?	AI & LLM
+knowledge cutoff	Noun	The model does not know recent news because of its knowledge cutoff.	AI & LLM
+tool use	Noun	Tool use lets the AI search the web or run code.	AI & LLM
+function calling	Noun	With function calling, the model can check the weather.	AI & LLM
+structured output	Noun	Ask for structured output if you need a table.	AI & LLM
+orchestration	Noun	The orchestration layer sends each task to the right agent.	AI & LLM
+multi-agent	Adjective	A multi-agent system splits the work between several AIs.	AI & LLM
+task decomposition	Noun	Task decomposition breaks a big goal into small steps.	AI & LLM
+self-correction	Noun	Self-correction lets the model fix its own mistakes.	AI & LLM
+ground truth	Noun	We compare the answers with the ground truth.	AI & LLM
+false positive	Noun	The filter flagged a normal email, a false positive.	AI & LLM
+false negative	Noun	The test missed the virus, which was a false negative.	AI & LLM
+robustness	Noun	We tested the model's robustness with tricky questions.	AI & LLM
+generalization	Noun	Good generalization means it works on new data too.	AI & LLM
+model drift	Noun	Model drift made the predictions worse over time.	AI & LLM
+MLOps	Noun	MLOps keeps machine learning systems running smoothly.	AI & LLM
+data pipeline	Noun	The data pipeline cleans the text before training.	AI & LLM
+hyperparameter	Noun	We changed one hyperparameter and the results improved.	AI & LLM
+learning rate	Noun	A learning rate that is too high makes training unstable.	AI & LLM
+loss function	Noun	The loss function measures how wrong the model is.	AI & LLM
+gradient descent	Noun	Gradient descent slowly lowers the error.	AI & LLM
+backpropagation	Noun	Backpropagation is how neural networks learn from mistakes.	AI & LLM
+vector search	Noun	Vector search finds documents with a similar meaning.	AI & LLM
+knowledge graph	Noun	The knowledge graph links people, places and events.	AI & LLM
+chunking	Noun	Chunking splits long documents into smaller parts.	AI & LLM
+summarization	Noun	The app's summarization feature saves me a lot of reading.	AI & LLM
+speech recognition	Noun	Speech recognition works well even in a noisy room.	AI & LLM
+voice cloning	Noun	Voice cloning can copy a voice from a short recording.	AI & LLM
+AI-generated	Adjective	This picture looks AI-generated.	AI & LLM
+AI slop	Noun	My feed is full of AI slop these days.	AI & LLM
+vibe coding	Noun	Vibe coding means building an app by chatting with an AI.	AI & LLM
+vibe coder	Noun	He is a vibe coder who never writes code by hand.	AI & LLM
+reasoning model	Noun	A reasoning model thinks for a while before it answers.	AI & LLM
+thinking model	Noun	The thinking model took longer but got the right answer.	AI & LLM
+test-time compute	Noun	More test-time compute lets the model think harder.	AI & LLM
+extended thinking	Noun	Turn on extended thinking for difficult problems.	AI & LLM
+scratchpad	Noun	The model works out the steps on a scratchpad first.	AI & LLM
+confidence score	Noun	Each prediction comes with a confidence score.	AI & LLM
+calibration	Noun	Good calibration means the model knows when it is unsure.	AI & LLM
+model collapse	Noun	Training only on AI text can lead to model collapse.	AI & LLM
+data poisoning	Noun	Data poisoning hides bad examples in the training data.	AI & LLM
+adversarial attack	Noun	A tiny change to the image fooled the model in an adversarial attack.	AI & LLM
+watermarking	Noun	Watermarking helps identify AI-generated images.	AI & LLM
+content moderation	Noun	Content moderation removes harmful posts.	AI & LLM
+sycophancy	Noun	Sycophancy is when an AI just tells you what you want to hear.	AI & LLM
+sycophantic	Adjective	The chatbot was too sycophantic and agreed with everything.	AI & LLM
+AI companion	Noun	Some people talk to an AI companion every day.	AI & LLM
+AI-powered	Adjective	The new phone has an AI-powered camera.	AI & LLM
+AI literacy	Noun	Schools are starting to teach AI literacy.	AI & LLM
+AI ethics	Noun	The course covers AI ethics and privacy.	AI & LLM
+responsible AI	Noun	The company published its rules for responsible AI.	AI & LLM
+explainable AI	Noun	Explainable AI shows why it made a decision.	AI & LLM
+proprietary model	Noun	A proprietary model cannot be downloaded by the public.	AI & LLM
+data center	Noun	The new data center uses a lot of electricity.	AI & LLM
+token limit	Noun	The message was cut off because it reached the token limit.	AI & LLM
+truncation	Noun	Truncation removed the end of the long document.	AI & LLM
+streaming response	Noun	A streaming response shows the answer word by word.	AI & LLM
+throughput	Noun	We need more throughput to handle all the users.	AI & LLM
+tokens per second	Noun	The new chip generates more tokens per second.	AI & LLM
+prompt caching	Noun	Prompt caching makes repeated requests cheaper.	AI & LLM
+batch processing	Noun	Batch processing handles thousands of requests overnight.	AI & LLM
+playground	Noun	Test your prompt in the playground before using it in the app.	AI & LLM
+API call	Noun	Each API call costs a small amount of money.	AI & LLM
+Model Context Protocol	Noun	The Model Context Protocol connects AI apps to other tools.	AI & LLM
+knowledge base	Noun	The support bot answers from the company knowledge base.	AI & LLM
+latent space	Noun	Similar images sit close together in latent space.	AI & LLM
+hidden layer	Noun	The network has three hidden layers.	AI & LLM
+small language model	Noun	A small language model can run on a laptop.	AI & LLM
+local model	Noun	I use a local model so my data stays private.	AI & LLM
+prompt template	Noun	We reuse the same prompt template for every report.	AI & LLM
+instruction tuning	Noun	Instruction tuning teaches a model to follow requests.	AI & LLM
+instruction following	Noun	This model is much better at instruction following.	AI & LLM
+conversation history	Noun	The chatbot remembers the conversation history.	AI & LLM
+multi-turn	Adjective	A multi-turn chat has many back-and-forth messages.	AI & LLM
+autonomous agent	Noun	The autonomous agent worked on the task for hours.	AI & LLM
+human in the loop	Noun	We keep a human in the loop to approve each payment.	AI & LLM
+test set	Noun	Never train on the test set.	AI & LLM
+training set	Noun	The training set has a million examples.	AI & LLM
+validation set	Noun	We used the validation set to choose the best settings.	AI & LLM
+labeled data	Noun	Labeled data tells the model the right answers.	AI & LLM
+supervised learning	Noun	Supervised learning uses examples with known answers.	AI & LLM
+unsupervised learning	Noun	Unsupervised learning finds patterns without labels.	AI & LLM
+self-supervised learning	Noun	Self-supervised learning creates its own training signals.	AI & LLM
+transfer learning	Noun	Transfer learning reuses what a model already knows.	AI & LLM
+failure mode	Noun	We listed every failure mode we found in testing.	AI & LLM
+ablation study	Noun	The ablation study showed which part mattered most.	AI & LLM
+baseline	Noun	The new method beats the baseline by ten points.	AI & LLM
+state of the art	Noun	This model is the state of the art for translation.	AI & LLM
+SOTA	Adjective	They claim a SOTA result on the benchmark.	AI & LLM
+preprint	Noun	The researchers shared a preprint before the conference.	AI & LLM
+cherry-picked	Adjective	The demo used cherry-picked examples.	AI & LLM
+context engineering	Noun	Context engineering means giving the model the right information.	AI & LLM
+memory feature	Noun	The memory feature lets the assistant recall your preferences.	AI & LLM
+deep research	Noun	I used deep research to compare three laptops.	AI & LLM
+AI search	Noun	AI search gives a summary instead of a list of links.	AI & LLM
+computer use	Noun	With computer use, the AI can click buttons on the screen.	AI & LLM
+open-source model	Noun	We switched to an open-source model to cut costs.	AI & LLM
+model weights	Noun	The model weights are several gigabytes in size.	AI & LLM
+GPU cluster	Noun	The training ran on a large GPU cluster.	AI & LLM
+neural processing unit	Noun	The laptop has a neural processing unit for AI tasks.	AI & LLM
+AI chip	Noun	Demand for AI chips keeps growing.	AI & LLM
+synthetic voice	Noun	The audiobook was read by a synthetic voice.	AI & LLM
+transcribe	Verb	The app can transcribe a one-hour meeting in minutes.	AI & LLM
+upscale	Verb	I used AI to upscale the old family photo.	AI & LLM
+inpainting	Noun	Inpainting removed the stranger from the background.	AI & LLM
+prompt chaining	Noun	Prompt chaining passes one answer into the next prompt.	AI & LLM
+one-shot	Adjective	The model learned the format from a one-shot example.	AI & LLM
+reasoning trace	Noun	You can read the reasoning trace to see how it decided.	AI & LLM
+overthink	Verb	Sometimes the model will overthink a simple question.	AI & LLM
+AI detector	Noun	The AI detector wrongly flagged my essay.	AI & LLM
+AI-assisted	Adjective	The article was AI-assisted but checked by an editor.	AI & LLM
+human-written	Adjective	The teacher wanted a human-written essay.	AI & LLM
+pull request	Noun	I opened a pull request with the bug fix.	GitHub & dev
+PR	Noun	Can you review my PR before lunch?	GitHub & dev
+merge conflict	Noun	We both edited the same line, so there is a merge conflict.	GitHub & dev
+rebase	Verb	Please rebase your branch on the latest main.	GitHub & dev
+commit message	Noun	Write a short commit message that explains the change.	GitHub & dev
+main branch	Noun	Never push untested code to the main branch.	GitHub & dev
+feature branch	Noun	The feature branch is ready to merge.	GitHub & dev
+boilerplate	Noun	The template includes all the boilerplate you need.	GitHub & dev
+edge case	Noun	An empty list is an edge case we forgot to test.	GitHub & dev
+ship it	Expression	The tests pass and the review looks good, so ship it.	GitHub & dev
+deprecated	Adjective	This function is deprecated and will be removed soon.	GitHub & dev
+repository	Noun	The code lives in a public repository on GitHub.	GitHub & dev
+repo	Noun	Clone the repo and run the setup script.	GitHub & dev
+git	Noun	We use git to track every change to the code.	GitHub & dev
+version control	Noun	Version control lets you go back to an older version.	GitHub & dev
+diff	Noun	The diff shows exactly which lines changed.	GitHub & dev
+code review	Noun	The code review caught a serious bug.	GitHub & dev
+reviewer	Noun	Add a second reviewer to the pull request.	GitHub & dev
+LGTM	Expression	The reviewer just wrote LGTM and approved it.	GitHub & dev
+cherry-pick	Verb	Cherry-pick the fix into the release branch.	GitHub & dev
+stash	Verb	Stash your work, switch branches, then come back.	GitHub & dev
+revert	Verb	We had to revert the update because it broke checkout.	GitHub & dev
+rollback	Noun	The rollback took only two minutes.	GitHub & dev
+hotfix	Noun	We released a hotfix for the crash this morning.	GitHub & dev
+release notes	Noun	Read the release notes to see what is new.	GitHub & dev
+changelog	Noun	Every change is listed in the changelog.	GitHub & dev
+semantic versioning	Noun	With semantic versioning, a major number change can break things.	GitHub & dev
+issue tracker	Noun	Report the bug in the issue tracker.	GitHub & dev
+bug report	Noun	A good bug report explains how to repeat the problem.	GitHub & dev
+feature request	Noun	Users sent a feature request for dark mode.	GitHub & dev
+open source	Noun	She has contributed to open source for years.	GitHub & dev
+maintainer	Noun	The maintainer merged my fix last night.	GitHub & dev
+README	Noun	Read the README before you install the tool.	GitHub & dev
+upstream	Noun	Send the fix upstream so everyone benefits.	GitHub & dev
+CI	Noun	The CI runs all the tests on every push.	GitHub & dev
+continuous integration	Noun	Continuous integration catches problems early.	GitHub & dev
+green build	Noun	Wait for a green build before merging.	GitHub & dev
+broken build	Noun	Whoever caused the broken build should fix it first.	GitHub & dev
+flaky test	Noun	That flaky test passes sometimes and fails other times.	GitHub & dev
+unit test	Noun	Write a unit test for the new function.	GitHub & dev
+integration test	Noun	The integration test checks that the parts work together.	GitHub & dev
+end-to-end test	Noun	The end-to-end test clicks through the whole sign-up flow.	GitHub & dev
+test coverage	Noun	Our test coverage is above eighty percent.	GitHub & dev
+regression	Noun	The update caused a regression in the search page.	GitHub & dev
+linter	Noun	The linter warns about unused variables.	GitHub & dev
+formatter	Noun	The formatter fixes the spacing automatically.	GitHub & dev
+refactor	Verb	Let's refactor this messy function into smaller parts.	GitHub & dev
+refactoring	Noun	The refactoring made the code much easier to read.	GitHub & dev
+technical debt	Noun	Quick fixes create technical debt we must pay later.	GitHub & dev
+tech debt	Noun	We spend one day a week paying down tech debt.	GitHub & dev
+legacy code	Noun	Nobody wants to touch the legacy code.	GitHub & dev
+spaghetti code	Noun	The old app is full of spaghetti code.	GitHub & dev
+code smell	Noun	A very long function is a code smell.	GitHub & dev
+dead code	Noun	Delete the dead code that nothing calls.	GitHub & dev
+hardcode	Verb	Don't hardcode the password in the app.	GitHub & dev
+hardcoded	Adjective	The hardcoded date broke the app in the new year.	GitHub & dev
+magic number	Noun	Replace the magic number with a named constant.	GitHub & dev
+dependency	Noun	This library has too many dependencies.	GitHub & dev
+package manager	Noun	Install the library with the package manager.	GitHub & dev
+lockfile	Noun	Commit the lockfile so everyone gets the same versions.	GitHub & dev
+breaking change	Noun	Version three has a breaking change in the login API.	GitHub & dev
+backward compatible	Adjective	The new version is backward compatible with old files.	GitHub & dev
+deploy	Verb	We deploy new code every Friday afternoon.	GitHub & dev
+deployment	Noun	The deployment finished without any errors.	GitHub & dev
+prod	Noun	The bug only happens in prod, not on my laptop.	GitHub & dev
+staging	Noun	Try the new feature on staging first.	GitHub & dev
+dev environment	Noun	Set up your dev environment with the script.	GitHub & dev
+localhost	Noun	The site works on localhost but not on the server.	GitHub & dev
+environment variable	Noun	Put the API key in an environment variable.	GitHub & dev
+config file	Noun	Change the port in the config file.	GitHub & dev
+feature flag	Noun	We hid the new design behind a feature flag.	GitHub & dev
+rollout	Noun	The rollout reached half of all users today.	GitHub & dev
+canary release	Noun	A canary release sends the update to a few users first.	GitHub & dev
+downtime	Noun	The upgrade caused ten minutes of downtime.	GitHub & dev
+uptime	Noun	The service had ninety-nine point nine percent uptime.	GitHub & dev
+outage	Noun	The outage took down the website for an hour.	GitHub & dev
+postmortem	Noun	The postmortem explains what went wrong and how to prevent it.	GitHub & dev
+on-call	Adjective	I am on-call this weekend, so my phone stays on.	GitHub & dev
+log file	Noun	Check the log file for the error message.	GitHub & dev
+stack trace	Noun	Paste the full stack trace into the issue.	GitHub & dev
+crash report	Noun	The crash report shows the phone model and Android version.	GitHub & dev
+debugger	Noun	Use the debugger to step through the code line by line.	GitHub & dev
+breakpoint	Noun	Set a breakpoint where the value changes.	GitHub & dev
+bug fix	Noun	The bug fix is in the latest version.	GitHub & dev
+workaround	Noun	Until the fix is ready, here is a workaround.	GitHub & dev
+root cause	Noun	We finally found the root cause of the crash.	GitHub & dev
+repro	Noun	Can you share a repro so I can see the bug myself?	GitHub & dev
+rubber duck debugging	Noun	Rubber duck debugging means explaining your code out loud.	GitHub & dev
+works on my machine	Expression	He just said it works on my machine and closed the ticket.	GitHub & dev
+yak shaving	Noun	I spent the whole day yak shaving instead of building the feature.	GitHub & dev
+bikeshedding	Noun	The meeting turned into bikeshedding about button colors.	GitHub & dev
+footgun	Noun	That setting is a footgun, so be careful with it.	GitHub & dev
+dogfooding	Noun	Dogfooding means our own team uses the app every day.	GitHub & dev
+MVP	Noun	We launched a simple MVP to test the idea.	GitHub & dev
+minimum viable product	Noun	A minimum viable product has only the most important features.	GitHub & dev
+prototype	Noun	The prototype is rough but it shows the idea.	GitHub & dev
+proof of concept	Noun	This proof of concept shows the plan can work.	GitHub & dev
+roadmap	Noun	Offline mode is on the roadmap for next year.	GitHub & dev
+standup	Noun	At standup, everyone shares what they are working on.	GitHub & dev
+user story	Noun	Each user story describes what a user needs.	GitHub & dev
+scope creep	Noun	Scope creep made the project three months late.	GitHub & dev
+blocker	Noun	The missing design is a blocker for the team.	GitHub & dev
+ETA	Noun	What's the ETA on the new release?	GitHub & dev
+side project	Noun	This app started as a weekend side project.	GitHub & dev
+hackathon	Noun	We built the first version at a hackathon.	GitHub & dev
+full-stack	Adjective	She is a full-stack developer who works on both sides.	GitHub & dev
+frontend	Noun	The frontend is built with React.	GitHub & dev
+backend	Noun	The backend stores the user data.	GitHub & dev
+API	Noun	The weather app gets its data from a public API.	GitHub & dev
+endpoint	Noun	This endpoint returns a list of users.	GitHub & dev
+REST API	Noun	The REST API returns data as JSON.	GitHub & dev
+webhook	Noun	A webhook tells our server when a payment succeeds.	GitHub & dev
+JSON	Noun	The server sends the data back as JSON.	GitHub & dev
+migration	Noun	Run the migration to update the database.	GitHub & dev
+caching	Noun	Caching made the page load twice as fast.	GitHub & dev
+load balancer	Noun	The load balancer spreads traffic across servers.	GitHub & dev
+serverless	Adjective	The serverless function runs only when someone calls it.	GitHub & dev
+Docker	Noun	Docker makes the app run the same everywhere.	GitHub & dev
+Kubernetes	Noun	Kubernetes restarts the app if it crashes.	GitHub & dev
+microservices	Noun	The company split its app into microservices.	GitHub & dev
+scalability	Noun	Scalability matters when millions of people use the app.	GitHub & dev
+bottleneck	Noun	The database is the bottleneck, not the code.	GitHub & dev
+optimization	Noun	A small optimization cut the loading time in half.	GitHub & dev
+memory leak	Noun	A memory leak made the app slower over time.	GitHub & dev
+race condition	Noun	The random crash was caused by a race condition.	GitHub & dev
+null pointer	Noun	The crash came from a null pointer.	GitHub & dev
+off-by-one error	Noun	The loop skipped the last item because of an off-by-one error.	GitHub & dev
+infinite loop	Noun	An infinite loop froze the whole app.	GitHub & dev
+syntax error	Noun	A missing bracket caused a syntax error.	GitHub & dev
+runtime error	Noun	The runtime error only appears when the list is empty.	GitHub & dev
+error handling	Noun	Good error handling shows users a helpful message.	GitHub & dev
+corner case	Noun	A leap year is a corner case for date code.	GitHub & dev
+happy path	Noun	We tested the happy path but not the errors.	GitHub & dev
+two-factor authentication	Noun	Turn on two-factor authentication to protect your account.	GitHub & dev
+2FA	Noun	Use 2FA for your email account.	GitHub & dev
+password manager	Noun	A password manager remembers all your passwords.	GitHub & dev
+encryption	Noun	Encryption keeps your messages private.	GitHub & dev
+end-to-end encryption	Noun	End-to-end encryption means only you and the receiver can read the message.	GitHub & dev
+security patch	Noun	Install the security patch right away.	GitHub & dev
+data breach	Noun	The data breach exposed millions of emails.	GitHub & dev
+phishing	Noun	That email asking for your password is phishing.	GitHub & dev
+spam	Noun	My inbox is full of spam.	GitHub & dev
+open beta	Noun	The game is in open beta, so anyone can try it.	GitHub & dev
+beta tester	Noun	Beta testers found many bugs before launch.	GitHub & dev
+early access	Noun	Early access users get new features first.	GitHub & dev
+release candidate	Noun	The release candidate is almost ready.	GitHub & dev
+nightly build	Noun	Install the nightly build to test the newest changes.	GitHub & dev
+user interface	Noun	The new user interface is cleaner and simpler.	GitHub & dev
+UI	Noun	The UI looks great in dark mode.	GitHub & dev
+UX	Noun	Good UX makes the app easy to use.	GitHub & dev
+dark mode	Noun	I always use dark mode at night.	GitHub & dev
+responsive design	Noun	Responsive design makes the site work on phones too.	GitHub & dev
+pixel-perfect	Adjective	The designer wants the page to be pixel-perfect.	GitHub & dev
+wireframe	Noun	The wireframe shows where each button will go.	GitHub & dev
+mockup	Noun	The mockup looks just like the final app.	GitHub & dev
+design system	Noun	The design system keeps every screen consistent.	GitHub & dev
+analytics	Noun	Analytics show which page people visit most.	GitHub & dev
+open an issue	Expression	If you find a bug, please open an issue.	GitHub & dev
+good first issue	Noun	New contributors should look for a good first issue.	GitHub & dev
+pair programming	Noun	Pair programming helped us solve the problem faster.	GitHub & dev
+code freeze	Noun	There is a code freeze before the big release.	GitHub & dev
+merge request	Noun	On GitLab, a pull request is called a merge request.	GitHub & dev
+force push	Noun	A force push can delete other people's commits.	GitHub & dev
+detached HEAD	Noun	Git says I'm in a detached HEAD state.	GitHub & dev
+gitignore	Noun	Add the build folder to the gitignore.	GitHub & dev
+monorepo	Noun	All our apps live in one monorepo.	GitHub & dev
+open-source license	Noun	The MIT license is a popular open-source license.	GitHub & dev
+codebase	Noun	The codebase has grown to a million lines.	GitHub & dev
+source code	Noun	The source code is available on GitHub.	GitHub & dev
+docs	Noun	Check the docs before asking a question.	GitHub & dev
+Stack Overflow	Noun	I found the answer on Stack Overflow.	GitHub & dev
+copy-paste	Verb	Don't just copy-paste code you don't understand.	GitHub & dev
+command line	Noun	You can do everything from the command line.	GitHub & dev
+CLI	Noun	The tool has a simple CLI.	GitHub & dev
+keyboard shortcut	Noun	Learn the keyboard shortcuts to work faster.	GitHub & dev
+cron job	Noun	A cron job backs up the database every night.	GitHub & dev
+self-hosted	Adjective	We use a self-hosted version of the tool.	GitHub & dev
+SaaS	Noun	Most companies now pay for SaaS tools monthly.	GitHub & dev
+startup	Noun	He left his job to join a startup.	GitHub & dev
+tech stack	Noun	Our tech stack is Kotlin, Python and Postgres.	GitHub & dev
+SDK	Noun	Download the SDK to build Android apps.	GitHub & dev
+lowkey	Adverb	I lowkey want to stay home tonight.	Youth & internet slang
+highkey	Adverb	I highkey love this song.	Youth & internet slang
+gatekeep	Verb	Don't gatekeep the name of that cafe, tell us.	Youth & internet slang
+gatekeeping	Noun	Hiding good tips from beginners is gatekeeping.	Youth & internet slang
+vibe check	Noun	Let's do a quick vibe check before the meeting.	Youth & internet slang
+touch grass	Expression	You've been online all day, go touch grass.	Youth & internet slang
+main character	Noun	She walked in like the main character.	Youth & internet slang
+main character energy	Noun	He has main character energy today.	Youth & internet slang
+rent-free	Adverb	That song is living in my head rent-free.	Youth & internet slang
+clout	Noun	He only made that video for clout.	Youth & internet slang
+clout chaser	Noun	She is a clout chaser who follows every trend.	Youth & internet slang
+vibe	Noun	This cafe has a really nice vibe.	Youth & internet slang
+vibes	Noun	Good vibes only this weekend.	Youth & internet slang
+vibing	Verb	We were just vibing to music all evening.	Youth & internet slang
+it's giving	Expression	That outfit? It's giving movie star.	Youth & internet slang
+sus	Adjective	That link looks a little sus.	Youth & internet slang
+bussin	Adjective	This noodle soup is bussin.	Youth & internet slang
+mid	Adjective	The movie was kind of mid.	Youth & internet slang
+rizz	Noun	He has so much rizz.	Youth & internet slang
+glow up	Noun	She had a total glow up after high school.	Youth & internet slang
+weird flex but ok	Expression	You own forty umbrellas? Weird flex but ok.	Youth & internet slang
+throw shade	Expression	Stop throwing shade at your sister.	Youth & internet slang
+stan	Verb	I stan this band so much.	Youth & internet slang
+fan base	Noun	The singer has a huge fan base online.	Youth & internet slang
+fandom	Noun	The fandom made hundreds of fan videos.	Youth & internet slang
+ghosting	Noun	Ghosting someone is not a kind way to end things.	Youth & internet slang
+situationship	Noun	They are not dating, it's a situationship.	Youth & internet slang
+red flag	Noun	Being rude to waiters is a red flag.	Youth & internet slang
+green flag	Noun	He listens when you talk, that's a green flag.	Youth & internet slang
+ick	Noun	The way he chews gives me the ick.	Youth & internet slang
+delulu	Adjective	She thinks the singer will reply, she's delulu.	Youth & internet slang
+iconic	Adjective	That scene from the movie is iconic.	Youth & internet slang
+periodt	Expression	She's the best singer in the group, periodt.	Youth & internet slang
+say less	Expression	You want pizza tonight? Say less.	Youth & internet slang
+I'm dead	Expression	That joke was so funny, I'm dead.	Youth & internet slang
+big mood	Expression	Eating cake for breakfast is a big mood.	Youth & internet slang
+relatable	Adjective	That meme about Monday is so relatable.	Youth & internet slang
+it hits different	Expression	Coffee in the rain just hits different.	Youth & internet slang
+understood the assignment	Expression	Her costume was perfect, she understood the assignment.	Youth & internet slang
+not me	Expression	Not me forgetting my phone at home again.	Youth & internet slang
+the way	Expression	The way I laughed at that video.	Youth & internet slang
+I'm screaming	Expression	Look at this dog's face, I'm screaming.	Youth & internet slang
+living my best life	Expression	On the beach with a book, living my best life.	Youth & internet slang
+self-care	Noun	Taking a long bath is my self-care.	Youth & internet slang
+touch base	Expression	Let's touch base tomorrow about the plan.	Youth & internet slang
+FOMO	Noun	I went to the party because of FOMO.	Youth & internet slang
+JOMO	Noun	I stayed home with tea and enjoyed some JOMO.	Youth & internet slang
+TBH	Expression	TBH, I didn't like the ending.	Youth & internet slang
+IMO	Expression	IMO, the first book was better.	Youth & internet slang
+IYKYK	Expression	That little cafe by the river, IYKYK.	Youth & internet slang
+FR	Expression	This exam is so hard, FR.	Youth & internet slang
+NGL	Expression	NGL, I'm a bit nervous about tomorrow.	Youth & internet slang
+not gonna lie	Expression	Not gonna lie, that movie made me cry.	Youth & internet slang
+ICYMI	Expression	ICYMI, the event moved to Friday.	Youth & internet slang
+TL;DR	Expression	TL;DR, the meeting is cancelled.	Youth & internet slang
+IRL	Expression	We finally met IRL after years of chatting online.	Youth & internet slang
+DM	Noun	Send me a DM with the details.	Youth & internet slang
+left on read	Expression	She left me on read for two days.	Youth & internet slang
+seen-zoned	Adjective	I got seen-zoned after asking her out.	Youth & internet slang
+friend zone	Noun	He's stuck in the friend zone.	Youth & internet slang
+BFF	Noun	She's been my BFF since first grade.	Youth & internet slang
+bestie	Noun	Thanks for the gift, bestie.	Youth & internet slang
+squad	Noun	The whole squad is coming to the beach.	Youth & internet slang
+fam	Noun	What's up, fam?	Youth & internet slang
+bro	Noun	Thanks for the help, bro.	Youth & internet slang
+sis	Noun	Sis, you look amazing today.	Youth & internet slang
+homie	Noun	He's my homie from school.	Youth & internet slang
+OG	Adjective	I prefer the OG version of the song.	Youth & internet slang
+boomer	Noun	My uncle is such a boomer about phones.	Youth & internet slang
+OK boomer	Expression	He said video games are a waste of time. OK boomer.	Youth & internet slang
+Gen Z	Noun	Gen Z grew up with smartphones.	Youth & internet slang
+millennial	Noun	As a millennial, I still love email.	Youth & internet slang
+Gen Alpha	Noun	Gen Alpha kids learn tablets before books.	Youth & internet slang
+influencer	Noun	The influencer posted a review of the phone.	Youth & internet slang
+content creator	Noun	She quit her job to become a content creator.	Youth & internet slang
+viral	Adjective	His dance video went viral overnight.	Youth & internet slang
+trending	Adjective	This song is trending everywhere.	Youth & internet slang
+meme	Noun	My friend sent me a funny meme.	Youth & internet slang
+memeable	Adjective	His shocked face is very memeable.	Youth & internet slang
+hashtag	Noun	Use the hashtag to join the challenge.	Youth & internet slang
+photo dump	Noun	She posted a photo dump from her trip.	Youth & internet slang
+doomscrolling	Noun	I stayed up late doomscrolling again.	Youth & internet slang
+doomscroll	Verb	Stop doomscrolling and go to sleep.	Youth & internet slang
+brain rot	Noun	Watching short videos for hours is pure brain rot.	Youth & internet slang
+chronically online	Adjective	Only someone chronically online would know that meme.	Youth & internet slang
+terminally online	Adjective	He's terminally online and knows every trend.	Youth & internet slang
+screen time	Noun	My screen time was nine hours yesterday.	Youth & internet slang
+digital detox	Noun	I'm doing a digital detox this weekend.	Youth & internet slang
+cancel culture	Noun	People argue a lot about cancel culture.	Youth & internet slang
+canceled	Adjective	The singer got canceled for an old post.	Youth & internet slang
+hot take	Noun	Hot take: pineapple on pizza is great.	Youth & internet slang
+unpopular opinion	Noun	Unpopular opinion, but I don't like summer.	Youth & internet slang
+hater	Noun	Don't listen to the haters.	Youth & internet slang
+haters gonna hate	Expression	Some people didn't like it, but haters gonna hate.	Youth & internet slang
+keyboard warrior	Noun	He's a keyboard warrior who argues with strangers online.	Youth & internet slang
+copium	Noun	Saying we'll win next year is pure copium.	Youth & internet slang
+skill issue	Expression	You lost the game again? Skill issue.	Youth & internet slang
+take the L	Expression	I was wrong, so I'll take the L.	Youth & internet slang
+caught in 4K	Expression	He said he was home, but he was caught in 4K at the mall.	Youth & internet slang
+NPC	Noun	He just follows the crowd like an NPC.	Youth & internet slang
+side quest	Noun	Buying snacks on the way was a fun side quest.	Youth & internet slang
+cottagecore	Noun	Baking bread at home is very cottagecore.	Youth & internet slang
+soft life	Noun	I'm choosing the soft life this year.	Youth & internet slang
+that girl	Noun	She wakes at five and runs, she's that girl.	Youth & internet slang
+gaslight	Verb	Don't gaslight me, I know what you said.	Youth & internet slang
+gaslighting	Noun	Telling her she imagined it was gaslighting.	Youth & internet slang
+love bombing	Noun	Too many gifts too soon can be love bombing.	Youth & internet slang
+trauma dump	Verb	Sorry to trauma dump on you during lunch.	Youth & internet slang
+overshare	Verb	I tend to overshare when I'm nervous.	Youth & internet slang
+TMI	Expression	You told me about your surgery in detail? TMI.	Youth & internet slang
+feeling cute	Expression	Feeling cute, might delete later.	Youth & internet slang
+snatched	Adjective	Your hair looks snatched today.	Youth & internet slang
+on fleek	Adjective	Her eyebrows are on fleek.	Youth & internet slang
+lit	Adjective	The party last night was lit.	Youth & internet slang
+turnt	Adjective	Everyone got turnt at the festival.	Youth & internet slang
+vibe killer	Noun	Don't be a vibe killer, just enjoy it.	Youth & internet slang
+buzzkill	Noun	The rain was a real buzzkill.	Youth & internet slang
+dead inside	Expression	Five exams in one week, I'm dead inside.	Youth & internet slang
+touch-starved	Adjective	After months alone, he felt touch-starved.	Youth & internet slang
+it is what it is	Expression	We missed the train, but it is what it is.	Youth & internet slang
+on god	Expression	I didn't eat your cake, on god.	Youth & internet slang
+it's lit	Expression	The music is loud and it's lit in here.	Youth & internet slang
+yeet	Verb	He yeeted the ball over the fence.	Youth & internet slang
+yikes	Expression	Yikes, did you see that crash?	Youth & internet slang
+sheesh	Expression	Sheesh, those shoes are expensive.	Youth & internet slang
+bruh	Expression	Bruh, why did you eat my fries?	Youth & internet slang
+ayo	Expression	Ayo, what did you just say?	Youth & internet slang
+bop	Noun	This song is a bop.	Youth & internet slang
+binge	Noun	I did a three-season binge last night.	Youth & internet slang
+spoiler	Noun	No spoilers, I haven't seen the finale.	Youth & internet slang
+spoiler alert	Expression	Spoiler alert, the hero survives.	Youth & internet slang
+fanfic	Noun	She writes fanfic about her favorite show.	Youth & internet slang
+OTP	Noun	Those two characters are my OTP.	Youth & internet slang
+headcanon	Noun	My headcanon is that the villain had a sad childhood.	Youth & internet slang
+plot twist	Noun	Plot twist, the teacher was the thief.	Youth & internet slang
+plot armor	Noun	The hero survives everything thanks to plot armor.	Youth & internet slang
+cliffhanger	Noun	The episode ended on a cliffhanger.	Youth & internet slang
+cozy game	Noun	I play a cozy game about farming to relax.	Youth & internet slang
+gamer	Noun	He is a serious gamer.	Youth & internet slang
+noob	Noun	I'm a total noob at this game.	Youth & internet slang
+GG	Expression	GG, that was a great match.	Youth & internet slang
+AFK	Expression	Brb, going AFK for five minutes.	Youth & internet slang
+BRB	Expression	BRB, my food is ready.	Youth & internet slang
+nerf	Verb	They nerfed my favorite character in the update.	Youth & internet slang
+buff	Verb	The update buffed the weakest weapon.	Youth & internet slang
+OP	Adjective	That new character is so OP.	Youth & internet slang
+the grind	Noun	Back to the grind on Monday.	Youth & internet slang
+hustle culture	Noun	Hustle culture tells you to work all the time.	Youth & internet slang
+quiet quitting	Noun	Quiet quitting means doing only what your job requires.	Youth & internet slang
+burnout	Noun	After months of overtime, he had burnout.	Youth & internet slang
+work-life balance	Noun	This job has good work-life balance.	Youth & internet slang
+WFH	Noun	I'm WFH today because of the rain.	Youth & internet slang
+adulting	Noun	Paying bills and cooking dinner, adulting is hard.	Youth & internet slang
+thirst trap	Noun	That gym selfie is a thirst trap.	Youth & internet slang
+catfishing	Noun	Catfishing means pretending to be someone else online.	Youth & internet slang
+finsta	Noun	She posts silly photos on her finsta.	Youth & internet slang
+soft launch	Noun	Her photo with a mystery hand was a soft launch.	Youth & internet slang
+hard launch	Noun	They did a hard launch of their relationship online.	Youth & internet slang
+POV	Noun	POV: you just woke up late for school.	Youth & internet slang
+storytime	Noun	Storytime: how I got lost in Bangkok.	Youth & internet slang

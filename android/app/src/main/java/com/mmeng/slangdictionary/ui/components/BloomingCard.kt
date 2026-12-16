@@ -60,8 +60,8 @@ private const val START_SCALE = 0.15f
 /** Frames to let pass before the card starts to open; see [BloomState.open]. */
 private const val FRAMES_BEFORE_OPENING = 2
 
-/** How dark the screen behind an open card gets. Lighter in the light theme, where black looks muddy. */
-private fun backdropAlpha(isDark: Boolean) = if (isDark) 0.5f else 0.28f
+/** How dark the screen behind an open card gets, keeping background showcase text from distracting. */
+private fun backdropAlpha(isDark: Boolean) = if (isDark) 0.72f else 0.45f
 
 /** Opens and closes a [BloomingCard]. Kept by the caller, so that it can close the card before acting. */
 @Stable

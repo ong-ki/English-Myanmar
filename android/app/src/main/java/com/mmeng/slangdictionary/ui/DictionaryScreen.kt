@@ -13,6 +13,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mmeng.slangdictionary.audio.AudioClipKind
+import com.mmeng.slangdictionary.data.ai.GeminiUiState
+import com.mmeng.slangdictionary.data.local.applyOverride
 import com.mmeng.slangdictionary.domain.FeaturedWord
 import com.mmeng.slangdictionary.domain.search.MatchLevel
 import com.mmeng.slangdictionary.domain.search.RelatedGroup
@@ -22,7 +25,19 @@ import kotlin.random.Random
 @Composable
 fun DictionaryApp(viewModel: DictionaryViewModel, themeSettings: ThemeSettings) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val geminiApiKey by viewModel.geminiApiKey.collectAsStateWithLifecycle()
+    val geminiModelId by viewModel.geminiModelId.collectAsStateWithLifecycle()
+    val geminiSearchState by viewModel.geminiSearchState.collectAsStateWithLifecycle()
+    val wordExplanationStates by viewModel.wordExplanationStates.collectAsStateWithLifecycle()
+    val wordOverrides by viewModel.wordOverrides.collectAsStateWithLifecycle()
+    val wordFixStates by viewModel.wordFixStates.collectAsStateWithLifecycle()
+    val aiEntries by viewModel.aiEntries.collectAsStateWithLifecycle()
+    val isPickingRandomWord by viewModel.isPickingRandomWord.collectAsStateWithLifecycle()
+    val searchHints by viewModel.searchHints.collectAsStateWithLifecycle()
+    val geminiFeaturedWords by viewModel.geminiFeaturedWords.collectAsStateWithLifecycle()
     var activeDetailEntryId by rememberSaveable { mutableStateOf<Int?>(null) }
+    var showGeminiKeyDialog by rememberSaveable { mutableStateOf(false) }
+    var pendingAfterKeySave by remember { mutableStateOf<(() -> Unit)?>(null) }
 
     // Kept here so that coming back from a word returns to the same place in the list.
     val listState = rememberLazyListState()
@@ -38,10 +53,29 @@ fun DictionaryApp(viewModel: DictionaryViewModel, themeSettings: ThemeSettings) 
     // Also kept here, so that the words go on from the one that was opened.
     val featuredSeed = rememberSaveable { Random.nextInt() }
     var featuredIndex by rememberSaveable { mutableIntStateOf(0) }
-    val featuredWords = remember(state.allEntries, featuredSeed) { FeaturedWord.shuffled(state.allEntries, featuredSeed) }
+    val localFeaturedWords = remember(state.allEntries, featuredSeed) {
+        val shuffled = FeaturedWord.shuffled(state.allEntries, featuredSeed)
+        val seen = viewModel.seenShowcaseWords()
+        if (seen.isEmpty()) {
+            shuffled
+        } else {
+            val (unseen, previouslySeen) = shuffled.partition { it.entry.englishWord.trim().lowercase() !in seen }
+            unseen + previouslySeen
+        }
+    }
+    val featuredWords = remember(geminiFeaturedWords, localFeaturedWords) {
+        FeaturedWord.mergeShowcase(primary = geminiFeaturedWords, fallback = localFeaturedWords)
+    }
+    LaunchedEffect(featuredWords, featuredIndex) {
+        if (featuredWords.isNotEmpty()) {
+            viewModel.recordDisplayedFeaturedWord(featuredWords[featuredIndex.mod(featuredWords.size)])
+        }
+    }
 
-    val detail = remember(activeDetailEntryId, state.allEntries, state.extendedWords, state.bookmarkedEntries) {
-        activeDetailEntryId?.let(state::findEntry)
+    val detail = remember(activeDetailEntryId, state.allEntries, state.extendedWords, state.bookmarkedEntries, aiEntries, wordOverrides) {
+        activeDetailEntryId?.let { id ->
+            (state.findEntry(id) ?: aiEntries[id])?.applyOverride(wordOverrides[id])
+        }
     }
 
     if (detail != null) {
@@ -57,6 +91,10 @@ fun DictionaryApp(viewModel: DictionaryViewModel, themeSettings: ThemeSettings) 
         val related by produceState(emptyList<RelatedGroup>(), detail.id) {
             value = emptyList()
             value = viewModel.relatedWords(detail)
+        }
+
+        LaunchedEffect(detail.id, geminiModelId) {
+            viewModel.syncCachedWordExplanation(detail)
         }
 
         // Keyed by the word, so opening a related word starts at its top instead of the old scroll position.
@@ -76,7 +114,42 @@ fun DictionaryApp(viewModel: DictionaryViewModel, themeSettings: ThemeSettings) 
                 onToggleSpeechRate = viewModel::toggleSpeechRate,
                 onPlayAudio = { key, text, kind, asset, url ->
                     viewModel.playPronunciation(key, text, kind, asset, url)
-                }
+                },
+                explanationState = wordExplanationStates[detail.id] ?: GeminiUiState.Idle,
+                onExplainEverything = { forceRefresh ->
+                    if (geminiApiKey.isBlank() && wordExplanationStates[detail.id] !is GeminiUiState.Success) {
+                        pendingAfterKeySave = { viewModel.explainWord(detail, forceRefresh = forceRefresh) }
+                        showGeminiKeyDialog = true
+                    } else {
+                        viewModel.explainWord(detail, forceRefresh = forceRefresh)
+                    }
+                },
+                onOpenGeminiKeyDialog = {
+                    pendingAfterKeySave = { viewModel.explainWord(detail, forceRefresh = false) }
+                    showGeminiKeyDialog = true
+                },
+                isPickingRandomWord = isPickingRandomWord,
+                onRandomWordClick = {
+                    viewModel.stopPronunciation()
+                    viewModel.openRandomWord(currentWord = detail.englishWord) { picked ->
+                        activeDetailEntryId = picked.id
+                    }
+                },
+                hasOverride = detail.id in wordOverrides,
+                fixState = wordFixStates[detail.id] ?: GeminiUiState.Idle,
+                onFixWithAi = { forceRefresh ->
+                    if (geminiApiKey.isBlank()) {
+                        pendingAfterKeySave = { viewModel.requestBilingualFix(detail, forceRefresh = forceRefresh) }
+                        showGeminiKeyDialog = true
+                    } else {
+                        viewModel.requestBilingualFix(detail, forceRefresh = forceRefresh)
+                    }
+                },
+                onApplyBilingualFix = { fix ->
+                    viewModel.applyAndSaveBilingualFix(detail, fix)
+                },
+                onDismissBilingualFix = { viewModel.dismissBilingualFix(detail.id) },
+                onRevertOverride = { viewModel.revertWordOverride(detail.id) }
             )
         }
     } else {
@@ -92,14 +165,24 @@ fun DictionaryApp(viewModel: DictionaryViewModel, themeSettings: ThemeSettings) 
             onToggleSpeechRate = viewModel::toggleSpeechRate,
             onQueryChange = viewModel::onQueryChange,
             onSearchSubmit = {
-                // A word that was not found stays on the search screen, where it can be saved.
-                val isFound = state.matchLevel >= MatchLevel.FOUND && state.resultsQuery == viewModel.searchText
-                val match = state.liveSuggestions.firstOrNull()?.takeIf { isFound }
-                if (match != null) {
-                    viewModel.onResultOpened(match)
-                    activeDetailEntryId = match.id
-                } else {
+                val trimmed = viewModel.searchText.trim()
+                if (trimmed.isNotEmpty() && geminiApiKey.isNotBlank() && !state.isOffline) {
                     viewModel.submitCurrentQuery()
+                    viewModel.askGeminiInSearch(
+                        query = viewModel.searchText,
+                        convertedQuery = state.convertedQuery,
+                        forceRefresh = false
+                    )
+                } else {
+                    // Offline or no Gemini key: open exact local match if found, else stay on search screen.
+                    val isFound = state.matchLevel >= MatchLevel.FOUND && state.resultsQuery == viewModel.searchText
+                    val match = state.liveSuggestions.firstOrNull()?.takeIf { isFound }
+                    if (match != null) {
+                        viewModel.onResultOpened(match)
+                        activeDetailEntryId = match.id
+                    } else {
+                        viewModel.submitCurrentQuery()
+                    }
                 }
             },
             onSuggestionClick = { suggestion ->
@@ -116,9 +199,60 @@ fun DictionaryApp(viewModel: DictionaryViewModel, themeSettings: ThemeSettings) 
             recentSearchEraser = viewModel.recentSearchEraser,
             bookmarkEraser = viewModel.bookmarkEraser,
             missingWordEraser = viewModel.missingWordEraser,
+            onBookmarkRemoved = viewModel::toggleBookmark,
             onMissingWordSaved = viewModel::setMissingWordSaved,
             onPartOfSpeechSelected = viewModel::onPartOfSpeechSelected,
-            onEntryClick = { entry -> activeDetailEntryId = entry.id }
+            onEntryClick = { entry -> activeDetailEntryId = entry.id },
+            geminiApiKey = geminiApiKey,
+            geminiModelId = geminiModelId,
+            geminiSearchState = geminiSearchState,
+            onAskGemini = { q, converted, forceRefresh ->
+                if (geminiApiKey.isBlank()) {
+                    pendingAfterKeySave = { viewModel.askGeminiInSearch(q, converted, forceRefresh) }
+                    showGeminiKeyDialog = true
+                } else {
+                    viewModel.askGeminiInSearch(q, converted, forceRefresh)
+                }
+            },
+            onDismissGeminiSearch = {
+                viewModel.stopPronunciation()
+                viewModel.dismissGeminiSearch()
+            },
+            onOpenGeminiKeyDialog = {
+                pendingAfterKeySave = null
+                showGeminiKeyDialog = true
+            },
+            onClearGeminiApiKey = viewModel::clearGeminiApiKey,
+            onSelectGeminiModel = viewModel::selectGeminiModel,
+            onPlayGeminiSentence = { key, text ->
+                viewModel.playPronunciation(key, text, AudioClipKind.SENTENCE, null, null)
+            },
+            onSaveGeminiSearchOffline = { answer, fallbackQuery ->
+                viewModel.saveGeminiSearchToOffline(answer, fallbackQuery)
+            },
+            searchHints = searchHints
+        )
+    }
+
+    if (showGeminiKeyDialog) {
+        GeminiApiKeyDialog(
+            currentKey = geminiApiKey,
+            onSave = { newKey ->
+                viewModel.saveGeminiApiKey(newKey)
+                showGeminiKeyDialog = false
+                val pending = pendingAfterKeySave
+                pendingAfterKeySave = null
+                pending?.invoke()
+            },
+            onClear = {
+                viewModel.clearGeminiApiKey()
+                pendingAfterKeySave = null
+                showGeminiKeyDialog = false
+            },
+            onDismiss = {
+                pendingAfterKeySave = null
+                showGeminiKeyDialog = false
+            }
         )
     }
 }

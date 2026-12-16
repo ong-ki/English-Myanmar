@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.io.IOException
 
@@ -56,6 +57,8 @@ class AudioPronunciationManager internal constructor(
     private val downloadDirectUrl: suspend (url: String, key: String) -> File?,
     private val getCachedWordAudio: suspend (word: String) -> CachedWordAudio?,
     private val fetchOrGetCachedWordAudio: suspend (word: String) -> CachedWordAudio?,
+    private val getCachedSentenceAudio: suspend (sentence: String) -> CachedSentenceAudio? = { null },
+    private val fetchOrGetCachedSentenceAudio: suspend (sentence: String) -> CachedSentenceAudio? = { null },
     private val playAssetUri: (path: String, speechRate: Float) -> Unit,
     private val playPackedClip: (mp3: ByteArray, speechRate: Float) -> Unit,
     private val playFileUri: (file: File, speechRate: Float) -> Unit,
@@ -63,17 +66,27 @@ class AudioPronunciationManager internal constructor(
     private val releaseMediaPlayer: () -> Unit,
     private val createSpeechFallback: (onFinished: (String?) -> Unit, onError: (String?) -> Unit) -> SpeechFallback,
     private val isOnline: () -> Boolean = { true },
+    private val cloudSentenceTimeoutMs: Long = DEFAULT_CLOUD_SENTENCE_TIMEOUT_MS,
+    private val cloudSentenceFailure: () -> CloudSentenceFailure? = { null },
+    private val clock: () -> Long = System::currentTimeMillis,
     mainDispatcher: CoroutineDispatcher = Dispatchers.Main.immediate,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) {
     private val scope = CoroutineScope(SupervisorJob() + mainDispatcher)
     private var robotVoice: SpeechFallback? = null
     private var activeJob: Job? = null
+    private var playbackToken: Long = 0L
 
     private val _playbackState = MutableStateFlow<AudioPlaybackState>(AudioPlaybackState.Idle)
     val playbackState: StateFlow<AudioPlaybackState> = _playbackState.asStateFlow()
 
     companion object {
+        /**
+         * Gemini TTS usually answers in 2–8 s, but long sentences or a cold model can take 20 s+. The client's own
+         * HTTP timeouts end hopeless requests; this only guards against a hang, so it must not cut good ones short.
+         */
+        const val DEFAULT_CLOUD_SENTENCE_TIMEOUT_MS = 45_000L
+
         private class ExoPlayerHolder(
             private val appContext: Context,
             private val onEnded: () -> Unit,
@@ -127,16 +140,25 @@ class AudioPronunciationManager internal constructor(
         }
     }
 
-    constructor(context: Context, isOnline: () -> Boolean = { true }) : this(
+    constructor(
+        context: Context,
+        isOnline: () -> Boolean = { true },
+        geminiApiKeyProvider: () -> String = { "" }
+    ) : this(
         appContext = context.applicationContext,
-        isOnline = isOnline
+        isOnline = isOnline,
+        geminiApiKeyProvider = geminiApiKeyProvider
     )
 
     private constructor(
         appContext: Context,
         isOnline: () -> Boolean,
+        geminiApiKeyProvider: () -> String,
         clipPack: ClipPack = ClipPack(appContext.assets),
         dictionaryClient: Lazy<FreeDictionaryClient> = lazy { FreeDictionaryClient(appContext) },
+        cloudSentenceClient: Lazy<CloudSentenceAudioClient> = lazy {
+            CloudSentenceAudioClient(appContext, geminiApiKeyProvider)
+        },
         stateRef: Array<AudioPronunciationManager?> = arrayOfNulls(1),
         exoHolder: ExoPlayerHolder = ExoPlayerHolder(
             appContext = appContext,
@@ -162,13 +184,18 @@ class AudioPronunciationManager internal constructor(
         downloadDirectUrl = { url, key -> dictionaryClient.value.downloadDirectUrl(url, key) },
         getCachedWordAudio = { word -> dictionaryClient.value.getCachedWordAudio(word) },
         fetchOrGetCachedWordAudio = { word -> dictionaryClient.value.fetchOrGetCachedWordAudio(word) },
+        getCachedSentenceAudio = { sentence -> cloudSentenceClient.value.getCachedSentenceAudio(sentence) },
+        fetchOrGetCachedSentenceAudio = { sentence -> cloudSentenceClient.value.fetchOrGetCachedSentenceAudio(sentence) },
+        cloudSentenceFailure = {
+            if (cloudSentenceClient.isInitialized()) cloudSentenceClient.value.lastFailure else null
+        },
         playAssetUri = { path, rate -> exoHolder.playUri(Uri.parse("asset:///$path"), rate) },
         playPackedClip = { mp3, rate -> exoHolder.playClip(mp3, rate) },
         playFileUri = { file, rate -> exoHolder.playUri(Uri.fromFile(file), rate) },
         stopMediaPlayer = exoHolder::stop,
         releaseMediaPlayer = exoHolder::release,
         createSpeechFallback = { onFinished, onFailed ->
-            RobotVoice(appContext, onFinished = onFinished, onFailed = onFailed)
+            RobotVoice(appContext, onFinished = onFinished, onFailed = onFailed, isOnline = isOnline)
         },
         isOnline = isOnline
     ) {
@@ -233,11 +260,13 @@ class AudioPronunciationManager internal constructor(
         }
 
         stop()
+        val token = ++playbackToken
         _playbackState.value = AudioPlaybackState.Loading(key)
 
         activeJob = scope.launch {
             try {
                 if (audioAsset != null && withContext(ioDispatcher) { assetExists(audioAsset) }) {
+                    if (token != playbackToken) return@launch
                     _playbackState.value = AudioPlaybackState.Playing(key = key, sourceLabel = "Natural voice")
                     playAssetUri(audioAsset, speechRate)
                     return@launch
@@ -245,6 +274,7 @@ class AudioPronunciationManager internal constructor(
 
                 val packed = withContext(ioDispatcher) { findPackedClip(text) }
                 if (packed != null) {
+                    if (token != playbackToken) return@launch
                     _playbackState.value = AudioPlaybackState.Playing(key = key, sourceLabel = "Natural voice")
                     playPackedClip(packed, speechRate)
                     return@launch
@@ -254,6 +284,7 @@ class AudioPronunciationManager internal constructor(
                 if (!audioUrl.isNullOrBlank() && online) {
                     val file = withContext(ioDispatcher) { downloadDirectUrl(audioUrl, key) }
                     if (file != null) {
+                        if (token != playbackToken) return@launch
                         _playbackState.value = AudioPlaybackState.Playing(key = key, sourceLabel = "Human recording")
                         playFileUri(file, speechRate)
                         return@launch
@@ -267,6 +298,7 @@ class AudioPronunciationManager internal constructor(
                     }
                 }
                 if (wordAudio != null) {
+                    if (token != playbackToken) return@launch
                     _playbackState.value = AudioPlaybackState.Playing(
                         key = key,
                         sourceLabel = "${wordAudio.accent} human recording · Free Dictionary"
@@ -275,11 +307,57 @@ class AudioPronunciationManager internal constructor(
                     return@launch
                 }
 
-                playRobotVoice(key, text, speechRate)
+                var fallbackReason: String? = null
+                if (kind != AudioClipKind.WORD) {
+                    var timedOut = false
+                    val cachedSentence = withContext(ioDispatcher) {
+                        try {
+                            getCachedSentenceAudio(text)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            null
+                        }
+                    }
+                    val sentenceAudio = cachedSentence ?: if (online) {
+                        val fetched = withTimeoutOrNull(cloudSentenceTimeoutMs) {
+                            withContext(ioDispatcher) {
+                                try {
+                                    Result.success(fetchOrGetCachedSentenceAudio(text))
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (_: Exception) {
+                                    Result.success<CachedSentenceAudio?>(null)
+                                }
+                            }
+                        }
+                        if (fetched == null && token == playbackToken) {
+                            timedOut = true
+                        }
+                        fetched?.getOrNull()
+                    } else {
+                        null
+                    }
+                    if (token != playbackToken) return@launch
+                    if (sentenceAudio != null) {
+                        _playbackState.value = AudioPlaybackState.Playing(
+                            key = key,
+                            sourceLabel = if (sentenceAudio.fromCache) "Natural voice · Cached" else "Natural voice · Cloud"
+                        )
+                        playFileUri(sentenceAudio.file, speechRate)
+                        return@launch
+                    }
+                    if (online) {
+                        fallbackReason = if (timedOut) "Gemini voice timed out" else describeCloudFailure(cloudSentenceFailure())
+                    }
+                }
+
+                playRobotVoice(token, key, text, speechRate, fallbackReason)
             } catch (e: CancellationException) {
                 // The user stopped or switched clips: not an error, and the state is already theirs.
                 throw e
             } catch (_: Exception) {
+                if (token != playbackToken) return@launch
                 _playbackState.value = AudioPlaybackState.Error(
                     key = key,
                     message = "Unable to load audio. Check your connection."
@@ -288,21 +366,46 @@ class AudioPronunciationManager internal constructor(
         }
     }
 
-    private suspend fun playRobotVoice(key: String, text: String, speechRate: Float) {
+    private fun describeCloudFailure(failure: CloudSentenceFailure?): String? = when (failure) {
+        null -> null
+        is CloudSentenceFailure.QuotaExhausted -> {
+            val hours = ((failure.resetAtMillis - clock()).coerceAtLeast(0L) + 3_599_999L) / 3_600_000L
+            if (hours <= 1L) {
+                "Gemini free voice limit reached · retry within the hour"
+            } else {
+                "Gemini free voice limit reached · resets in ~$hours h"
+            }
+        }
+        CloudSentenceFailure.InvalidKey -> "Gemini voice needs a valid API key"
+        CloudSentenceFailure.Network -> "Gemini voice unreachable"
+        CloudSentenceFailure.Unavailable -> "Gemini voice unavailable"
+    }
+
+    private suspend fun playRobotVoice(
+        token: Long,
+        key: String,
+        text: String,
+        speechRate: Float,
+        fallbackReason: String? = null
+    ) {
+        if (token != playbackToken) return
         val voice = robotVoice ?: createSpeechFallback(::finishUtterance, ::failUtterance).also { robotVoice = it }
         if (!voice.awaitReady()) {
+            if (token != playbackToken) return
             _playbackState.value = AudioPlaybackState.Error(
                 key = key,
                 message = "No offline English voice available on this device."
             )
             return
         }
+        if (token != playbackToken) return
         _playbackState.value = AudioPlaybackState.Playing(
             key = key,
-            sourceLabel = "Robotic device voice · offline fallback",
+            sourceLabel = fallbackReason?.let { "Device voice · $it" } ?: "Robotic device voice · offline fallback",
             isRobotVoice = true
         )
         if (!voice.speak(key, text, speechRate)) {
+            if (token != playbackToken) return
             _playbackState.value = AudioPlaybackState.Error(
                 key = key,
                 message = "Device voice playback failed. Tap to retry."
@@ -324,6 +427,7 @@ class AudioPronunciationManager internal constructor(
     }
 
     fun stop() {
+        playbackToken++
         activeJob?.cancel()
         activeJob = null
         stopMediaPlayer()
